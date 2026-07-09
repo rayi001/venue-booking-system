@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Linq;
 using System.Threading.Tasks;
 using VenueBookingSystem.Application.Interfaces.Repositories;
 using VenueBookingSystem.Domain.Entities;
@@ -8,17 +7,17 @@ namespace VenueBookingSystem.Infrastructure.Repositories
 {
     public class InMemoryUserRepository : IUserRepository
     {
-        private static readonly ConcurrentBag<User> _users = new();
+        private static readonly ConcurrentDictionary<string, User> _users = new(System.StringComparer.OrdinalIgnoreCase);
 
         public Task AddAsync(User user)
         {
-            _users.Add(user);
+            _users[user.Email] = user;
             return Task.CompletedTask;
         }
 
         public Task<User?> GetByEmailAsync(string email)
         {
-            var user = _users.FirstOrDefault(u => u.Email == email);
+            _users.TryGetValue(email, out var user);
             return Task.FromResult(user);
         }
     }
