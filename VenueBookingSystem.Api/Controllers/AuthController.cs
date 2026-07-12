@@ -34,5 +34,23 @@ namespace VenueBookingSystem.Api.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpPost("login")]
+        [Consumes("application/json")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+                return BadRequest("Email and Password are required.");
+
+            try
+            {
+                var user = await _authService.LoginAsync(request.Email, request.Password);
+                return Ok(new { user.Id, user.Email, user.FirstName, user.LastName, user.Role });
+            }
+            catch (Exception ex)
+            {
+                return Unauthorized(ex.Message);
+            }
+        }
     }
 }

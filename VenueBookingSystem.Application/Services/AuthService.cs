@@ -39,5 +39,14 @@ namespace VenueBookingSystem.Application.Services
             await _userRepository.AddAsync(user);
             return user;
         }
+
+        public async Task<User> LoginAsync(string email, string password)
+        {
+            var user = await _userRepository.GetByEmailAsync(email);
+            if (user == null || !_passwordHasher.VerifyPassword(password, user.PasswordHash))
+                throw new Exception("Invalid email or password.");
+
+            return user;
+        }
     }
 }

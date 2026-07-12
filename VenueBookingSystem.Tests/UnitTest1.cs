@@ -57,9 +57,41 @@ public class AuthServiceTests
         await Assert.ThrowsAsync<Exception>(() =>
             service.RegisterAsync("user@test.com", "password123", "A", "B"));
     }
-}
 
-// --- Fakes ---
+    [Fact]
+    public async Task LoginAsync_ValidCredentials_ReturnsUser()
+    {
+        var repo = new FakeUserRepository();
+        var service = new AuthService(repo, _hasher);
+        await service.RegisterAsync("login@test.com", "password123", "Jane", "Doe");
+
+        var user = await service.LoginAsync("login@test.com", "password123");
+
+        Assert.NotNull(user);
+        Assert.Equal("login@test.com", user.Email);
+    }
+
+    [Fact]
+    public async Task LoginAsync_WrongPassword_ThrowsException()
+    {
+        var repo = new FakeUserRepository();
+        var service = new AuthService(repo, _hasher);
+        await service.RegisterAsync("login2@test.com", "password123", "A", "B");
+
+        await Assert.ThrowsAsync<Exception>(() =>
+            service.LoginAsync("login2@test.com", "wrongpassword"));
+    }
+
+    [Fact]
+    public async Task LoginAsync_UnknownEmail_ThrowsException()
+    {
+        var repo = new FakeUserRepository();
+        var service = new AuthService(repo, _hasher);
+
+        await Assert.ThrowsAsync<Exception>(() =>
+            service.LoginAsync("nobody@test.com", "password123"));
+    }
+}
 
 class FakeUserRepository : IUserRepository
 {
