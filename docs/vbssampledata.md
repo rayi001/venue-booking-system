@@ -149,3 +149,54 @@ VALUES
 ('a8888888-8888-8888-8888-888888888888','88888888-8888-8888-8888-888888888888','Password Changed','192.168.1.26','Password updated'),
 ('a9999999-9999-9999-9999-999999999999','99999999-9999-9999-9999-999999999999','Logout','192.168.1.27','User logged out'),
 ('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','Booking Updated','192.168.1.28','Booking time modified');
+
+--===========================================================================================
+--Update to bookings
+--===========================================================================================
+use vbs01;
+
+ALTER TABLE Bookings
+ADD COLUMN Purpose VARCHAR(255) NULL;
+
+UPDATE Bookings
+SET Purpose = 'Software Engineering Lecture'
+WHERE Id = 'b1111111-1111-1111-1111-111111111111';
+
+UPDATE Bookings
+SET Purpose = 'Student Club Meeting'
+WHERE Id = 'b2222222-2222-2222-2222-222222222222';
+
+UPDATE Bookings
+SET Purpose = 'Database Laboratory Session'
+WHERE Id = 'b3333333-3333-3333-3333-333333333333';
+
+UPDATE Bookings
+SET Purpose = 'Research Team Meeting'
+WHERE Id = 'b4444444-4444-4444-4444-444444444444';
+
+UPDATE Bookings
+SET Purpose = 'Annual Student Orientation'
+WHERE Id = 'b5555555-5555-5555-5555-555555555555';
+
+UPDATE Bookings
+SET Purpose = 'Faculty Development Workshop'
+WHERE Id = 'b6666666-6666-6666-6666-666666666666';
+
+UPDATE Bookings
+SET Purpose = 'Dissertation Presentation'
+WHERE Id = 'b7777777-7777-7777-7777-777777777777';
+
+UPDATE Bookings
+SET Purpose = 'University Graduation Ceremony'
+WHERE Id = 'b8888888-8888-8888-8888-888888888888';
+
+UPDATE Bookings
+SET Purpose = 'Project Planning Meeting'
+WHERE Id = 'b9999999-9999-9999-9999-999999999999';
+
+UPDATE Bookings
+SET Purpose = 'Interfaculty Sports Tournament'
+WHERE Id = 'baaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+
+ALTER TABLE Bookings
+MODIFY COLUMN Purpose VARCHAR(255) NOT NULL;
