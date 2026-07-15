@@ -1,7 +1,8 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using VenueBookingSystem.Application.Services;
+using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Api.DTOs;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -17,12 +18,11 @@ namespace VenueBookingSystem.Api.Controllers
         }
 
         [HttpPost("register")]
+        [Consumes("application/json")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
-            {
                 return BadRequest("Email and Password are required.");
-            }
 
             try
             {
@@ -34,13 +34,23 @@ namespace VenueBookingSystem.Api.Controllers
                 return BadRequest(ex.Message);
             }
         }
-    }
 
-    public class RegisterRequest
-    {
-        public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-        public string FirstName { get; set; } = string.Empty;
-        public string LastName { get; set; } = string.Empty;
+        [HttpPost("login")]
+        [Consumes("application/json")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+                return BadRequest("Email and Password are required.");
+
+            try
+            {
+                var user = await _authService.LoginAsync(request.Email, request.Password);
+                return Ok(new { user.Id, user.Email, user.FirstName, user.LastName, user.Role });
+            }
+            catch (Exception ex)
+            {
+                return Unauthorized(ex.Message);
+            }
+        }
     }
 }
