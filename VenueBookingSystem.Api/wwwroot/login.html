@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — AIS Venue Booking</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="auth-page">
+
+  <div class="auth-card">
+    <!-- Header with AIS Logo -->
+    <div class="auth-header">
+      <img class="logo" src="images/ais-logo.svg" alt="AIS Logo"
+           onerror="this.style.display='none'; this.nextElementSibling.querySelector('.logo-fallback').style.display='flex';" />
+      <span class="logo-fallback" style="display:none; width:42px; height:42px; background:var(--accent); border-radius:8px; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:1rem; flex-shrink:0;">AIS</span>
+      <div class="brand">
+        <h1>AIS Venue Booking</h1>
+        <p>ADVANCED INFORMATION SYSTEMS</p>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="auth-body">
+      <h2>Welcome back</h2>
+      <p class="subtitle">Sign in to your account to continue</p>
+
+      <div class="alert alert-error" id="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <i class="fa fa-envelope icon"></i>
+            <input type="email" id="email" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <i class="fa fa-lock icon"></i>
+            <input type="password" id="password" placeholder="••••••••" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <i class="fa fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="register.html">Create one</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (getSession()) location.href = 'dashboard.html';
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alert = document.getElementById('alert');
+      const btn   = document.getElementById('submitBtn');
+      alert.className = 'alert'; alert.textContent = '';
+
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        alert.textContent = 'Please fill in all fields.';
+        alert.classList.add('show', 'alert-error'); return;
+      }
+
+      btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Signing in…';
+
+      try {
+        const user = await apiPost('/auth/login', { email, password });
+        saveSession(user);
+        location.href = 'dashboard.html';
+      } catch (err) {
+        alert.textContent = err.message || 'Invalid email or password.';
+        alert.classList.add('show', 'alert-error');
+        btn.disabled = false; btn.innerHTML = '<i class="fa fa-sign-in-alt"></i> Sign In';
+      }
+    });
+  </script>
+</body>
+</html>
