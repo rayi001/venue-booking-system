@@ -21,11 +21,11 @@ namespace VenueBookingSystem.Application.Services
         public async Task<User> RegisterAsync(string email, string password, string firstName, string lastName)
         {
             if (password.Length < 8)
-                throw new Exception("Password must be at least 8 characters.");
+                throw new ArgumentException("Password must be at least 8 characters.", nameof(password));
 
             var existingUser = await _userRepository.GetByEmailAsync(email);
             if (existingUser != null)
-                throw new Exception("User already exists.");
+                throw new InvalidOperationException("User already exists.");
 
             var user = new User
             {
@@ -44,7 +44,7 @@ namespace VenueBookingSystem.Application.Services
         {
             var user = await _userRepository.GetByEmailAsync(email);
             if (user == null || !_passwordHasher.VerifyPassword(password, user.PasswordHash))
-                throw new Exception("Invalid email or password.");
+                throw new UnauthorizedAccessException("Invalid email or password.");
 
             return user;
         }

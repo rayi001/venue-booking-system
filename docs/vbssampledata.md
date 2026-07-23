@@ -6,16 +6,16 @@ USE vbs01;
 INSERT INTO Users
 (Id, Email, PasswordHash, FirstName, LastName, Role, IsEmailVerified, FailedLoginAttempts, LockoutEnd)
 VALUES
-('11111111-1111-1111-1111-111111111111','admin@university.edu','$2a$10$hash001','Alice','Johnson','Admin',TRUE,0,NULL),
-('22222222-2222-2222-2222-222222222222','manager@university.edu','$2a$10$hash002','Brian','Smith','Manager',TRUE,0,NULL),
-('33333333-3333-3333-3333-333333333333','john@student.edu','$2a$10$hash003','John','Doe','Student',TRUE,0,NULL),
-('44444444-4444-4444-4444-444444444444','jane@student.edu','$2a$10$hash004','Jane','Wilson','Student',TRUE,1,NULL),
-('55555555-5555-5555-5555-555555555555','mike@student.edu','$2a$10$hash005','Michael','Brown','Student',FALSE,2,NULL),
-('66666666-6666-6666-6666-666666666666','sarah@student.edu','$2a$10$hash006','Sarah','Lee','Student',TRUE,0,NULL),
-('77777777-7777-7777-7777-777777777777','emma@student.edu','$2a$10$hash007','Emma','Taylor','Student',TRUE,0,NULL),
-('88888888-8888-8888-8888-888888888888','david@student.edu','$2a$10$hash008','David','Clark','Student',TRUE,0,NULL),
-('99999999-9999-9999-9999-999999999999','olivia@student.edu','$2a$10$hash009','Olivia','Martin','Student',TRUE,0,NULL),
-('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','james@student.edu','$2a$10$hash010','James','White','Student',TRUE,0,NULL);
+('11111111-1111-1111-1111-111111111111','admin@university.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','Alice','Johnson','Admin',TRUE,0,NULL),
+('22222222-2222-2222-2222-222222222222','manager@university.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','Brian','Smith','Manager',TRUE,0,NULL),
+('33333333-3333-3333-3333-333333333333','john@student.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','John','Doe','Student',TRUE,0,NULL),
+('44444444-4444-4444-4444-444444444444','jane@student.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','Jane','Wilson','Student',TRUE,1,NULL),
+('55555555-5555-5555-5555-555555555555','mike@student.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','Michael','Brown','Student',FALSE,2,NULL),
+('66666666-6666-6666-6666-666666666666','sarah@student.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','Sarah','Lee','Student',TRUE,0,NULL),
+('77777777-7777-7777-7777-777777777777','emma@student.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','Emma','Taylor','Student',TRUE,0,NULL),
+('88888888-8888-8888-8888-888888888888','david@student.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','David','Clark','Student',TRUE,0,NULL),
+('99999999-9999-9999-9999-999999999999','olivia@student.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','Olivia','Martin','Student',TRUE,0,NULL),
+('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','james@student.edu','AAAAAAAAAAAAAAAAAAAAAA==:LQEQyPd1b2YtLYcAh3G2r7ZkG2p4l62T9P1J5y6O4qM=','James','White','Student',TRUE,0,NULL);
 
 -- =========================================
 -- Venues (10 Records)

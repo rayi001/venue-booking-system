@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\VenueBookingSystem.Domain\VenueBookingSystem.Domain.csproj" />
     <ProjectReference Include="..\VenueBookingSystem.Application\VenueBookingSystem.Application.csproj" />
+    <ProjectReference Include="..\VenueBookingSystem.Infrastructure\VenueBookingSystem.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

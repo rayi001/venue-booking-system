@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — AIS Venue Booking</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- ── App Shell ─────────────────────────────────────── -->
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="images/ais-logo.svg" alt="AIS"
+           onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';" />
+      <span id="logoFallback" style="display:none; width:36px; height:36px; background:var(--accent); border-radius:7px; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:.85rem; flex-shrink:0;">AIS</span>
+      <div class="brand-text">
+        <h2>Venue Booking</h2>
+        <span>AIS SYSTEM</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <ul>
+        <li class="nav-item">
+          <a href="#" class="active" data-page="dashboard">
+            <span class="nav-icon"><i class="fa fa-th-large"></i></span> Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" data-page="venues">
+            <span class="nav-icon"><i class="fa fa-building"></i></span> Venues
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" data-page="bookings">
+            <span class="nav-icon"><i class="fa fa-calendar-check"></i></span> Bookings
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-section">Management</div>
+      <ul>
+        <li class="nav-item">
+          <a href="#" data-page="users">
+            <span class="nav-icon"><i class="fa fa-users"></i></span> Users
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" data-page="reports">
+            <span class="nav-icon"><i class="fa fa-chart-bar"></i></span> Reports
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" data-page="settings">
+            <span class="nav-icon"><i class="fa fa-cog"></i></span> Settings
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-details">
+          <p id="userName">Loading…</p>
+          <span id="userRole">—</span>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%; color:rgba(255,255,255,.8); border-color:rgba(255,255,255,.3);" onclick="logout()">
+        <i class="fa fa-sign-out-alt"></i> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <button style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--primary);display:none;" id="menuBtn" onclick="toggleSidebar()">
+        <i class="fa fa-bars"></i>
+      </button>
+      <span class="topbar-title" id="pageTitle">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <button style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text-muted);" title="Notifications">
+        <i class="fa fa-bell"></i>
+      </button>
+      <div class="user-avatar" id="topAvatar" style="width:32px;height:32px;font-size:.8rem;cursor:pointer;">?</div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ── Dashboard ── -->
+    <section class="page-section active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fa fa-building"></i></div>
+          <div class="stat-info"><p>12</p><span>Total Venues</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gold"><i class="fa fa-calendar-check"></i></div>
+          <div class="stat-info"><p>48</p><span>Active Bookings</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fa fa-users"></i></div>
+          <div class="stat-info"><p>134</p><span>Registered Users</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="fa fa-clock"></i></div>
+          <div class="stat-info"><p>7</p><span>Pending Approvals</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3><i class="fa fa-calendar-alt" style="color:var(--accent);margin-right:8px;"></i>Recent Bookings</h3>
+          <button class="btn btn-accent btn-sm" onclick="navigate('bookings')"><i class="fa fa-plus"></i> New Booking</button>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Booking ID</th><th>Venue</th><th>Booked By</th><th>Date</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="recentBookings">
+                <tr><td>#BK-001</td><td>Main Hall A</td><td>John Doe</td><td>2025-08-10</td><td><span class="status status-confirmed">Confirmed</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+                <tr><td>#BK-002</td><td>Conference Room B</td><td>Jane Smith</td><td>2025-08-12</td><td><span class="status status-pending">Pending</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+                <tr><td>#BK-003</td><td>Outdoor Pavilion</td><td>Mike Lee</td><td>2025-08-15</td><td><span class="status status-cancelled">Cancelled</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+                <tr><td>#BK-004</td><td>Boardroom C</td><td>Sara Wong</td><td>2025-08-18</td><td><span class="status status-confirmed">Confirmed</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Venues ── -->
+    <section class="page-section" id="page-venues">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+          <h2 style="font-size:1.1rem; color:var(--primary);">Venues</h2>
+          <p style="font-size:.82rem; color:var(--text-muted);">Manage all available venues</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('venueModal')"><i class="fa fa-plus"></i> Add Venue</button>
+      </div>
+
+      <div class="venue-grid">
+        <div class="venue-card">
+          <div class="venue-thumb"><i class="fa fa-building"></i></div>
+          <div class="venue-info">
+            <h4>Main Hall A</h4>
+            <p>Grand ballroom suitable for large events and conferences.</p>
+            <div class="venue-meta">
+              <span><i class="fa fa-users"></i> 500</span>
+              <span><i class="fa fa-map-marker-alt"></i> Block A</span>
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="openModal('bookModal')"><i class="fa fa-calendar-plus"></i> Book Now</button>
+          </div>
+        </div>
+        <div class="venue-card">
+          <div class="venue-thumb" style="background:linear-gradient(135deg,#1e7e34,#145a24);"><i class="fa fa-chalkboard-teacher"></i></div>
+          <div class="venue-info">
+            <h4>Conference Room B</h4>
+            <p>Modern meeting room with AV equipment and whiteboards.</p>
+            <div class="venue-meta">
+              <span><i class="fa fa-users"></i> 30</span>
+              <span><i class="fa fa-map-marker-alt"></i> Block B</span>
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="openModal('bookModal')"><i class="fa fa-calendar-plus"></i> Book Now</button>
+          </div>
+        </div>
+        <div class="venue-card">
+          <div class="venue-thumb" style="background:linear-gradient(135deg,#c8881a,#a06010);"><i class="fa fa-tree"></i></div>
+          <div class="venue-info">
+            <h4>Outdoor Pavilion</h4>
+            <p>Open-air venue perfect for outdoor events and gatherings.</p>
+            <div class="venue-meta">
+              <span><i class="fa fa-users"></i> 200</span>
+              <span><i class="fa fa-map-marker-alt"></i> Garden</span>
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="openModal('bookModal')"><i class="fa fa-calendar-plus"></i> Book Now</button>
+          </div>
+        </div>
+        <div class="venue-card">
+          <div class="venue-thumb" style="background:linear-gradient(135deg,#6a1a6e,#4a1050);"><i class="fa fa-briefcase"></i></div>
+          <div class="venue-info">
+            <h4>Boardroom C</h4>
+            <p>Executive boardroom for high-level meetings and presentations.</p>
+            <div class="venue-meta">
+              <span><i class="fa fa-users"></i> 20</span>
+              <span><i class="fa fa-map-marker-alt"></i> Block C</span>
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="openModal('bookModal')"><i class="fa fa-calendar-plus"></i> Book Now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Bookings ── -->
+    <section class="page-section" id="page-bookings">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+          <h2 style="font-size:1.1rem; color:var(--primary);">Bookings</h2>
+          <p style="font-size:.82rem; color:var(--text-muted);">All venue booking records</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('bookModal')"><i class="fa fa-plus"></i> New Booking</button>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Venue</th><th>Booked By</th><th>Event Date</th><th>Duration</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>#BK-001</td><td>Main Hall A</td><td>John Doe</td><td>2025-08-10</td><td>4 hrs</td><td><span class="status status-confirmed">Confirmed</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+                <tr><td>#BK-002</td><td>Conference Room B</td><td>Jane Smith</td><td>2025-08-12</td><td>2 hrs</td><td><span class="status status-pending">Pending</span></td><td><button class="btn btn-accent btn-sm">Approve</button></td></tr>
+                <tr><td>#BK-003</td><td>Outdoor Pavilion</td><td>Mike Lee</td><td>2025-08-15</td><td>6 hrs</td><td><span class="status status-cancelled">Cancelled</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+                <tr><td>#BK-004</td><td>Boardroom C</td><td>Sara Wong</td><td>2025-08-18</td><td>3 hrs</td><td><span class="status status-confirmed">Confirmed</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+                <tr><td>#BK-005</td><td>Main Hall A</td><td>Tom Tan</td><td>2025-08-20</td><td>8 hrs</td><td><span class="status status-pending">Pending</span></td><td><button class="btn btn-accent btn-sm">Approve</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Users ── -->
+    <section class="page-section" id="page-users">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+          <h2 style="font-size:1.1rem; color:var(--primary);">Users</h2>
+          <p style="font-size:.82rem; color:var(--text-muted);">Registered system users</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>John Doe</td><td>john@example.com</td><td>Admin</td><td>2025-01-10</td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+                <tr><td>Jane Smith</td><td>jane@example.com</td><td>User</td><td>2025-02-14</td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+                <tr><td>Mike Lee</td><td>mike@example.com</td><td>User</td><td>2025-03-05</td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+                <tr><td>Sara Wong</td><td>sara@example.com</td><td>Manager</td><td>2025-04-20</td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Reports ── -->
+    <section class="page-section" id="page-reports">
+      <h2 style="font-size:1.1rem; color:var(--primary); margin-bottom:20px;">Reports</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fa fa-chart-line"></i></div>
+          <div class="stat-info"><p>92%</p><span>Venue Utilisation</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gold"><i class="fa fa-dollar-sign"></i></div>
+          <div class="stat-info"><p>$24,800</p><span>Revenue This Month</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fa fa-thumbs-up"></i></div>
+          <div class="stat-info"><p>98%</p><span>Satisfaction Rate</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Monthly Booking Summary</h3></div>
+        <div class="card-body">
+          <p style="color:var(--text-muted); font-size:.88rem;">Chart visualisation coming soon. Connect a charting library (e.g. Chart.js) here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Settings ── -->
+    <section class="page-section" id="page-settings">
+      <h2 style="font-size:1.1rem; color:var(--primary); margin-bottom:20px;">Settings</h2>
+      <div class="card">
+        <div class="card-header"><h3>Profile Settings</h3></div>
+        <div class="card-body">
+          <div class="form-row" style="max-width:500px;">
+            <div class="form-group">
+              <label>First Name</label>
+              <div class="input-wrap"><i class="fa fa-user icon"></i><input type="text" id="settingFirst" /></div>
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <div class="input-wrap"><i class="fa fa-user icon"></i><input type="text" id="settingLast" /></div>
+            </div>
+          </div>
+          <div class="form-group" style="max-width:500px;">
+            <label>Email</label>
+            <div class="input-wrap"><i class="fa fa-envelope icon"></i><input type="email" id="settingEmail" /></div>
+          </div>
+          <button class="btn btn-primary btn-sm"><i class="fa fa-save"></i> Save Changes</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── Book Venue Modal ── -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa fa-calendar-plus"></i> New Booking</h3>
+      <button class="modal-close" onclick="closeModal('bookModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Venue</label>
+        <div class="input-wrap">
+          <i class="fa fa-building icon"></i>
+          <input type="text" placeholder="Select venue…" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Event Date</label>
+          <div class="input-wrap"><i class="fa fa-calendar icon"></i><input type="date" /></div>
+        </div>
+        <div class="form-group">
+          <label>Duration (hrs)</label>
+          <div class="input-wrap"><i class="fa fa-clock icon"></i><input type="number" min="1" max="24" value="2" /></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Event Description</label>
+        <div class="input-wrap"><i class="fa fa-align-left icon"></i><input type="text" placeholder="Brief description…" /></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('bookModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm"><i class="fa fa-check"></i> Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add Venue Modal ── -->
+<div class="modal-overlay" id="venueModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa fa-building"></i> Add Venue</h3>
+      <button class="modal-close" onclick="closeModal('venueModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Venue Name</label>
+        <div class="input-wrap"><i class="fa fa-building icon"></i><input type="text" placeholder="e.g. Main Hall A" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Capacity</label>
+          <div class="input-wrap"><i class="fa fa-users icon"></i><input type="number" placeholder="100" /></div>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <div class="input-wrap"><i class="fa fa-map-marker-alt icon"></i><input type="text" placeholder="Block A" /></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <div class="input-wrap"><i class="fa fa-align-left icon"></i><input type="text" placeholder="Short description…" /></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('venueModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Add Venue</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+  requireAuth();
+
+  // Populate user info
+  const user = getSession();
+  if (user) {
+    const initials = ((user.firstName?.[0] || '') + (user.lastName?.[0] || '')).toUpperCase() || '?';
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('topAvatar').textContent  = initials;
+    document.getElementById('userName').textContent   = `${user.firstName} ${user.lastName}`;
+    document.getElementById('userRole').textContent   = user.role || 'User';
+    document.getElementById('settingFirst').value     = user.firstName || '';
+    document.getElementById('settingLast').value      = user.lastName  || '';
+    document.getElementById('settingEmail').value     = user.email     || '';
+  }
+
+  // Navigation
+  const pageTitles = { dashboard:'Dashboard', venues:'Venues', bookings:'Bookings', users:'Users', reports:'Reports', settings:'Settings' };
+
+  function navigate(page) {
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item a').forEach(a => a.classList.remove('active'));
+    document.getElementById(`page-${page}`).classList.add('active');
+    document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+    document.getElementById('pageTitle').textContent = pageTitles[page] || page;
+  }
+
+  document.querySelectorAll('.nav-item a[data-page]').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); navigate(a.dataset.page); });
+  });
+
+  // Modal helpers
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('.modal-overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+  });
+
+  // Sidebar toggle (mobile)
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+  // Logout
+  function logout() { clearSession(); location.href = 'login.html'; }
+</script>
+</body>
+</html>

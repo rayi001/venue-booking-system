@@ -32,7 +32,7 @@ public class AuthServiceTests
 
         await service.RegisterAsync("dup@test.com", "password123", "A", "B");
 
-        await Assert.ThrowsAsync<Exception>(() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
             service.RegisterAsync("dup@test.com", "password123", "A", "B"));
     }
 
@@ -42,7 +42,7 @@ public class AuthServiceTests
         var repo = new FakeUserRepository();
         var service = new AuthService(repo, _hasher);
 
-        await Assert.ThrowsAsync<Exception>(() =>
+        await Assert.ThrowsAsync<ArgumentException>(() =>
             service.RegisterAsync("x@test.com", "short", "A", "B"));
     }
 
@@ -54,7 +54,7 @@ public class AuthServiceTests
 
         await service.RegisterAsync("User@Test.com", "password123", "A", "B");
 
-        await Assert.ThrowsAsync<Exception>(() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
             service.RegisterAsync("user@test.com", "password123", "A", "B"));
     }
 
@@ -78,7 +78,7 @@ public class AuthServiceTests
         var service = new AuthService(repo, _hasher);
         await service.RegisterAsync("login2@test.com", "password123", "A", "B");
 
-        await Assert.ThrowsAsync<Exception>(() =>
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             service.LoginAsync("login2@test.com", "wrongpassword"));
     }
 
@@ -88,8 +88,45 @@ public class AuthServiceTests
         var repo = new FakeUserRepository();
         var service = new AuthService(repo, _hasher);
 
-        await Assert.ThrowsAsync<Exception>(() =>
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             service.LoginAsync("nobody@test.com", "password123"));
+    }
+}
+
+public class PasswordHasherTests
+{
+    private readonly VenueBookingSystem.Infrastructure.Security.PasswordHasher _hasher = new();
+
+    [Fact]
+    public void HashPassword_And_VerifyPassword_ValidPassword_ReturnsTrue()
+    {
+        var hash = _hasher.HashPassword("Admin@123");
+        Assert.True(_hasher.VerifyPassword("Admin@123", hash));
+        Assert.False(_hasher.VerifyPassword("WrongPass", hash));
+    }
+
+    [Fact]
+    public void VerifyPassword_FixedSaltHash_ReturnsTrueForAdminPassword()
+    {
+        byte[] salt = new byte[16];
+        string saltBase64 = Convert.ToBase64String(salt);
+        string hashed = Convert.ToBase64String(Microsoft.AspNetCore.Cryptography.KeyDerivation.KeyDerivation.Pbkdf2(
+            password: "Admin@123",
+            salt: salt,
+            prf: Microsoft.AspNetCore.Cryptography.KeyDerivation.KeyDerivationPrf.HMACSHA256,
+            iterationCount: 100000,
+            numBytesRequested: 256 / 8));
+        string fullHash = $"{saltBase64}:{hashed}";
+
+        Assert.True(_hasher.VerifyPassword("Admin@123", fullHash));
+        Assert.False(_hasher.VerifyPassword("WrongPassword", fullHash));
+    }
+
+    [Fact]
+    public void VerifyPassword_DatabaseHash_ReturnsTrueForAdminPassword()
+    {
+        string dbHash = "cx/0mHLi6Hs2urSB4NidOg==:GEmeg2GqPxw4PpuktTzDfGhDFkMg3xEtmupZqWa7aUA=";
+        Assert.True(_hasher.VerifyPassword("Admin@123", dbHash));
     }
 }
 
