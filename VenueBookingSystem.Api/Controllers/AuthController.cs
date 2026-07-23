@@ -22,7 +22,7 @@ namespace VenueBookingSystem.Api.Controllers
         public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
-                return BadRequest("Email and Password are required.");
+                return BadRequest(new { message = "Email and Password are required." });
 
             try
             {
@@ -31,7 +31,7 @@ namespace VenueBookingSystem.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new { message = ex.Message });
             }
         }
 
@@ -40,16 +40,20 @@ namespace VenueBookingSystem.Api.Controllers
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
-                return BadRequest("Email and Password are required.");
+                return BadRequest(new { message = "Email and Password are required." });
 
             try
             {
                 var user = await _authService.LoginAsync(request.Email, request.Password);
                 return Ok(new { user.Id, user.Email, user.FirstName, user.LastName, user.Role });
             }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new { message = ex.Message });
+            }
             catch (Exception ex)
             {
-                return Unauthorized(ex.Message);
+                return StatusCode(500, new { message = ex.Message });
             }
         }
     }
