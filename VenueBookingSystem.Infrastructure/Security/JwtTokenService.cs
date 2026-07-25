@@ -1,0 +1,106 @@
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using VenueBookingSystem.Application.Common.Models;
+using VenueBookingSystem.Application.Interfaces.Security;
+using VenueBookingSystem.Domain.Entities;
+using VenueBookingSystem.Infrastructure.Common.Settings;
+
+namespace VenueBookingSystem.Infrastructure.Security
+{
+    public class JwtTokenService : IJwtTokenService
+    {
+        private readonly JwtSettings _settings;
+
+        public JwtTokenService(
+            IOptions<JwtSettings> settings)
+        {
+            _settings = settings.Value;
+        }
+
+        public AuthenticationResult GenerateToken(User user)
+        {
+            if (user.Role == null)
+            {
+                throw new Exception(
+                    "User role must be loaded before generating JWT.");
+            }
+
+            var expiresAt =
+                DateTime.UtcNow.AddMinutes(
+                    _settings.ExpiryMinutes);
+
+            var claims = new[]
+            {
+                new Claim(
+                    JwtRegisteredClaimNames.Sub,
+                    user.Id.ToString()),
+
+                new Claim(
+                    ClaimTypes.NameIdentifier,
+                    user.Id.ToString()),
+
+                new Claim(
+                    JwtRegisteredClaimNames.Email,
+                    user.Email),
+
+                new Claim(
+                    ClaimTypes.Name,
+                    $"{user.FirstName} {user.LastName}"),
+
+                new Claim(
+                    ClaimTypes.Role,
+                    user.Role.Name)
+            };
+
+            var key =
+                new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(
+                        _settings.SecretKey));
+
+            var credentials =
+                new SigningCredentials(
+                    key,
+                    SecurityAlgorithms.HmacSha256);
+
+            var token =
+                new JwtSecurityToken(
+                    issuer: _settings.Issuer,
+                    audience: _settings.Audience,
+                    claims: claims,
+                    expires: expiresAt,
+                    signingCredentials: credentials);
+
+            var accessToken =
+                new JwtSecurityTokenHandler()
+                    .WriteToken(token);
+
+            return new AuthenticationResult
+            {
+                AccessToken = accessToken,
+
+                ExpiresAt = expiresAt,
+
+                UserId = user.Id,
+
+                Email = user.Email,
+
+                FirstName = user.FirstName,
+
+                LastName = user.LastName,
+
+                Role = user.Role.Name
+            };
+        }
+
+        public string GenerateRefreshToken()
+        {
+            var randomBytes = RandomNumberGenerator.GetBytes(64);
+
+            return Convert.ToBase64String(randomBytes);
+        }
+    }
+}

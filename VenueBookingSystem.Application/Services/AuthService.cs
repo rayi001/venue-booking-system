@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Application.Interfaces.Repositories;
 using VenueBookingSystem.Application.Interfaces.Security;
@@ -11,40 +12,365 @@ namespace VenueBookingSystem.Application.Services
     {
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
+        private readonly IEmailVerificationService _emailVerificationService;
+        private readonly IJwtTokenService _jwtTokenService;
+        private readonly IRefreshTokenService _refreshTokenService;
 
-        public AuthService(IUserRepository userRepository, IPasswordHasher passwordHasher)
+
+        public AuthService(
+            IUserRepository userRepository,
+            IPasswordHasher passwordHasher,
+            IEmailVerificationService emailVerificationService,
+            IJwtTokenService jwtTokenService,
+            IRefreshTokenService refreshTokenService)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
+            _emailVerificationService = emailVerificationService;
+            _jwtTokenService = jwtTokenService;
+            _refreshTokenService = refreshTokenService;
         }
 
-        public async Task<User> RegisterAsync(string email, string password, string firstName, string lastName)
-        {
-            if (password.Length < 8)
-                throw new Exception("Password must be at least 8 characters.");
 
-            var existingUser = await _userRepository.GetByEmailAsync(email);
+
+        public async Task<User> RegisterAsync(
+            string email,
+            string password,
+            string firstName,
+            string lastName)
+        {
+            email = email.Trim().ToLower();
+
+
+            if (string.IsNullOrWhiteSpace(email))
+                throw new Exception("Email is required.");
+
+
+            if (string.IsNullOrWhiteSpace(firstName))
+                throw new Exception("First name is required.");
+
+
+            if (string.IsNullOrWhiteSpace(lastName))
+                throw new Exception("Last name is required.");
+
+
+            if (password.Length < 8)
+                throw new Exception(
+                    "Password must be at least 8 characters.");
+
+
+
+            var existingUser =
+                await _userRepository.GetByEmailAsync(email);
+
+
             if (existingUser != null)
-                throw new Exception("User already exists.");
+                throw new Exception(
+                    "An account with this email already exists.");
+
+
 
             var user = new User
             {
                 Id = Guid.NewGuid(),
+
                 Email = email,
-                PasswordHash = _passwordHasher.HashPassword(password),
-                FirstName = firstName,
-                LastName = lastName
+
+                PasswordHash =
+                    _passwordHasher.HashPassword(password),
+
+                FirstName = firstName.Trim(),
+
+                LastName = lastName.Trim(),
+
+                RoleId = 2,
+
+                IsEmailVerified = false,
+
+                MustChangePassword = false,
+
+                PasswordChangedAt = DateTime.UtcNow,
+
+                IsActive = true,
+
+                FailedLoginAttempts = 0,
+
+                CreatedAt = DateTime.UtcNow
             };
 
+
+
             await _userRepository.AddAsync(user);
-            return user;
+
+
+
+            await _emailVerificationService
+                .CreateVerificationTokenAsync(user);
+
+
+
+            var createdUser =
+                await _userRepository.GetByIdAsync(user.Id);
+
+
+            return createdUser!;
         }
 
-        public async Task<User> LoginAsync(string email, string password)
+
+
+
+
+        public async Task<AuthenticationResult> LoginAsync(
+            string email,
+            string password)
         {
-            var user = await _userRepository.GetByEmailAsync(email);
-            if (user == null || !_passwordHasher.VerifyPassword(password, user.PasswordHash))
-                throw new Exception("Invalid email or password.");
+            email = email.Trim().ToLower();
+
+
+            var user =
+                await _userRepository.GetByEmailAsync(email);
+
+
+
+            if (user == null)
+                throw new Exception(
+                    "Invalid email or password.");
+
+
+
+            if (!user.IsActive)
+                throw new Exception(
+                    "This account has been disabled.");
+
+
+
+            if (!user.IsEmailVerified)
+                throw new Exception(
+                    "Please verify your email address before logging in.");
+
+
+
+            if (user.LockoutEnd.HasValue &&
+                user.LockoutEnd.Value > DateTime.UtcNow)
+            {
+                throw new Exception(
+                    "Your account is temporarily locked. Please try again later.");
+            }
+
+
+
+            var validPassword =
+                _passwordHasher.VerifyPassword(
+                    password,
+                    user.PasswordHash);
+
+
+
+            if (!validPassword)
+            {
+                user.FailedLoginAttempts++;
+
+
+                if (user.FailedLoginAttempts >= 5)
+                {
+                    user.LockoutEnd =
+                        DateTime.UtcNow.AddMinutes(15);
+                }
+
+
+                user.UpdatedAt =
+                    DateTime.UtcNow;
+
+
+                await _userRepository.UpdateAsync(user);
+
+
+                throw new Exception(
+                    "Invalid email or password.");
+            }
+
+
+
+            user.FailedLoginAttempts = 0;
+
+            user.LockoutEnd = null;
+
+            user.LastLoginAt = DateTime.UtcNow;
+
+            user.UpdatedAt = DateTime.UtcNow;
+
+
+
+            await _userRepository.UpdateAsync(user);
+
+
+
+            var authenticatedUser =
+                await _userRepository.GetByIdAsync(user.Id);
+
+
+
+            if (authenticatedUser == null)
+                throw new Exception(
+                    "Unable to load authenticated user.");
+
+
+
+            var authenticationResult =
+                _jwtTokenService
+                    .GenerateToken(authenticatedUser);
+
+
+
+            var refreshToken =
+                await _refreshTokenService
+                    .CreateRefreshTokenAsync(
+                        authenticatedUser,
+                        null);
+
+
+
+            authenticationResult.RefreshToken =
+                refreshToken.Token;
+
+
+
+            return authenticationResult;
+        }
+
+
+
+
+
+
+        public async Task<AuthenticationResult> RefreshTokenAsync(
+            string refreshToken,
+            string? ipAddress)
+        {
+            var existingToken =
+                await _refreshTokenService
+                    .GetRefreshTokenAsync(refreshToken);
+
+
+
+            if (existingToken == null)
+            {
+                throw new Exception(
+                    "Invalid refresh token.");
+            }
+
+
+
+            if (!existingToken.IsActive)
+            {
+                await _refreshTokenService
+                    .RevokeAllUserTokensAsync(
+                        existingToken.UserId);
+
+
+                throw new Exception(
+                    "Refresh token reuse detected. All sessions have been revoked.");
+            }
+
+
+
+            var user =
+                await _userRepository
+                    .GetByIdAsync(existingToken.UserId);
+
+
+
+            if (user == null)
+            {
+                throw new Exception(
+                    "User associated with refresh token no longer exists.");
+            }
+
+
+
+            await _refreshTokenService
+                .RevokeRefreshTokenAsync(existingToken);
+
+
+
+
+            var authenticationResult =
+                _jwtTokenService
+                    .GenerateToken(user);
+
+
+
+
+            var newRefreshToken =
+                await _refreshTokenService
+                    .CreateRefreshTokenAsync(
+                        user,
+                        ipAddress);
+
+
+
+
+            authenticationResult.RefreshToken =
+                newRefreshToken.Token;
+
+
+
+            return authenticationResult;
+        }
+
+
+
+
+
+
+        public async Task LogoutAsync(
+            string refreshToken)
+        {
+            var storedToken =
+                await _refreshTokenService
+                    .GetRefreshTokenAsync(refreshToken);
+
+
+
+            if (storedToken == null)
+            {
+                return;
+            }
+
+
+
+            await _refreshTokenService
+                .RevokeRefreshTokenAsync(
+                    storedToken);
+        }
+
+        public async Task<User> GetCurrentUserAsync(
+    Guid userId)
+        {
+            var user =
+                await _userRepository.GetByIdAsync(userId);
+
+
+            if (user == null)
+            {
+                throw new Exception(
+                    "User not found.");
+            }
+
+
+            if (!user.IsActive)
+            {
+                throw new Exception(
+                    "This account has been disabled.");
+            }
+
+
+            if (user.Role == null)
+            {
+                throw new Exception(
+                    "User role information could not be loaded.");
+            }
+
 
             return user;
         }
