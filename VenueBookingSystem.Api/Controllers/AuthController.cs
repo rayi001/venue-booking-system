@@ -3,8 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Api.DTOs;
 using VenueBookingSystem.Application.Interfaces;
 
@@ -16,7 +14,6 @@ namespace VenueBookingSystem.Api.Controllers
     {
         private readonly IAuthService _authService;
 
-        public AuthController(IAuthService authService)
 
         public AuthController(
             IAuthService authService)
@@ -28,7 +25,6 @@ namespace VenueBookingSystem.Api.Controllers
         [AllowAnonymous]
         [HttpPost("register")]
         [Consumes("application/json")]
-        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         public async Task<IActionResult> Register(
             [FromBody] RegisterRequest request)
         {
@@ -47,8 +43,6 @@ namespace VenueBookingSystem.Api.Controllers
 
             try
             {
-                var user = await _authService.RegisterAsync(request.Email, request.Password, request.FirstName, request.LastName);
-                return Ok(new { user.Id, user.Email, user.FirstName, user.LastName, user.Role });
                 var user =
                     await _authService.RegisterAsync(
                         request.Email,
@@ -70,7 +64,6 @@ namespace VenueBookingSystem.Api.Controllers
         [AllowAnonymous]
         [HttpPost("login")]
         [Consumes("application/json")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request)
         public async Task<IActionResult> Login(
             [FromBody] LoginRequest request)
         {
@@ -89,8 +82,6 @@ namespace VenueBookingSystem.Api.Controllers
 
             try
             {
-                var user = await _authService.LoginAsync(request.Email, request.Password);
-                return Ok(new { user.Id, user.Email, user.FirstName, user.LastName, user.Role });
                 var result =
                     await _authService.LoginAsync(
                         request.Email,
@@ -252,5 +243,4 @@ namespace VenueBookingSystem.Api.Controllers
             };
         }
     }
-}
 }
