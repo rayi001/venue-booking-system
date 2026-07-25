@@ -3,5 +3,6 @@ bin/
 obj/
 *.user
 *.suo*.suo
+*.suo
 *packages.txt
 *.props
