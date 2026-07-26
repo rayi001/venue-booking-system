@@ -1,14 +1,480 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>AIS Venue Booking</title>
-  <script src="js/api.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      location.href = getSession() ? 'dashboard.html' : 'login.html';
-    });
-  </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIS - Venue Booking System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
-<body></body>
+<body>
+
+    <!-- Header Navbar -->
+    <header class="navbar">
+        <a href="#" class="brand" onclick="switchTab('venues-tab')">
+            🏛️ AIS Venue Booking 
+        </a>
+        <div class="nav-links">
+            <button class="nav-btn active" onclick="switchTab('venues-tab')">🔍 Explore Rooms</button>
+            <button class="nav-btn" onclick="switchTab('my-bookings-tab')">📅 My Bookings</button>
+            <button class="nav-btn" id="admin-tab-btn" style="display: none;" onclick="switchTab('admin-tab')">⚙️ Admin Portal</button>
+            
+            <div id="user-pill" class="user-pill" style="display: none;"></div>
+            
+            <div id="auth-btns" style="display: flex; gap: 10px;">
+                <button class="btn-outline" onclick="openModal('login-modal')">Login</button>
+                <button class="btn-primary" onclick="openModal('register-modal')">Register</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <!-- Hero Section -->
+        <div class="hero-banner">
+            <h1 class="hero-title">Academic Venue & Room Booking System</h1>
+            <p class="hero-sub">Search, check real-time availability, and book university rooms, computer labs, and halls. Integrated timetable validation prevents scheduling conflicts automatically.</p>
+        </div>
+
+        <!-- Navigation Tabs Container -->
+        <div>
+            <!-- TAB 1: VENUES EXPLORER -->
+            <div id="venues-tab" class="tab-content active">
+                
+                <!-- Search & Filters Card -->
+                <div class="filter-card">
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label class="form-label">Search Room</label>
+                            <input type="text" id="search-query" class="form-input" placeholder="Room name, code, or location...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Room Type</label>
+                            <select id="room-type-filter" class="form-select">
+                                <option value="All">All Room Types</option>
+                                <option value="Lecture Room">Lecture Room</option>
+                                <option value="Computer Lab">Computer Lab</option>
+                                <option value="Conference Room">Conference Room</option>
+                                <option value="Seminar Room">Seminar Room</option>
+                                <option value="Hall">Main Hall</option>
+                                <option value="Auditorium">Auditorium</option>
+                                <option value="Meeting Room">Meeting Room</option>
+                                <option value="Sports Hall">Sports Hall</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Min Capacity</label>
+                            <input type="number" id="min-capacity" class="form-input" placeholder="e.g. 30" min="1">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1.2rem;">
+                        <label class="form-label">Filter by Required Equipment / Features:</label>
+                        <div id="feature-filter-tags" class="features-check-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Room Grid -->
+                <div class="section-title">
+                    <span>Available Campus Venues</span>
+                </div>
+                <div id="room-grid" class="room-grid"></div>
+            </div>
+
+            <!-- TAB 2: MY BOOKINGS -->
+            <div id="my-bookings-tab" class="tab-content">
+                <div class="section-title">
+                    <span>My Booking Reservations</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Room</th>
+                                <th>Location</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Purpose</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="my-bookings-tbody">
+                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading your bookings...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: ADMIN PORTAL -->
+            <div id="admin-tab" class="tab-content">
+                <div class="section-title">
+                    <span>Administrator Management Portal</span>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div>
+                            <div class="stat-value" id="stat-total-bookings">0</div>
+                            <div class="stat-label">Total Reservations</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div>
+                            <div class="stat-value" id="stat-confirmed-bookings">0</div>
+                            <div class="stat-label">Confirmed Bookings</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🚫</div>
+                        <div>
+                            <div class="stat-value" id="stat-cancelled-bookings">0</div>
+                            <div class="stat-label">Cancelled Bookings</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏢</div>
+                        <div>
+                            <div class="stat-value" id="stat-active-venues">0</div>
+                            <div class="stat-label">Active Venues</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Action Panels -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    
+                    <!-- Room Manager Card -->
+                    <div class="filter-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3>Room Catalog Management</h3>
+                            <button class="btn-primary" onclick="openAddRoomModal()">+ Add New Room</button>
+                        </div>
+                        <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Code</th>
+                                        <th>Location</th>
+                                        <th>Cap</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-rooms-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Timetable CSV Importer Card -->
+                    <div class="filter-card">
+                        <h3 style="margin-bottom: 0.5rem;">Import Course Timetable (CSV)</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.2rem;">Upload a CSV file containing timetable schedules to block room availability automatically. Format: <code>RoomCode, DayOfWeek, StartTime, EndTime, CourseCode, Description, LecturerName</code></p>
+                        
+                        <div class="file-dropzone" onclick="document.getElementById('timetable-file-input').click()">
+                            <div style="font-size: 2.2rem; margin-bottom: 8px;">📁</div>
+                            <div style="font-weight: 600;">Click or Drag & Drop Timetable CSV File</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Supports .csv files</div>
+                            <input type="file" id="timetable-file-input" accept=".csv" style="display: none;" onchange="uploadTimetableCsv()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Accounts & Roles Management -->
+                <div class="filter-card" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3>User Accounts & Role Management</h3>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">Manage System Administrators & Lecturers</span>
+                    </div>
+                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- All System Bookings -->
+                <div class="filter-card" style="margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1rem;">All System Reservations</h3>
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Venue</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Purpose</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-bookings-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Audit Logs -->
+                <div class="filter-card">
+                    <h3 style="margin-bottom: 1rem;">System Audit Trail</h3>
+                    <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Action</th>
+                                    <th>User Email</th>
+                                    <th>Details</th>
+                                    <th>IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-audit-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL 1: Login Modal -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Sign In</h3>
+                <button class="close-btn" onclick="closeModal('login-modal')">&times;</button>
+            </div>
+            <form onsubmit="event.preventDefault(); handleLogin(document.getElementById('login-email').value, document.getElementById('login-password').value);">
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="login-email" class="form-input" placeholder="admin@university.edu" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                </div>
+                
+                <div style="display: flex; gap: 8px; margin-bottom: 1.2rem;">
+                    <button type="button" class="btn-outline" style="flex: 1; font-size: 0.8rem; padding: 6px;" onclick="fillCredentials('admin@university.edu', 'Admin@123')">🔑 Demo Admin</button>
+                    <button type="button" class="btn-outline" style="flex: 1; font-size: 0.8rem; padding: 6px;" onclick="fillCredentials('lecturer1@university.edu', 'Admin@123')">🔑 Demo Lecturer</button>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Register Modal -->
+    <div id="register-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Register Account</h3>
+                <button class="close-btn" onclick="closeModal('register-modal')">&times;</button>
+            </div>
+            <form onsubmit="event.preventDefault(); handleRegister(document.getElementById('reg-fn').value, document.getElementById('reg-ln').value, document.getElementById('reg-email').value, document.getElementById('reg-pw').value);">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" id="reg-fn" class="form-input" placeholder="John" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" id="reg-ln" class="form-input" placeholder="Doe" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="reg-email" class="form-input" placeholder="john.doe@university.edu" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="reg-pw" class="form-input" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Booking & Real-Time Availability Check Modal -->
+    <div id="booking-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="booking-venue-name">Book Room</h3>
+                    <div id="booking-venue-code" style="color: var(--text-muted); font-size: 0.85rem;"></div>
+                </div>
+                <button class="close-btn" onclick="closeModal('booking-modal')">&times;</button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); confirmBooking();">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Start Time</label>
+                        <input type="datetime-local" id="booking-start-time" class="form-input" required onchange="checkRoomAvailability()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Time</label>
+                        <input type="datetime-local" id="booking-end-time" class="form-input" required onchange="checkRoomAvailability()">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Booking Category / Document Type</label>
+                        <select id="booking-doc-type" class="form-select">
+                            <option value="Academic Lecture">Academic Lecture</option>
+                            <option value="Lab Session">Lab Session</option>
+                            <option value="Exam / Test">Exam / Test</option>
+                            <option value="Conference / Workshop">Conference / Workshop</option>
+                            <option value="Seminar / Presentation">Seminar / Presentation</option>
+                            <option value="Meeting / Discussion">Meeting / Discussion</option>
+                            <option value="Special Academic Event">Special Academic Event</option>
+                            <option value="Other">Other Document / Request</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Purpose / Details</label>
+                        <input type="text" id="booking-purpose" class="form-input" placeholder="e.g., Guest Lecture for CS201" required>
+                    </div>
+                </div>
+
+                <!-- Real-Time Availability Feedback Box -->
+                <div id="availability-status-box" style="display: none;"></div>
+
+                <div style="display: flex; gap: 10px; margin-top: 1.5rem;">
+                    <button type="button" class="btn-outline" style="flex: 1;" onclick="checkRoomAvailability()">🔍 Re-check Availability</button>
+                    <button type="submit" class="btn-primary" style="flex: 1;">Confirm Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Admin Room Add/Edit Modal -->
+    <div id="room-edit-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="room-modal-title">Room Editor</h3>
+                <button class="close-btn" onclick="closeModal('room-edit-modal')">&times;</button>
+            </div>
+            <form onsubmit="event.preventDefault(); saveRoom();">
+                <input type="hidden" id="edit-room-id">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Room Name</label>
+                        <input type="text" id="room-name-input" class="form-input" placeholder="Lecture Room A101" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Room Code</label>
+                        <input type="text" id="room-code-input" class="form-input" placeholder="A101" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Location / Building</label>
+                        <input type="text" id="room-location-input" class="form-input" placeholder="Building A">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Capacity</label>
+                        <input type="number" id="room-capacity-input" class="form-input" value="40" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Room Type</label>
+                        <select id="room-type-input" class="form-select">
+                            <option value="Lecture Room">Lecture Room</option>
+                            <option value="Computer Lab">Computer Lab</option>
+                            <option value="Conference Room">Conference Room</option>
+                            <option value="Seminar Room">Seminar Room</option>
+                            <option value="Hall">Main Hall</option>
+                            <option value="Auditorium">Auditorium</option>
+                            <option value="Meeting Room">Meeting Room</option>
+                            <option value="Sports Hall">Sports Hall</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="form-label">Assigned Equipment & Features:</label>
+                    <div id="room-features-checkboxes" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 120px; overflow-y: auto; background: rgba(15, 23, 42, 0.5); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);"></div>
+                </div>
+
+                <!-- Room Images Section (Max 6) -->
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <label class="form-label" style="margin: 0;">Room Images / Photos (Max 6)</label>
+                        <span id="room-images-count-badge" class="brand-badge" style="font-size: 0.75rem;">0 / 6 Images</span>
+                    </div>
+
+                    <!-- Image Thumbnails Grid -->
+                    <div id="room-images-preview-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 0.8rem; min-height: 50px;"></div>
+
+                    <!-- Add Image Controls -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <button type="button" class="btn-outline" style="width: 100%; font-size: 0.8rem;" onclick="document.getElementById('room-image-file-input').click()">
+                                📁 Upload Image File
+                            </button>
+                            <input type="file" id="room-image-file-input" accept="image/*" style="display: none;" onchange="handleRoomImageUpload(this)">
+                        </div>
+                        <div style="display: flex; gap: 4px;">
+                            <input type="url" id="room-image-url-input" class="form-input" style="font-size: 0.8rem;" placeholder="https://example.com/auditorium.jpg">
+                            <button type="button" class="btn-primary" style="padding: 4px 12px; font-size: 0.8rem;" onclick="addRoomImageUrl()">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-main); font-weight: 500;">
+                        <input type="checkbox" id="room-maintenance-input">
+                        Under Maintenance / Deactivated
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%;">Save Room</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Room Image Gallery Lightbox Modal -->
+    <div id="gallery-lightbox-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 750px;">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="lightbox-title">Room Photo Gallery</h3>
+                    <div id="lightbox-subtitle" style="font-size: 0.85rem; color: var(--text-muted);"></div>
+                </div>
+                <button class="close-btn" onclick="closeModal('gallery-lightbox-modal')">&times;</button>
+            </div>
+            
+            <div style="text-align: center; margin-bottom: 1rem;">
+                <img id="lightbox-main-img" src="" alt="Room Photo" style="max-height: 400px; width: 100%; object-fit: cover; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
+            </div>
+
+            <!-- Thumbnail Carousel Bar -->
+            <div id="lightbox-thumbnails-bar" style="display: flex; gap: 10px; justify-content: center; overflow-x: auto; padding-bottom: 8px;"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
 </html>

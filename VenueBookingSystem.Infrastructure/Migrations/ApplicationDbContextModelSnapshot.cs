@@ -17,10 +17,100 @@ namespace VenueBookingSystem.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.18")
+                .HasAnnotation("ProductVersion", "8.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
+
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.AuditLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("IpAddress")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AuditLogs", (string)null);
+                });
+
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.Booking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsRecurring")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("RecurringGroupId")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("RequiredFeatures")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("VenueId");
+
+                    b.ToTable("Bookings", (string)null);
+                });
 
             modelBuilder.Entity("VenueBookingSystem.Domain.Entities.EmailVerificationToken", b =>
                 {
@@ -60,6 +150,27 @@ namespace VenueBookingSystem.Infrastructure.Migrations
                     b.HasIndex("UserId", "UsedAt", "ExpiresAt");
 
                     b.ToTable("EmailVerificationTokens", (string)null);
+                });
+
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.Feature", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Features", (string)null);
                 });
 
             modelBuilder.Entity("VenueBookingSystem.Domain.Entities.PasswordResetHistory", b =>
@@ -212,6 +323,48 @@ namespace VenueBookingSystem.Infrastructure.Migrations
                     b.ToTable("Roles", (string)null);
                 });
 
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.TimetableEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("CourseCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("time(6)");
+
+                    b.Property<string>("LecturerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("time(6)");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VenueId");
+
+                    b.ToTable("TimetableEntries", (string)null);
+                });
+
             modelBuilder.Entity("VenueBookingSystem.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -297,6 +450,97 @@ namespace VenueBookingSystem.Infrastructure.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.Venue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("ImageUrls")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("IsUnderMaintenance")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Venues", (string)null);
+                });
+
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.VenueFeature", b =>
+                {
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("FeatureId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("VenueId", "FeatureId");
+
+                    b.HasIndex("FeatureId");
+
+                    b.ToTable("VenueFeatures", (string)null);
+                });
+
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.AuditLog", b =>
+                {
+                    b.HasOne("VenueBookingSystem.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.Booking", b =>
+                {
+                    b.HasOne("VenueBookingSystem.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VenueBookingSystem.Domain.Entities.Venue", "Venue")
+                        .WithMany("Bookings")
+                        .HasForeignKey("VenueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Venue");
+                });
+
             modelBuilder.Entity("VenueBookingSystem.Domain.Entities.EmailVerificationToken", b =>
                 {
                     b.HasOne("VenueBookingSystem.Domain.Entities.User", "User")
@@ -348,6 +592,17 @@ namespace VenueBookingSystem.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.TimetableEntry", b =>
+                {
+                    b.HasOne("VenueBookingSystem.Domain.Entities.Venue", "Venue")
+                        .WithMany("TimetableEntries")
+                        .HasForeignKey("VenueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Venue");
+                });
+
             modelBuilder.Entity("VenueBookingSystem.Domain.Entities.User", b =>
                 {
                     b.HasOne("VenueBookingSystem.Domain.Entities.Role", "Role")
@@ -364,6 +619,30 @@ namespace VenueBookingSystem.Infrastructure.Migrations
                     b.Navigation("Role");
 
                     b.Navigation("VerifiedByUser");
+                });
+
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.VenueFeature", b =>
+                {
+                    b.HasOne("VenueBookingSystem.Domain.Entities.Feature", "Feature")
+                        .WithMany("VenueFeatures")
+                        .HasForeignKey("FeatureId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VenueBookingSystem.Domain.Entities.Venue", "Venue")
+                        .WithMany("VenueFeatures")
+                        .HasForeignKey("VenueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Feature");
+
+                    b.Navigation("Venue");
+                });
+
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.Feature", b =>
+                {
+                    b.Navigation("VenueFeatures");
                 });
 
             modelBuilder.Entity("VenueBookingSystem.Domain.Entities.Role", b =>
@@ -384,6 +663,15 @@ namespace VenueBookingSystem.Infrastructure.Migrations
                     b.Navigation("RefreshTokens");
 
                     b.Navigation("VerifiedUsers");
+                });
+
+            modelBuilder.Entity("VenueBookingSystem.Domain.Entities.Venue", b =>
+                {
+                    b.Navigation("Bookings");
+
+                    b.Navigation("TimetableEntries");
+
+                    b.Navigation("VenueFeatures");
                 });
 #pragma warning restore 612, 618
         }

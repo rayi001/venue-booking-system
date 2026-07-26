@@ -40,8 +40,24 @@ namespace VenueBookingSystem.Api.Controllers
                         request.FirstName,
                         request.LastName);
 
+                var loginResult =
+                    await _authService.LoginAsync(
+                        request.Email,
+                        request.Password);
 
-                return Ok(MapUserResponse(user));
+                return Ok(new
+                {
+                    accessToken = loginResult.AccessToken,
+                    refreshToken = loginResult.RefreshToken,
+                    user = new
+                    {
+                        id = user.Id,
+                        email = user.Email,
+                        firstName = user.FirstName,
+                        lastName = user.LastName,
+                        roleName = user.Role?.Name ?? "Lecturer"
+                    }
+                });
             }
             catch (Exception ex)
             {
@@ -67,8 +83,19 @@ namespace VenueBookingSystem.Api.Controllers
                         request.Email,
                         request.Password);
 
-
-                return Ok(result);
+                return Ok(new
+                {
+                    accessToken = result.AccessToken,
+                    refreshToken = result.RefreshToken,
+                    user = new
+                    {
+                        id = result.UserId,
+                        email = result.Email,
+                        firstName = result.FirstName,
+                        lastName = result.LastName,
+                        roleName = result.Role
+                    }
+                });
             }
             catch (UnauthorizedAccessException ex)
             {
