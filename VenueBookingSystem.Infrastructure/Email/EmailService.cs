@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using System;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Threading.Tasks;
 using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Application.Interfaces.Email;
 
@@ -90,6 +92,203 @@ namespace VenueBookingSystem.Infrastructure.Email
                 firstName,
                 resetUrl);
 
+
+            return Task.CompletedTask;
+        }
+
+        public Task SendBookingConfirmationAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string bookingReference)
+        {
+            _logger.LogInformation(
+                """
+                ============================================
+                BOOKING CONFIRMATION
+                ============================================
+
+                Recipient: {Email}
+
+                Hello {FirstName},
+
+                Your booking has been confirmed!
+
+                Booking Reference: {BookingReference}
+                Venue: {VenueName}
+                Start: {StartTime}
+                End: {EndTime}
+
+                Thank you for using our venue booking system.
+
+                ============================================
+                """,
+                email,
+                firstName,
+                bookingReference,
+                venueName,
+                startTime.ToString("f"),
+                endTime.ToString("f"));
+
+            return Task.CompletedTask;
+        }
+
+        public Task SendBookingApprovedAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string bookingReference)
+        {
+            _logger.LogInformation(
+                """
+                ============================================
+                BOOKING APPROVED
+                ============================================
+
+                Recipient: {Email}
+
+                Hello {FirstName},
+
+                Great news! Your booking has been approved by an administrator.
+
+                Booking Reference: {BookingReference}
+                Venue: {VenueName}
+                Start: {StartTime}
+                End: {EndTime}
+
+                Your booking is now confirmed.
+
+                ============================================
+                """,
+                email,
+                firstName,
+                bookingReference,
+                venueName,
+                startTime.ToString("f"),
+                endTime.ToString("f"));
+
+            return Task.CompletedTask;
+        }
+
+        public Task SendBookingRejectedAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string reason)
+        {
+            _logger.LogInformation(
+                """
+                ============================================
+                BOOKING REJECTED
+                ============================================
+
+                Recipient: {Email}
+
+                Hello {FirstName},
+
+                Unfortunately, your booking request has been rejected.
+
+                Venue: {VenueName}
+                Requested Time: {StartTime} - {EndTime}
+
+                Reason: {Reason}
+
+                You may submit a new booking request if needed.
+
+                ============================================
+                """,
+                email,
+                firstName,
+                venueName,
+                startTime.ToString("f"),
+                endTime.ToString("f"),
+                reason);
+
+            return Task.CompletedTask;
+        }
+
+        public Task SendBookingCancelledAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string bookingReference)
+        {
+            _logger.LogInformation(
+                """
+                ============================================
+                BOOKING CANCELLED
+                ============================================
+
+                Recipient: {Email}
+
+                Hello {FirstName},
+
+                Your booking has been cancelled.
+
+                Booking Reference: {BookingReference}
+                Venue: {VenueName}
+                Original Time: {StartTime} - {EndTime}
+
+                The venue is now available for others to book.
+
+                ============================================
+                """,
+                email,
+                firstName,
+                bookingReference,
+                venueName,
+                startTime.ToString("f"),
+                endTime.ToString("f"));
+
+            return Task.CompletedTask;
+        }
+
+        public Task SendBookingUpdatedAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime oldStartTime,
+            DateTime oldEndTime,
+            DateTime newStartTime,
+            DateTime newEndTime,
+            string bookingReference)
+        {
+            _logger.LogInformation(
+                """
+                ============================================
+                BOOKING UPDATED
+                ============================================
+
+                Recipient: {Email}
+
+                Hello {FirstName},
+
+                Your booking has been updated.
+
+                Booking Reference: {BookingReference}
+                Venue: {VenueName}
+
+                Previous Time: {OldStartTime} - {OldEndTime}
+                New Time: {NewStartTime} - {NewEndTime}
+
+                ============================================
+                """,
+                email,
+                firstName,
+                bookingReference,
+                venueName,
+                oldStartTime.ToString("f"),
+                oldEndTime.ToString("f"),
+                newStartTime.ToString("f"),
+                newEndTime.ToString("f"));
 
             return Task.CompletedTask;
         }

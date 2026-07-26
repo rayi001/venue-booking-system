@@ -125,6 +125,13 @@
                         </div>
                     </div>
                     <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div>
+                            <div class="stat-value" id="stat-pending-bookings">0</div>
+                            <div class="stat-label">Pending Approval</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
                         <div class="stat-icon">✅</div>
                         <div>
                             <div class="stat-value" id="stat-confirmed-bookings">0</div>
@@ -348,6 +355,8 @@
             </div>
 
             <form onsubmit="event.preventDefault(); confirmBooking();">
+                <input type="hidden" id="booking-id">
+                <input type="hidden" id="booking-venue-id">
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Start Time</label>
@@ -384,7 +393,7 @@
 
                 <div style="display: flex; gap: 10px; margin-top: 1.5rem;">
                     <button type="button" class="btn-outline" style="flex: 1;" onclick="checkRoomAvailability()">🔍 Re-check Availability</button>
-                    <button type="submit" class="btn-primary" style="flex: 1;">Confirm Booking</button>
+                    <button id="confirm-booking-btn" type="submit" class="btn-primary" style="flex: 1;">Confirm Booking</button>
                 </div>
             </form>
         </div>

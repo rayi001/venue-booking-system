@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 namespace VenueBookingSystem.Application.Interfaces.Email
 {
@@ -14,5 +15,47 @@ namespace VenueBookingSystem.Application.Interfaces.Email
             string email,
             string firstName,
             string resetToken);
+
+        Task SendBookingConfirmationAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string bookingReference);
+
+        Task SendBookingApprovedAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string bookingReference);
+
+        Task SendBookingRejectedAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string reason);
+
+        Task SendBookingCancelledAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string bookingReference);
+
+        Task SendBookingUpdatedAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime oldStartTime,
+            DateTime oldEndTime,
+            DateTime newStartTime,
+            DateTime newEndTime,
+            string bookingReference);
     }
 }

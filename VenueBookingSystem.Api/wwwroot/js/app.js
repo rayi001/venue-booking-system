@@ -402,6 +402,8 @@ function openBookingModal(venueId) {
     currentVenueForBooking = state.venues.find(v => v.id === venueId);
     if (!currentVenueForBooking) return;
 
+    document.getElementById('booking-id').value = '';
+    document.getElementById('booking-venue-id').value = venueId;
     document.getElementById('booking-venue-name').innerText = currentVenueForBooking.name;
     document.getElementById('booking-venue-code').innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
 
@@ -414,6 +416,7 @@ function openBookingModal(venueId) {
     document.getElementById('booking-end-time').value = endTimeStr;
     document.getElementById('booking-purpose').value = '';
     document.getElementById('availability-status-box').style.display = 'none';
+    document.getElementById('confirm-booking-btn').innerText = 'Confirm Booking';
 
     openModal('booking-modal');
 }
@@ -554,7 +557,10 @@ async function loadMyBookings() {
                 </td>
                 <td>${getBadgeHtml(b.status)}</td>
                 <td>
-                    ${b.status === 'Confirmed' ? `<button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="cancelBooking('${b.id}')">Cancel</button>` : '-'}
+                    ${(b.status === 'Confirmed' || b.status === 'Pending') ? `
+                        <button class="btn-outline" style="padding: 4px 10px; font-size: 0.8rem; margin-right: 4px;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">Edit</button>
+                        <button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="cancelBooking('${b.id}')">Cancel</button>
+                    ` : '-'}
                 </td>
             </tr>
         `).join('');
@@ -569,7 +575,7 @@ async function cancelBooking(bookingId) {
 
     try {
         const res = await fetch(`${API_BASE}/Booking/${bookingId}/cancel`, {
-            method: 'PUT',
+            method: 'POST',
             headers: getAuthHeaders()
         });
         const data = await parseJsonResponse(res);
@@ -583,9 +589,84 @@ async function cancelBooking(bookingId) {
     }
 }
 
+async function openEditBookingModal(bookingId, venueId) {
+    try {
+        const res = await fetch(`${API_BASE}/Booking/${bookingId}`, { headers: getAuthHeaders() });
+        const booking = await res.json();
+        if (!res.ok) throw new Error(booking.message || 'Failed to load booking.');
+
+        currentVenueForBooking = state.venues.find(v => v.id === venueId);
+        if (!currentVenueForBooking) {
+            showToast('Venue not found.', 'error');
+            return;
+        }
+
+        document.getElementById('booking-id').value = bookingId;
+        document.getElementById('booking-venue-id').value = venueId;
+        document.getElementById('booking-venue-name').innerText = currentVenueForBooking.name;
+        document.getElementById('booking-venue-code').innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
+
+        const startDate = new Date(booking.startTime);
+        const endDate = new Date(booking.endTime);
+        document.getElementById('booking-start-time').value = startDate.toISOString().slice(0, 16);
+        document.getElementById('booking-end-time').value = endDate.toISOString().slice(0, 16);
+        document.getElementById('booking-purpose').value = booking.purpose || '';
+        document.getElementById('booking-doc-type').value = booking.documentType || 'Academic Lecture';
+        document.getElementById('availability-status-box').style.display = 'none';
+        document.getElementById('confirm-booking-btn').innerText = 'Update Booking';
+
+        openModal('booking-modal');
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function approveBooking(bookingId) {
+    if (!confirm('Approve this booking request?')) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/Booking/${bookingId}/approve`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ adminNotes: 'Approved by admin' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Approval failed.');
+
+        showToast('Booking approved successfully!', 'success');
+        loadAllBookingsAdmin();
+        loadAdminStats();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function rejectBooking(bookingId) {
+    const reason = prompt('Enter rejection reason:');
+    if (!reason || reason.trim() === '') return;
+
+    try {
+        const res = await fetch(`${API_BASE}/Booking/${bookingId}/reject`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ reason: reason.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Rejection failed.');
+
+        showToast('Booking rejected.', 'success');
+        loadAllBookingsAdmin();
+        loadAdminStats();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
 function getBadgeHtml(status) {
     if (status === 'Confirmed') return '<span class="badge badge-success">Confirmed</span>';
     if (status === 'Cancelled') return '<span class="badge badge-danger">Cancelled</span>';
+    if (status === 'Pending') return '<span class="badge badge-warning">Pending</span>';
+    if (status === 'Rejected') return '<span class="badge badge-danger">Rejected</span>';
     return `<span class="badge badge-warning">${status}</span>`;
 }
 
@@ -788,6 +869,8 @@ async function loadAdminStats() {
         const stats = await parseJsonResponse(res);
 
         document.getElementById('stat-total-bookings').innerText = stats.totalBookings || 0;
+        const pendingEl = document.getElementById('stat-pending-bookings');
+        if (pendingEl) pendingEl.innerText = stats.pendingBookings || 0;
         document.getElementById('stat-confirmed-bookings').innerText = stats.confirmedBookings || 0;
         document.getElementById('stat-cancelled-bookings').innerText = stats.cancelledBookings || 0;
         document.getElementById('stat-active-venues').innerText = stats.activeVenues || 0;
@@ -812,7 +895,12 @@ async function loadAllBookingsAdmin() {
                 <td><span class="brand-badge" style="font-size:0.7rem; margin-right:4px;">${b.documentType || 'Lecture'}</span> ${b.purpose}</td>
                 <td>${getBadgeHtml(b.status)}</td>
                 <td>
-                    ${b.status === 'Confirmed' ? `<button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="cancelBooking('${b.id}')">Cancel</button>` : '-'}
+                    ${b.status === 'Pending' ? `
+                        <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem; margin-right: 4px;" onclick="approveBooking('${b.id}')">✅ Approve</button>
+                        <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="rejectBooking('${b.id}')">❌ Reject</button>
+                    ` : b.status === 'Confirmed' ? `
+                        <button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="cancelBooking('${b.id}')">Cancel</button>
+                    ` : '-'}
                 </td>
             </tr>
         `).join('');

@@ -129,6 +129,124 @@ namespace VenueBookingSystem.Api.Controllers
             }
         }
 
+        [Authorize]
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetBookingById(Guid id)
+        {
+            var booking = await _bookingService.GetBookingByIdAsync(id);
+            if (booking == null)
+                return NotFound(new { message = "Booking not found." });
+
+            return Ok(booking);
+        }
+
+        [Authorize]
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateBooking(Guid id, [FromBody] UpdateBookingRequest request)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                return Unauthorized(new { message = "Invalid user claims." });
+            }
+
+            var isAdmin = User.IsInRole("Administrator");
+
+            try
+            {
+                var booking = await _bookingService.UpdateBookingAsync(userId, id, request, isAdmin);
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+                await _auditLogService.LogAsync(userId, "Booking Updated", ip, $"Updated booking {id} for {booking.VenueName}");
+                return Ok(booking);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Forbid(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize(Policy = "AdministratorOnly")]
+        [HttpGet("pending")]
+        public async Task<IActionResult> GetPendingBookings()
+        {
+            var bookings = await _bookingService.GetPendingBookingsAsync();
+            return Ok(bookings);
+        }
+
+        [Authorize(Policy = "AdministratorOnly")]
+        [HttpPost("{id}/approve")]
+        public async Task<IActionResult> ApproveBooking(Guid id, [FromBody] ApproveBookingRequest? request)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                return Unauthorized(new { message = "Invalid user claims." });
+            }
+
+            try
+            {
+                var booking = await _bookingService.ApproveBookingAsync(id, userId, request);
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+                await _auditLogService.LogAsync(userId, "Booking Approved", ip, $"Approved booking {id} for {booking.VenueName}");
+                return Ok(booking);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize(Policy = "AdministratorOnly")]
+        [HttpPost("{id}/reject")]
+        public async Task<IActionResult> RejectBooking(Guid id, [FromBody] RejectBookingRequest request)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                return Unauthorized(new { message = "Invalid user claims." });
+            }
+
+            try
+            {
+                var booking = await _bookingService.RejectBookingAsync(id, userId, request);
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+                await _auditLogService.LogAsync(userId, "Booking Rejected", ip, $"Rejected booking {id}: {request.Reason}");
+                return Ok(booking);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize(Policy = "BookingRequester")]
+        [HttpPost("recurring")]
+        public async Task<IActionResult> CreateRecurringBooking([FromBody] CreateRecurringBookingRequest request)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                return Unauthorized(new { message = "Invalid user claims." });
+            }
+
+            try
+            {
+                var result = await _bookingService.CreateRecurringBookingAsync(userId, request);
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+                await _auditLogService.LogAsync(userId, "Recurring Booking Created", ip, 
+                    $"Created {result.TotalBookingsCreated} recurring bookings (Group: {result.RecurringGroupId})");
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
         [Authorize(Policy = "AdministratorOnly")]
         [HttpGet("statistics")]
         public async Task<IActionResult> GetStatistics()
