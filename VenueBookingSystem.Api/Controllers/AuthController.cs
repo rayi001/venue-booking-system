@@ -28,18 +28,8 @@ namespace VenueBookingSystem.Api.Controllers
         public async Task<IActionResult> Register(
             [FromBody] RegisterRequest request)
         {
-<<<<<<< HEAD
             if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
                 return BadRequest(new { message = "Email and Password are required." });
-=======
-            if (string.IsNullOrWhiteSpace(request.Email) ||
-                string.IsNullOrWhiteSpace(request.Password))
-            {
-                return BadRequest(
-                    "Email and Password are required.");
-            }
-
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
 
             try
             {
@@ -67,18 +57,8 @@ namespace VenueBookingSystem.Api.Controllers
         public async Task<IActionResult> Login(
             [FromBody] LoginRequest request)
         {
-<<<<<<< HEAD
             if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
                 return BadRequest(new { message = "Email and Password are required." });
-=======
-            if (string.IsNullOrWhiteSpace(request.Email) ||
-                string.IsNullOrWhiteSpace(request.Password))
-            {
-                return BadRequest(
-                    "Email and Password are required.");
-            }
-
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
 
             try
             {

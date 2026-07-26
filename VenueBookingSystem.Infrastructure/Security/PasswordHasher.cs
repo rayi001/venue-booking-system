@@ -41,7 +41,9 @@ namespace VenueBookingSystem.Infrastructure.Security
 
             var parts = hashedPassword.Split(':');
 
-<<<<<<< HEAD
+            if (parts.Length != 2)
+                return false;
+
             byte[] salt;
             byte[] expectedHashBytes;
             try
@@ -58,28 +60,10 @@ namespace VenueBookingSystem.Infrastructure.Security
                 password: password,
                 salt: salt,
                 prf: KeyDerivationPrf.HMACSHA256,
-                iterationCount: 100000,
-                numBytesRequested: 256 / 8);
-
-            return CryptographicOperations.FixedTimeEquals(actualHashBytes, expectedHashBytes);
-=======
-            if (parts.Length != 2)
-                return false;
-
-            byte[] salt = Convert.FromBase64String(parts[0]);
-            byte[] expectedHash = Convert.FromBase64String(parts[1]);
-
-            byte[] actualHash = KeyDerivation.Pbkdf2(
-                password: password,
-                salt: salt,
-                prf: KeyDerivationPrf.HMACSHA256,
                 iterationCount: IterationCount,
                 numBytesRequested: HashSize);
 
-            return CryptographicOperations.FixedTimeEquals(
-                expectedHash,
-                actualHash);
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
+            return CryptographicOperations.FixedTimeEquals(actualHashBytes, expectedHashBytes);
         }
     }
 }

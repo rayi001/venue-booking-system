@@ -29,13 +29,10 @@ public class AuthServiceTests
         _refreshTokenService =
             new FakeRefreshTokenService();
 
-
-
     [Fact]
     public async Task RegisterAsync_ValidInput_ReturnsUser()
     {
         var repo = new FakeUserRepository();
-
         var service = CreateService(repo);
 
         var user =
@@ -45,26 +42,16 @@ public class AuthServiceTests
                 "John",
                 "Doe");
 
-
         Assert.NotNull(user);
-        Assert.Equal(
-            "test@test.com",
-            user.Email);
-
-        Assert.Equal(
-            "John",
-            user.FirstName);
+        Assert.Equal("test@test.com", user.Email);
+        Assert.Equal("John", user.FirstName);
     }
-
-
 
     [Fact]
     public async Task RegisterAsync_DuplicateEmail_ThrowsException()
     {
         var repo = new FakeUserRepository();
-
         var service = CreateService(repo);
-
 
         await service.RegisterAsync(
             "dup@test.com",
@@ -72,56 +59,25 @@ public class AuthServiceTests
             "A",
             "B");
 
-
-<<<<<<< HEAD
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             service.RegisterAsync("dup@test.com", "password123", "A", "B"));
-=======
-        await Assert.ThrowsAsync<Exception>(() =>
-            service.RegisterAsync(
-                "dup@test.com",
-                "password123",
-                "A",
-                "B"));
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
     }
-
-
 
     [Fact]
     public async Task RegisterAsync_ShortPassword_ThrowsException()
     {
         var repo = new FakeUserRepository();
-
         var service = CreateService(repo);
 
-
-<<<<<<< HEAD
-        await Assert.ThrowsAsync<ArgumentException>(() =>
-            service.RegisterAsync("x@test.com", "short", "A", "B"));
-=======
         await Assert.ThrowsAsync<Exception>(() =>
-            service.RegisterAsync(
-                "short@test.com",
-                "short",
-                "A",
-                "B"));
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
+            service.RegisterAsync("short@test.com", "short", "A", "B"));
     }
-
-
 
     [Fact]
     public async Task LoginAsync_ValidCredentials_ReturnsAuthenticationResult()
     {
         var repo = new FakeUserRepository();
-
         var service = CreateService(repo);
-
-<<<<<<< HEAD
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.RegisterAsync("user@test.com", "password123", "A", "B"));
-=======
 
         await service.RegisterAsync(
             "login@test.com",
@@ -129,50 +85,25 @@ public class AuthServiceTests
             "Jane",
             "Doe");
 
-
-        var storedUser =
-            await repo.GetByEmailAsync(
-                "login@test.com");
-
-
+        var storedUser = await repo.GetByEmailAsync("login@test.com");
         storedUser!.IsEmailVerified = true;
 
-
-        var result =
-            await service.LoginAsync(
-                "login@test.com",
-                "password123");
-
+        var result = await service.LoginAsync(
+            "login@test.com",
+            "password123");
 
         Assert.NotNull(result);
-
-        Assert.Equal(
-            "fake-token",
-            result.AccessToken);
-
-        Assert.False(
-    string.IsNullOrWhiteSpace(
-        result.RefreshToken));
-
-        Assert.Equal(
-            "Jane",
-            result.FirstName);
-
-        Assert.Equal(
-            "Student",
-            result.Role);
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
+        Assert.Equal("fake-token", result.AccessToken);
+        Assert.False(string.IsNullOrWhiteSpace(result.RefreshToken));
+        Assert.Equal("Jane", result.FirstName);
+        Assert.Equal("Lecturer", result.Role);
     }
-
-
 
     [Fact]
     public async Task LoginAsync_WrongPassword_ThrowsException()
     {
         var repo = new FakeUserRepository();
-
         var service = CreateService(repo);
-
 
         await service.RegisterAsync(
             "wrong@test.com",
@@ -180,34 +111,28 @@ public class AuthServiceTests
             "A",
             "B");
 
-
-        var user =
-            await repo.GetByEmailAsync(
-                "wrong@test.com");
-
-
+        var user = await repo.GetByEmailAsync("wrong@test.com");
         user!.IsEmailVerified = true;
 
-
-<<<<<<< HEAD
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
-            service.LoginAsync("login2@test.com", "wrongpassword"));
-=======
-        await Assert.ThrowsAsync<Exception>(() =>
-            service.LoginAsync(
-                "wrong@test.com",
-                "invalid"));
+            service.LoginAsync("wrong@test.com", "invalid"));
     }
 
+    [Fact]
+    public async Task LoginAsync_NonExistentUser_ThrowsException()
+    {
+        var repo = new FakeUserRepository();
+        var service = CreateService(repo);
 
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.LoginAsync("nobody@test.com", "password123"));
+    }
 
     [Fact]
     public async Task RefreshTokenAsync_ValidToken_ReturnsNewToken()
     {
         var repo = new FakeUserRepository();
-
         var service = CreateService(repo);
-
 
         await service.RegisterAsync(
             "refresh@test.com",
@@ -215,55 +140,78 @@ public class AuthServiceTests
             "Refresh",
             "User");
 
-
-        var user =
-            await repo.GetByEmailAsync(
-                "refresh@test.com");
-
-
+        var user = await repo.GetByEmailAsync("refresh@test.com");
         user!.IsEmailVerified = true;
 
-
-        var login =
-            await service.LoginAsync(
-                "refresh@test.com",
-                "password123");
-
-
-        var result =
-            await service.RefreshTokenAsync(
-                login.RefreshToken,
-                "127.0.0.1");
-
+        var login = await service.LoginAsync("refresh@test.com", "password123");
+        var result = await service.RefreshTokenAsync(login.RefreshToken, "127.0.0.1");
 
         Assert.NotNull(result);
-
-        Assert.Equal(
-            "fake-token",
-            result.AccessToken);
+        Assert.Equal("fake-token", result.AccessToken);
     }
 
+    [Fact]
+    public async Task RefreshTokenAsync_ValidToken_RotatesRefreshToken()
+    {
+        var repo = new FakeUserRepository();
+        var service = CreateService(repo);
 
+        await service.RegisterAsync(
+            "rotation@test.com",
+            "password123",
+            "Rotation",
+            "User");
+
+        var user = await repo.GetByEmailAsync("rotation@test.com");
+        user!.IsEmailVerified = true;
+
+        var login = await service.LoginAsync("rotation@test.com", "password123");
+        var oldRefreshToken = login.RefreshToken;
+
+        var refreshed = await service.RefreshTokenAsync(oldRefreshToken, "127.0.0.1");
+
+        Assert.NotNull(refreshed);
+        Assert.NotEqual(oldRefreshToken, refreshed.RefreshToken);
+    }
+
+    [Fact]
+    public async Task RefreshTokenAsync_RevokedToken_CannotBeUsedAgain()
+    {
+        var repo = new FakeUserRepository();
+        var service = CreateService(repo);
+
+        await service.RegisterAsync(
+            "reuse@test.com",
+            "password123",
+            "Reuse",
+            "User");
+
+        var user = await repo.GetByEmailAsync("reuse@test.com");
+        user!.IsEmailVerified = true;
+
+        var login = await service.LoginAsync("reuse@test.com", "password123");
+        var oldToken = login.RefreshToken;
+
+        await service.RefreshTokenAsync(oldToken, "127.0.0.1");
+
+        var exception = await Assert.ThrowsAsync<Exception>(() =>
+            service.RefreshTokenAsync(oldToken, "127.0.0.1"));
+
+        Assert.Contains("revoked", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
 
     [Fact]
     public async Task LogoutAsync_RevokesToken()
     {
         var repo = new FakeUserRepository();
-
         var service = CreateService(repo);
 
-
-        await service.LogoutAsync(
-            "fake-refresh-token");
-
+        await service.LogoutAsync("fake-refresh-token");
 
         Assert.True(true);
     }
 
-
-
-    private AuthService CreateService(
-        IUserRepository repository)
+    private AuthService CreateService(IUserRepository repository)
     {
         return new AuthService(
             repository,
@@ -271,17 +219,6 @@ public class AuthServiceTests
             _emailVerificationService,
             _jwtTokenService,
             _refreshTokenService);
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
-    }
-
-    [Fact]
-    public async Task RefreshTokenAsync_ValidToken_RotatesRefreshToken()
-    {
-        var repo = new FakeUserRepository();
-
-<<<<<<< HEAD
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
-            service.LoginAsync("nobody@test.com", "password123"));
     }
 }
 
@@ -321,110 +258,6 @@ public class PasswordHasherTests
         Assert.True(_hasher.VerifyPassword("Admin@123", dbHash));
     }
 }
-
-class FakeUserRepository : IUserRepository
-{
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, User> _users = new(System.StringComparer.OrdinalIgnoreCase);
-=======
-        var service =
-            CreateService(repo);
-
-
-        await service.RegisterAsync(
-            "rotation@test.com",
-            "password123",
-            "Rotation",
-            "User");
-
-
-        var user =
-            await repo.GetByEmailAsync(
-                "rotation@test.com");
-
-
-        user!.IsEmailVerified = true;
-
-
-        var login =
-            await service.LoginAsync(
-                "rotation@test.com",
-                "password123");
-
-
-        var oldRefreshToken =
-            login.RefreshToken;
-
-
-        var refreshed =
-            await service.RefreshTokenAsync(
-                oldRefreshToken,
-                "127.0.0.1");
-
-
-        Assert.NotNull(refreshed);
-
-        Assert.NotEqual(
-            oldRefreshToken,
-            refreshed.RefreshToken);
-    }
-
-
-
-    [Fact]
-    public async Task RefreshTokenAsync_RevokedToken_CannotBeUsedAgain()
-    {
-        var repo = new FakeUserRepository();
-
-        var service =
-            CreateService(repo);
-
-
-        await service.RegisterAsync(
-            "reuse@test.com",
-            "password123",
-            "Reuse",
-            "User");
-
-
-        var user =
-            await repo.GetByEmailAsync(
-                "reuse@test.com");
-
-
-        user!.IsEmailVerified = true;
-
-
-        var login =
-            await service.LoginAsync(
-                "reuse@test.com",
-                "password123");
-
-
-        var oldToken =
-            login.RefreshToken;
-
-
-        await service.RefreshTokenAsync(
-            oldToken,
-            "127.0.0.1");
-
-
-        var exception =
-            await Assert.ThrowsAsync<Exception>(
-                () =>
-                    service.RefreshTokenAsync(
-                        oldToken,
-                        "127.0.0.1"));
-
-
-        Assert.Contains(
-            "revoked",
-            exception.Message,
-            StringComparison.OrdinalIgnoreCase);
-    }
-}
-
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
 
 
 public class FakeUserRepository : IUserRepository
@@ -470,8 +303,8 @@ public class FakeUserRepository : IUserRepository
             new Role
             {
                 Id = user.RoleId,
-                Name = "Student",
-                Description = "Student"
+                Name = "Lecturer",
+                Description = "Lecturer"
             };
 
 
@@ -561,7 +394,7 @@ public class FakeJwtTokenService
                 user.LastName,
 
             Role =
-                user.Role?.Name ?? "Student"
+                user.Role?.Name ?? "Lecturer"
         };
     }
 

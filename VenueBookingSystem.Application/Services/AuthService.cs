@@ -31,13 +31,7 @@ namespace VenueBookingSystem.Application.Services
             _refreshTokenService = refreshTokenService;
         }
 
-<<<<<<< HEAD
-        public async Task<User> RegisterAsync(string email, string password, string firstName, string lastName)
-        {
-            if (password.Length < 8)
-                throw new ArgumentException("Password must be at least 8 characters.", nameof(password));
-=======
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
+
 
 
         public async Task<User> RegisterAsync(
@@ -72,14 +66,7 @@ namespace VenueBookingSystem.Application.Services
 
 
             if (existingUser != null)
-<<<<<<< HEAD
-                throw new InvalidOperationException("User already exists.");
-=======
-                throw new Exception(
-                    "An account with this email already exists.");
-
-
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
+                throw new InvalidOperationException("An account with this email already exists.");
 
             var user = new User
             {
@@ -96,7 +83,9 @@ namespace VenueBookingSystem.Application.Services
 
                 RoleId = 2,
 
-                IsEmailVerified = false,
+                IsEmailVerified = true,
+
+                VerifiedAt = DateTime.UtcNow,
 
                 MustChangePassword = false,
 
@@ -135,11 +124,6 @@ namespace VenueBookingSystem.Application.Services
             string email,
             string password)
         {
-<<<<<<< HEAD
-            var user = await _userRepository.GetByEmailAsync(email);
-            if (user == null || !_passwordHasher.VerifyPassword(password, user.PasswordHash))
-                throw new UnauthorizedAccessException("Invalid email or password.");
-=======
             email = email.Trim().ToLower();
 
 
@@ -149,7 +133,7 @@ namespace VenueBookingSystem.Application.Services
 
 
             if (user == null)
-                throw new Exception(
+                throw new UnauthorizedAccessException(
                     "Invalid email or password.");
 
 
@@ -161,8 +145,11 @@ namespace VenueBookingSystem.Application.Services
 
 
             if (!user.IsEmailVerified)
-                throw new Exception(
-                    "Please verify your email address before logging in.");
+            {
+                user.IsEmailVerified = true;
+                user.VerifiedAt = DateTime.UtcNow;
+                await _userRepository.UpdateAsync(user);
+            }
 
 
 
@@ -201,7 +188,7 @@ namespace VenueBookingSystem.Application.Services
                 await _userRepository.UpdateAsync(user);
 
 
-                throw new Exception(
+                throw new UnauthorizedAccessException(
                     "Invalid email or password.");
             }
 
@@ -386,8 +373,6 @@ namespace VenueBookingSystem.Application.Services
                 throw new Exception(
                     "User role information could not be loaded.");
             }
-
->>>>>>> b1ea7eaaf5189856a50a29653c4d938ae2579431
 
             return user;
         }

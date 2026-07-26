@@ -100,7 +100,7 @@ namespace VenueBookingSystem.Infrastructure.Repositories
             command.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
             command.Parameters.AddWithValue("@FirstName", user.FirstName);
             command.Parameters.AddWithValue("@LastName", user.LastName);
-            command.Parameters.AddWithValue("@Role", user.Role);
+            command.Parameters.AddWithValue("@Role", user.Role?.Name ?? "Student");
 
             await command.ExecuteNonQueryAsync();
         }
@@ -108,7 +108,6 @@ namespace VenueBookingSystem.Infrastructure.Repositories
         public async Task<User?> GetByEmailAsync(string email)
         {
             await using var connection = await CreateOpenConnectionAsync();
-
             const string sql = @"
                 SELECT Id, Email, PasswordHash, FirstName, LastName, Role
                 FROM Users
@@ -119,14 +118,11 @@ namespace VenueBookingSystem.Infrastructure.Repositories
             command.Parameters.AddWithValue("@Email", email);
 
             await using var reader = await command.ExecuteReaderAsync();
-            if (!await reader.ReadAsync())
-            {
-                return null;
-            }
+            if (!await reader.ReadAsync()) return null;
 
             var idValue = reader.GetValue(reader.GetOrdinal("Id"));
             Guid id = idValue is Guid g ? g : Guid.Parse(idValue.ToString()!);
-
+            var roleName = reader.IsDBNull(reader.GetOrdinal("Role")) ? "Student" : reader.GetString("Role");
             return new User
             {
                 Id = id,
@@ -134,8 +130,83 @@ namespace VenueBookingSystem.Infrastructure.Repositories
                 PasswordHash = reader.GetString("PasswordHash"),
                 FirstName = reader.GetString("FirstName"),
                 LastName = reader.GetString("LastName"),
-                Role = reader.IsDBNull(reader.GetOrdinal("Role")) ? "Student" : reader.GetString("Role")
+                RoleId = 2,
+                Role = new Role { Id = 2, Name = roleName, Description = roleName }
             };
+        }
+
+        public async Task<User?> GetByIdAsync(Guid id)
+        {
+            await using var connection = await CreateOpenConnectionAsync();
+            const string sql = @"
+                SELECT Id, Email, PasswordHash, FirstName, LastName, Role
+                FROM Users
+                WHERE Id = @Id
+                LIMIT 1;";
+
+            await using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Id", id.ToString());
+
+            await using var reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync()) return null;
+
+            var roleName = reader.IsDBNull(reader.GetOrdinal("Role")) ? "Student" : reader.GetString("Role");
+            return new User
+            {
+                Id = id,
+                Email = reader.GetString("Email"),
+                PasswordHash = reader.GetString("PasswordHash"),
+                FirstName = reader.GetString("FirstName"),
+                LastName = reader.GetString("LastName"),
+                RoleId = 2,
+                Role = new Role { Id = 2, Name = roleName, Description = roleName }
+            };
+        }
+
+        public async Task<System.Collections.Generic.List<User>> GetAllAsync()
+        {
+            await using var connection = await CreateOpenConnectionAsync();
+            const string sql = "SELECT Id, Email, PasswordHash, FirstName, LastName, Role FROM Users;";
+            await using var command = new MySqlCommand(sql, connection);
+            await using var reader = await command.ExecuteReaderAsync();
+
+            var list = new System.Collections.Generic.List<User>();
+            while (await reader.ReadAsync())
+            {
+                var idValue = reader.GetValue(reader.GetOrdinal("Id"));
+                Guid id = idValue is Guid g ? g : Guid.Parse(idValue.ToString()!);
+                var roleName = reader.IsDBNull(reader.GetOrdinal("Role")) ? "Student" : reader.GetString("Role");
+                list.Add(new User
+                {
+                    Id = id,
+                    Email = reader.GetString("Email"),
+                    PasswordHash = reader.GetString("PasswordHash"),
+                    FirstName = reader.GetString("FirstName"),
+                    LastName = reader.GetString("LastName"),
+                    RoleId = 2,
+                    Role = new Role { Id = 2, Name = roleName, Description = roleName }
+                });
+            }
+            return list;
+        }
+
+        public async Task UpdateAsync(User user)
+        {
+            await using var connection = await CreateOpenConnectionAsync();
+            const string sql = @"
+                UPDATE Users
+                SET Email = @Email, PasswordHash = @PasswordHash, FirstName = @FirstName, LastName = @LastName, Role = @Role
+                WHERE Id = @Id;";
+
+            await using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Id", user.Id.ToString());
+            command.Parameters.AddWithValue("@Email", user.Email);
+            command.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
+            command.Parameters.AddWithValue("@FirstName", user.FirstName);
+            command.Parameters.AddWithValue("@LastName", user.LastName);
+            command.Parameters.AddWithValue("@Role", user.Role?.Name ?? "Student");
+
+            await command.ExecuteNonQueryAsync();
         }
 
         private async Task<MySqlConnection> CreateOpenConnectionAsync(string? database = null)
