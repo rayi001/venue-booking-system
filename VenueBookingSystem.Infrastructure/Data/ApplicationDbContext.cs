@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using VenueBookingSystem.Domain.Entities;
 
 namespace VenueBookingSystem.Infrastructure.Data
@@ -27,6 +27,18 @@ namespace VenueBookingSystem.Infrastructure.Data
 
         public DbSet<RefreshToken> RefreshTokens
             => Set<RefreshToken>();
+
+        public DbSet<Venue> Venues => Set<Venue>();
+
+        public DbSet<Feature> Features => Set<Feature>();
+
+        public DbSet<VenueFeature> VenueFeatures => Set<VenueFeature>();
+
+        public DbSet<Booking> Bookings => Set<Booking>();
+
+        public DbSet<TimetableEntry> TimetableEntries => Set<TimetableEntry>();
+
+        public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)

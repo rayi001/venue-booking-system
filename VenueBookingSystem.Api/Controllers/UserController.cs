@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -50,8 +50,18 @@ namespace VenueBookingSystem.Api.Controllers
                     await _userService
                         .GetAllUsersAsync();
 
+                var dtos = users.Select(u => new
+                {
+                    u.Id,
+                    u.Email,
+                    u.FirstName,
+                    u.LastName,
+                    u.RoleId,
+                    RoleName = u.Role?.Name ?? (u.RoleId == 1 ? "Administrator" : "Lecturer"),
+                    u.IsActive
+                });
 
-                return Ok(users);
+                return Ok(dtos);
             }
             catch (Exception ex)
             {

@@ -14,6 +14,7 @@ using VenueBookingSystem.Application.Interfaces.Email;
 using VenueBookingSystem.Infrastructure.Email;
 using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Infrastructure.Common.Settings;
+using VenueBookingSystem.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -100,6 +101,10 @@ builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
+builder.Services.AddScoped<IVenueService, VenueService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<ITimetableService, TimetableService>();
+builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 
 // Email
 builder.Services.Configure<EmailSettings>(
@@ -153,6 +158,7 @@ using (var scope = app.Services.CreateScope())
         await context.Database.MigrateAsync();
         await RoleSeeder.SeedAsync(context);
         await UserSeeder.SeedAsync(context, passwordHasher);
+        await VenueSeeder.SeedAsync(context);
     }
     catch (Exception ex)
     {

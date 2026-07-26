@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+
+namespace VenueBookingSystem.Application.Common.Models
+{
+    public class BookingDto
+    {
+        public Guid Id { get; set; }
+        public Guid UserId { get; set; }
+        public string UserEmail { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
+        public Guid VenueId { get; set; }
+        public string VenueName { get; set; } = string.Empty;
+        public string VenueCode { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public string Purpose { get; set; } = string.Empty;
+        public string DocumentType { get; set; } = "Academic Lecture";
+        public string Status { get; set; } = string.Empty;
+        public string RequiredFeatures { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class CreateBookingRequest
+    {
+        public Guid VenueId { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public string Purpose { get; set; } = string.Empty;
+        public string DocumentType { get; set; } = "Academic Lecture";
+        public List<Guid>? RequiredFeatureIds { get; set; }
+    }
+
+    public class CheckAvailabilityRequest
+    {
+        public Guid VenueId { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public List<Guid>? RequiredFeatureIds { get; set; }
+    }
+
+    public class CheckAvailabilityResponse
+    {
+        public bool IsAvailable { get; set; }
+        public string Reason { get; set; } = string.Empty;
+        public string? ConflictType { get; set; } // "Booking", "Timetable", "Maintenance", "Features"
+    }
+
+    public class BookingStatisticsDto
+    {
+        public int TotalBookings { get; set; }
+        public int ConfirmedBookings { get; set; }
+        public int CancelledBookings { get; set; }
+        public int ActiveVenues { get; set; }
+        public List<TopBookedVenueDto> TopVenues { get; set; } = new List<TopBookedVenueDto>();
+    }
+
+    public class TopBookedVenueDto
+    {
+        public string VenueName { get; set; } = string.Empty;
+        public int BookingCount { get; set; }
+    }
+}

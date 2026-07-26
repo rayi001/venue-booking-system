@@ -1,0 +1,964 @@
+const API_BASE = '/api';
+
+// Safe localStorage JSON Parser Helper
+function getStoredUser() {
+    try {
+        const item = localStorage.getItem('user');
+        if (!item || item === 'undefined' || item === 'null') return null;
+        return JSON.parse(item);
+    } catch (e) {
+        return null;
+    }
+}
+
+// Application State (using var to prevent temporal dead zone initialization errors)
+var state = {
+    token: localStorage.getItem('token') || null,
+    user: getStoredUser(),
+    venues: [],
+    features: [],
+    selectedFeatures: new Set(),
+    activeTab: 'venues-tab'
+};
+
+// DOM Ready initialization
+document.addEventListener('DOMContentLoaded', () => {
+    initAuthUI();
+    loadFeatures();
+    loadVenues();
+    setupEventListeners();
+
+    // If not logged in on initial load, auto-open login modal with demo credentials ready
+    if (!state.token || !state.user) {
+        fillCredentials('admin@university.edu', 'Admin@123');
+        openModal('login-modal');
+    }
+});
+
+function fillCredentials(email, password) {
+    const emailEl = document.getElementById('login-email');
+    const pwEl = document.getElementById('login-password');
+    if (emailEl) emailEl.value = email;
+    if (pwEl) pwEl.value = password;
+}
+
+// Toast Helper
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    let icon = 'ℹ️';
+    if (type === 'success') icon = '✅';
+    if (type === 'error') icon = '⚠️';
+
+    toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
+}
+
+// Authorization Headers Helper
+function getAuthHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    if (state.token) {
+        headers['Authorization'] = `Bearer ${state.token}`;
+    }
+    return headers;
+}
+
+// Auth UI Updates
+function initAuthUI() {
+    const userPill = document.getElementById('user-pill');
+    const authBtns = document.getElementById('auth-btns');
+    const adminTabBtn = document.getElementById('admin-tab-btn');
+
+    if (state.token && state.user) {
+        const fn = state.user.firstName || state.user.FirstName || 'User';
+        const ln = state.user.lastName || state.user.LastName || '';
+        const role = state.user.roleName || state.user.RoleName || state.user.role || state.user.Role || 'User';
+
+        userPill.style.display = 'flex';
+        userPill.innerHTML = `👤 <strong>${fn} ${ln}</strong> <span class="brand-badge">${role}</span> <button onclick="logout()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; margin-left: 8px;">Logout</button>`;
+        authBtns.style.display = 'none';
+
+        if (role === 'Administrator') {
+            if (adminTabBtn) adminTabBtn.style.display = 'inline-flex';
+        } else {
+            if (adminTabBtn) adminTabBtn.style.display = 'none';
+        }
+    } else {
+        userPill.style.display = 'none';
+        authBtns.style.display = 'flex';
+        if (adminTabBtn) adminTabBtn.style.display = 'none';
+    }
+}
+
+// API: Login
+async function handleLogin(email, password) {
+    try {
+        const res = await fetch(`${API_BASE}/Auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Login failed.');
+
+        state.token = data.accessToken || data.token;
+        state.user = data.user || {
+            id: data.userId,
+            email: data.email,
+            firstName: data.firstName,
+            lastName: data.lastName,
+            roleName: data.role
+        };
+
+        localStorage.setItem('token', state.token);
+        localStorage.setItem('user', JSON.stringify(state.user));
+
+        const fn = state.user.firstName || 'User';
+        showToast(`Welcome back, ${fn}!`, 'success');
+        closeModal('login-modal');
+        initAuthUI();
+
+        if (state.activeTab === 'my-bookings-tab') loadMyBookings();
+        if (state.activeTab === 'admin-tab') loadAdminDashboard();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+// API: Register
+async function handleRegister(firstName, lastName, email, password) {
+    try {
+        const res = await fetch(`${API_BASE}/Auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ firstName, lastName, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Registration failed.');
+
+        state.token = data.accessToken || data.token;
+        state.user = data.user || {
+            id: data.userId || data.id,
+            email: data.email,
+            firstName: firstName,
+            lastName: lastName,
+            roleName: 'Lecturer'
+        };
+
+        localStorage.setItem('token', state.token);
+        localStorage.setItem('user', JSON.stringify(state.user));
+
+        showToast('Registration successful! You are now logged in.', 'success');
+        closeModal('register-modal');
+        initAuthUI();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function logout() {
+    state.token = null;
+    state.user = null;
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    initAuthUI();
+    showToast('Logged out successfully.', 'info');
+    switchTab('venues-tab');
+}
+
+// Load Equipment Features
+async function loadFeatures() {
+    try {
+        const res = await fetch(`${API_BASE}/Feature`);
+        const data = await res.json();
+        state.features = data;
+        renderFeatureFilters();
+    } catch (err) {
+        console.error('Error loading features:', err);
+    }
+}
+
+function renderFeatureFilters() {
+    const container = document.getElementById('feature-filter-tags');
+    if (!container) return;
+    container.innerHTML = state.features.map(f => `
+        <div class="check-tag ${state.selectedFeatures.has(f.id) ? 'selected' : ''}" onclick="toggleFeatureFilter('${f.id}')">
+            <span>${f.name}</span>
+        </div>
+    `).join('');
+}
+
+function toggleFeatureFilter(featureId) {
+    if (state.selectedFeatures.has(featureId)) {
+        state.selectedFeatures.delete(featureId);
+    } else {
+        state.selectedFeatures.add(featureId);
+    }
+    renderFeatureFilters();
+    loadVenues();
+}
+
+// Load Venues
+async function loadVenues() {
+    try {
+        const search = document.getElementById('search-query')?.value || '';
+        const minCapacity = document.getElementById('min-capacity')?.value || '';
+        const roomType = document.getElementById('room-type-filter')?.value || '';
+
+        const params = new URLSearchParams();
+        if (search) params.append('SearchQuery', search);
+        if (minCapacity) params.append('MinCapacity', minCapacity);
+        if (roomType && roomType !== 'All') params.append('Type', roomType);
+        state.selectedFeatures.forEach(fid => params.append('RequiredFeatureIds', fid));
+
+        const res = await fetch(`${API_BASE}/Venue?${params.toString()}`);
+        const data = await res.json();
+        state.venues = data;
+        renderVenues();
+    } catch (err) {
+        console.error('Error loading rooms:', err);
+    }
+}
+
+function getRoomDefaultImage(venue) {
+    if (venue.imageUrls && venue.imageUrls.length > 0) {
+        return venue.imageUrls[0];
+    }
+    // High quality architectural default placeholders based on room type
+    const type = (venue.type || '').toLowerCase();
+    if (type.includes('auditorium')) return 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80';
+    if (type.includes('lab')) return 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80';
+    if (type.includes('conference')) return 'https://images.unsplash.com/photo-1431540015161-0bf868a2d407?w=600&q=80';
+    return 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&q=80';
+}
+
+function renderVenues() {
+    const grid = document.getElementById('room-grid');
+    if (!grid) return;
+
+    if (state.venues.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">No rooms match your filter criteria. Try adjusting your search filters.</div>`;
+        return;
+    }
+
+    grid.innerHTML = state.venues.map(v => {
+        const coverImg = getRoomDefaultImage(v);
+        const imgCount = v.imageUrls ? v.imageUrls.length : 0;
+
+        return `
+        <div class="room-card">
+            <div style="position: relative; height: 160px; margin: -1.2rem -1.2rem 1rem -1.2rem; border-radius: 12px 12px 0 0; overflow: hidden; background: #000;">
+                <img src="${coverImg}" alt="${v.name}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                
+                <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;">
+                    ${v.isUnderMaintenance ? '<span class="badge badge-danger">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Available</span>'}
+                </div>
+
+                ${imgCount > 0 ? `
+                <button onclick="openGalleryLightbox('${v.id}')" style="position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); color: #fff; border: 1px solid var(--border-color); border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                    📷 ${imgCount} Photo${imgCount > 1 ? 's' : ''}
+                </button>` : ''}
+            </div>
+
+            <div>
+                <div class="room-header">
+                    <div class="room-name">${v.name}</div>
+                    <div class="room-code">${v.code}</div>
+                </div>
+                <div class="room-meta">
+                    <span>📍 ${v.location}</span>
+                    <span>👥 Cap: ${v.capacity}</span>
+                    <span>🏢 ${v.type}</span>
+                </div>
+                <div class="room-tags" style="margin-top: 0.5rem;">
+                    ${v.features.map(f => `<span class="feature-pill">⚙️ ${f.name}</span>`).join('')}
+                </div>
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 8px;">
+                ${imgCount > 0 ? `<button class="btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openGalleryLightbox('${v.id}')">📷 Gallery</button>` : ''}
+                <button class="btn-primary" style="flex: 1;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+                    📅 Book Room
+                </button>
+            </div>
+        </div>
+    `}).join('');
+}
+
+// Open Booking Modal & Check Availability
+let currentVenueForBooking = null;
+
+function openBookingModal(venueId) {
+    if (!state.token) {
+        showToast('Please log in to book a venue.', 'warning');
+        openModal('login-modal');
+        return;
+    }
+
+    currentVenueForBooking = state.venues.find(v => v.id === venueId);
+    if (!currentVenueForBooking) return;
+
+    document.getElementById('booking-venue-name').innerText = currentVenueForBooking.name;
+    document.getElementById('booking-venue-code').innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
+
+    // Default dates
+    const now = new Date();
+    const startTimeStr = new Date(now.getTime() + 60*60*1000).toISOString().slice(0, 16);
+    const endTimeStr = new Date(now.getTime() + 120*60*1000).toISOString().slice(0, 16);
+
+    document.getElementById('booking-start-time').value = startTimeStr;
+    document.getElementById('booking-end-time').value = endTimeStr;
+    document.getElementById('booking-purpose').value = '';
+    document.getElementById('availability-status-box').style.display = 'none';
+
+    openModal('booking-modal');
+}
+
+async function checkRoomAvailability() {
+    if (!currentVenueForBooking) return;
+
+    const start = document.getElementById('booking-start-time').value;
+    const end = document.getElementById('booking-end-time').value;
+    const statusBox = document.getElementById('availability-status-box');
+
+    if (!start || !end) {
+        showToast('Please select valid start and end times.', 'warning');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/Booking/check-availability`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                venueId: currentVenueForBooking.id,
+                startTime: new Date(start).toISOString(),
+                endTime: new Date(end).toISOString()
+            })
+        });
+        const data = await res.json();
+        statusBox.style.display = 'block';
+
+        if (data.isAvailable) {
+            statusBox.className = 'status-box status-available';
+            statusBox.style.background = 'rgba(16, 185, 129, 0.15)';
+            statusBox.style.border = '1px solid var(--accent-secondary)';
+            statusBox.style.color = '#34d399';
+            statusBox.style.padding = '12px';
+            statusBox.style.borderRadius = '8px';
+            statusBox.style.marginTop = '12px';
+            statusBox.innerHTML = `<strong>✅ Slot Available!</strong><br><small>${data.reason}</small>`;
+        } else {
+            statusBox.className = 'status-box status-conflict';
+            statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
+            statusBox.style.border = '1px solid var(--accent-danger)';
+            statusBox.style.color = '#f87171';
+            statusBox.style.padding = '12px';
+            statusBox.style.borderRadius = '8px';
+            statusBox.style.marginTop = '12px';
+            statusBox.innerHTML = `<strong>⚠️ Conflict Detected (${data.conflictType})</strong><br><small>${data.reason}</small>`;
+        }
+    } catch (err) {
+        showToast('Availability check failed.', 'error');
+    }
+}
+
+async function confirmBooking() {
+    if (!currentVenueForBooking) return;
+
+    const start = document.getElementById('booking-start-time').value;
+    const end = document.getElementById('booking-end-time').value;
+    const purpose = document.getElementById('booking-purpose').value.trim();
+    const docType = document.getElementById('booking-doc-type')?.value || 'Academic Lecture';
+
+    if (!start || !end) {
+        showToast('Please specify valid booking start and end times.', 'warning');
+        return;
+    }
+
+    if (!purpose) {
+        showToast('Please state the purpose of your booking.', 'warning');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/Booking`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+                venueId: currentVenueForBooking.id,
+                startTime: new Date(start).toISOString(),
+                endTime: new Date(end).toISOString(),
+                purpose: purpose,
+                documentType: docType
+            })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Booking creation failed.');
+
+        showToast('Room booked successfully!', 'success');
+        closeModal('booking-modal');
+        if (state.activeTab === 'my-bookings-tab') loadMyBookings();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+// User Booking History
+async function loadMyBookings() {
+    if (!state.token) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/Booking/my-bookings`, {
+            headers: getAuthHeaders()
+        });
+        const bookings = await res.json();
+        const tbody = document.getElementById('my-bookings-tbody');
+        if (!tbody) return;
+
+        if (bookings.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No booking records found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = bookings.map(b => `
+            <tr>
+                <td><strong>${b.venueName}</strong> (${b.venueCode})</td>
+                <td>${b.location}</td>
+                <td>${new Date(b.startTime).toLocaleString()}</td>
+                <td>${new Date(b.endTime).toLocaleString()}</td>
+                <td><span class="brand-badge" style="font-size:0.7rem; margin-right:4px;">${b.documentType || 'Lecture'}</span> ${b.purpose}</td>
+                <td>${getBadgeHtml(b.status)}</td>
+                <td>
+                    ${b.status === 'Confirmed' ? `<button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="cancelBooking('${b.id}')">Cancel</button>` : '-'}
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        showToast('Failed to load your bookings.', 'error');
+    }
+}
+
+async function cancelBooking(bookingId) {
+    if (!confirm('Are you sure you want to cancel this booking reservation?')) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/Booking/${bookingId}/cancel`, {
+            method: 'PUT',
+            headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Cancellation failed.');
+
+        showToast('Booking cancelled.', 'success');
+        loadMyBookings();
+        if (state.activeTab === 'admin-tab') loadAdminDashboard();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function getBadgeHtml(status) {
+    if (status === 'Confirmed') return '<span class="badge badge-success">Confirmed</span>';
+    if (status === 'Cancelled') return '<span class="badge badge-danger">Cancelled</span>';
+    return `<span class="badge badge-warning">${status}</span>`;
+}
+
+// Admin Panel Dashboard
+async function loadAdminDashboard() {
+    if (!state.user || (state.user.roleName !== 'Administrator' && state.user.role !== 'Administrator')) return;
+
+    loadAdminStats();
+    loadAdminUsers();
+    loadAllBookingsAdmin();
+    loadAdminRoomsTable();
+    loadAuditLogs();
+}
+
+async function loadAdminUsers() {
+    try {
+        const res = await fetch(`${API_BASE}/user`, { headers: getAuthHeaders() });
+        const users = await res.json();
+        const tbody = document.getElementById('admin-users-tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = users.map(u => `
+            <tr>
+                <td><strong>${u.firstName} ${u.lastName}</strong></td>
+                <td>${u.email}</td>
+                <td>
+                    <select onchange="changeUserRole('${u.id}', this.value)" style="background: rgba(15,23,42,0.6); color: #fff; border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 4px;">
+                        <option value="1" ${u.roleId === 1 || u.role?.name === 'Administrator' ? 'selected' : ''}>Administrator</option>
+                        <option value="2" ${u.roleId === 2 || u.role?.name === 'Lecturer' ? 'selected' : ''}>Lecturer</option>
+                    </select>
+                </td>
+                <td>${u.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Disabled</span>'}</td>
+                <td>
+                    <button class="${u.isActive ? 'btn-danger' : 'btn-outline'}" style="padding: 4px 10px; font-size: 0.8rem;" onclick="toggleUserStatus('${u.id}', ${u.isActive})">
+                        ${u.isActive ? 'Disable' : 'Enable'}
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error('Error loading admin users:', err);
+    }
+}
+
+async function toggleUserStatus(userId, currentStatus) {
+    try {
+        const res = await fetch(`${API_BASE}/user/${userId}/status`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ isActive: !currentStatus })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Updating user status failed.');
+
+        showToast('User status updated successfully.', 'success');
+        loadAdminUsers();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function changeUserRole(userId, roleId) {
+    try {
+        const res = await fetch(`${API_BASE}/user/${userId}/role`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ roleId: parseInt(roleId) })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Role change failed.');
+
+        showToast('User role updated successfully.', 'success');
+        loadAdminUsers();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function loadAdminStats() {
+    try {
+        const res = await fetch(`${API_BASE}/Booking/statistics`, { headers: getAuthHeaders() });
+        const stats = await res.json();
+
+        document.getElementById('stat-total-bookings').innerText = stats.totalBookings || 0;
+        document.getElementById('stat-confirmed-bookings').innerText = stats.confirmedBookings || 0;
+        document.getElementById('stat-cancelled-bookings').innerText = stats.cancelledBookings || 0;
+        document.getElementById('stat-active-venues').innerText = stats.activeVenues || 0;
+    } catch (err) {
+        console.error('Error loading admin stats:', err);
+    }
+}
+
+async function loadAllBookingsAdmin() {
+    try {
+        const res = await fetch(`${API_BASE}/Booking/all`, { headers: getAuthHeaders() });
+        const bookings = await res.json();
+        const tbody = document.getElementById('admin-bookings-tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = bookings.map(b => `
+            <tr>
+                <td><strong>${b.userName}</strong><br><small>${b.userEmail}</small></td>
+                <td>${b.venueName} (${b.venueCode})</td>
+                <td>${new Date(b.startTime).toLocaleString()}</td>
+                <td>${new Date(b.endTime).toLocaleString()}</td>
+                <td><span class="brand-badge" style="font-size:0.7rem; margin-right:4px;">${b.documentType || 'Lecture'}</span> ${b.purpose}</td>
+                <td>${getBadgeHtml(b.status)}</td>
+                <td>
+                    ${b.status === 'Confirmed' ? `<button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="cancelBooking('${b.id}')">Cancel</button>` : '-'}
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error('Error loading all bookings:', err);
+    }
+}
+
+async function loadAdminRoomsTable() {
+    try {
+        const res = await fetch(`${API_BASE}/Venue`);
+        const venues = await res.json();
+        const tbody = document.getElementById('admin-rooms-tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = venues.map(v => `
+            <tr>
+                <td><strong>${v.name}</strong></td>
+                <td><code>${v.code}</code></td>
+                <td>${v.location}</td>
+                <td>${v.capacity}</td>
+                <td>${v.type}</td>
+                <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Deactivated</span>' : '<span class="badge badge-success">✅ Active</span>'}</td>
+                <td>
+                    <button class="${v.isUnderMaintenance ? 'btn-outline' : 'btn-danger'}" style="padding: 4px 8px; font-size: 0.78rem; margin-right: 4px;" onclick="toggleRoomMaintenance('${v.id}')">
+                        ${v.isUnderMaintenance ? '✅ Activate' : '🛠️ Deactivate'}
+                    </button>
+                    <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem; margin-right: 4px;" onclick="openEditRoomModal('${v.id}')">Edit</button>
+                    <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="deleteRoom('${v.id}')">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error('Error loading admin rooms table:', err);
+    }
+}
+
+async function toggleRoomMaintenance(venueId) {
+    try {
+        const res = await fetch(`${API_BASE}/Venue/${venueId}/toggle-maintenance`, {
+            method: 'PUT',
+            headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Updating room status failed.');
+
+        const statusMsg = data.isUnderMaintenance ? `Room '${data.name}' deactivated for maintenance.` : `Room '${data.name}' activated.`;
+        showToast(statusMsg, data.isUnderMaintenance ? 'warning' : 'success');
+        loadAdminRoomsTable();
+        loadVenues();
+        loadAdminStats();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function loadAuditLogs() {
+    try {
+        const res = await fetch(`${API_BASE}/AuditLog`, { headers: getAuthHeaders() });
+        const logs = await res.json();
+        const tbody = document.getElementById('admin-audit-tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = logs.map(l => `
+            <tr>
+                <td>${new Date(l.timestamp).toLocaleString()}</td>
+                <td><strong>${l.action}</strong></td>
+                <td>${l.userEmail}</td>
+                <td><code>${l.ipAddress}</code></td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error('Error loading audit logs:', err);
+    }
+}
+
+// Room Images Manager (Max 6 Images per Room)
+let currentRoomImages = [];
+
+// Room CRUD Modal
+function openAddRoomModal() {
+    document.getElementById('room-modal-title').innerText = 'Add New Venue / Room';
+    document.getElementById('edit-room-id').value = '';
+    document.getElementById('room-name-input').value = '';
+    document.getElementById('room-code-input').value = '';
+    document.getElementById('room-location-input').value = '';
+    document.getElementById('room-capacity-input').value = 40;
+    document.getElementById('room-type-input').value = 'Lecture Room';
+    document.getElementById('room-maintenance-input').checked = false;
+
+    currentRoomImages = [];
+    renderRoomImagePreviews();
+    renderRoomFeatureCheckboxes([]);
+    openModal('room-edit-modal');
+}
+
+async function openEditRoomModal(venueId) {
+    const venue = state.venues.find(v => v.id === venueId);
+    if (!venue) return;
+
+    document.getElementById('room-modal-title').innerText = `Edit Room: ${venue.name}`;
+    document.getElementById('edit-room-id').value = venue.id;
+    document.getElementById('room-name-input').value = venue.name;
+    document.getElementById('room-code-input').value = venue.code;
+    document.getElementById('room-location-input').value = venue.location;
+    document.getElementById('room-capacity-input').value = venue.capacity;
+    document.getElementById('room-type-input').value = venue.type;
+    document.getElementById('room-maintenance-input').checked = venue.isUnderMaintenance;
+
+    currentRoomImages = venue.imageUrls ? [...venue.imageUrls] : [];
+    renderRoomImagePreviews();
+    renderRoomFeatureCheckboxes(venue.features.map(f => f.id));
+    openModal('room-edit-modal');
+}
+
+function renderRoomImagePreviews() {
+    const grid = document.getElementById('room-images-preview-grid');
+    const badge = document.getElementById('room-images-count-badge');
+    if (!grid) return;
+
+    if (badge) badge.innerText = `${currentRoomImages.length} / 6 Images`;
+
+    if (currentRoomImages.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 10px; border: 1px dashed var(--border-color); border-radius: 8px;">No images uploaded yet. (Max 6 photos per room)</div>`;
+        return;
+    }
+
+    grid.innerHTML = currentRoomImages.map((url, idx) => `
+        <div style="position: relative; height: 70px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color); background: #000;">
+            <img src="${url}" style="width: 100%; height: 100%; object-fit: cover;">
+            <button type="button" onclick="removeRoomImage(${idx})" style="position: absolute; top: 3px; right: 3px; background: rgba(225, 29, 72, 0.85); color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
+        </div>
+    `).join('');
+}
+
+function removeRoomImage(idx) {
+    currentRoomImages.splice(idx, 1);
+    renderRoomImagePreviews();
+}
+
+async function handleRoomImageUpload(input) {
+    if (!input.files || input.files.length === 0) return;
+
+    if (currentRoomImages.length >= 6) {
+        showToast('Maximum limit of 6 images reached for this room.', 'warning');
+        return;
+    }
+
+    const file = input.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        const res = await fetch(`${API_BASE}/Venue/upload-image`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${state.token}` },
+            body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Image upload failed.');
+
+        currentRoomImages.push(data.imageUrl);
+        renderRoomImagePreviews();
+        showToast('Image uploaded successfully!', 'success');
+        input.value = '';
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function addRoomImageUrl() {
+    const input = document.getElementById('room-image-url-input');
+    const url = input ? input.value.trim() : '';
+
+    if (!url) {
+        showToast('Please enter a valid image URL.', 'warning');
+        return;
+    }
+
+    if (currentRoomImages.length >= 6) {
+        showToast('Maximum limit of 6 images reached for this room.', 'warning');
+        return;
+    }
+
+    currentRoomImages.push(url);
+    renderRoomImagePreviews();
+    input.value = '';
+    showToast('Image URL added.', 'success');
+}
+
+function openGalleryLightbox(venueId) {
+    const venue = state.venues.find(v => v.id === venueId);
+    if (!venue) return;
+
+    const images = (venue.imageUrls && venue.imageUrls.length > 0) ? venue.imageUrls : [getRoomDefaultImage(venue)];
+
+    document.getElementById('lightbox-title').innerText = `${venue.name} — Photo Gallery`;
+    document.getElementById('lightbox-subtitle').innerText = `${venue.code} • ${venue.location} • Capacity: ${venue.capacity}`;
+    
+    const mainImg = document.getElementById('lightbox-main-img');
+    mainImg.src = images[0];
+
+    const thumbBar = document.getElementById('lightbox-thumbnails-bar');
+    if (thumbBar) {
+        thumbBar.innerHTML = images.map((img, idx) => `
+            <img src="${img}" onclick="document.getElementById('lightbox-main-img').src='${img}'" style="width: 70px; height: 50px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid ${idx === 0 ? 'var(--primary-color)' : 'var(--border-color)'}; opacity: 0.9;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">
+        `).join('');
+    }
+
+    openModal('gallery-lightbox-modal');
+}
+
+function renderRoomFeatureCheckboxes(selectedFeatureIds = []) {
+    const container = document.getElementById('room-features-checkboxes');
+    if (!container) return;
+
+    container.innerHTML = state.features.map(f => `
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--text-main);">
+            <input type="checkbox" value="${f.id}" ${selectedFeatureIds.includes(f.id) ? 'checked' : ''}>
+            ${f.name}
+        </label>
+    `).join('');
+}
+
+async function saveRoom() {
+    const roomId = document.getElementById('edit-room-id').value;
+    const name = document.getElementById('room-name-input').value.trim();
+    const code = document.getElementById('room-code-input').value.trim();
+    const location = document.getElementById('room-location-input').value.trim();
+    const capacity = parseInt(document.getElementById('room-capacity-input').value) || 0;
+    const type = document.getElementById('room-type-input').value;
+    const isUnderMaintenance = document.getElementById('room-maintenance-input').checked;
+
+    const checkboxes = document.querySelectorAll('#room-features-checkboxes input[type="checkbox"]:checked');
+    const featureIds = Array.from(checkboxes).map(cb => cb.value);
+
+    if (!name || !code) {
+        showToast('Room name and code are required.', 'warning');
+        return;
+    }
+
+    const payload = {
+        name,
+        code,
+        location,
+        capacity,
+        type,
+        isUnderMaintenance,
+        imageUrls: currentRoomImages.slice(0, 6),
+        featureIds
+    };
+
+    try {
+        let res;
+        if (roomId) {
+            res = await fetch(`${API_BASE}/Venue/${roomId}`, {
+                method: 'PUT',
+                headers: getAuthHeaders(),
+                body: JSON.stringify(payload)
+            });
+        } else {
+            res = await fetch(`${API_BASE}/Venue`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify(payload)
+            });
+        }
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Saving room failed.');
+
+        showToast('Room saved successfully!', 'success');
+        closeModal('room-edit-modal');
+        loadVenues();
+        loadAdminRoomsTable();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function deleteRoom(venueId) {
+    if (!confirm('Are you sure you want to delete this room? All associated bookings will also be deleted.')) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/Venue/${venueId}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Deletion failed.');
+
+        showToast('Room deleted successfully.', 'success');
+        loadVenues();
+        loadAdminRoomsTable();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+// Timetable CSV Upload
+async function uploadTimetableCsv() {
+    const fileInput = document.getElementById('timetable-file-input');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        showToast('Please select a CSV timetable file first.', 'warning');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        const res = await fetch(`${API_BASE}/Timetable/upload`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${state.token}`
+            },
+            body: formData
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'CSV upload failed.');
+
+        let msg = `Successfully imported ${data.importedRows} of ${data.totalRows} timetable entries.`;
+        if (data.errors && data.errors.length > 0) {
+            msg += ` (${data.errors.length} warnings/errors)`;
+        }
+        showToast(msg, data.importedRows > 0 ? 'success' : 'warning');
+        fileInput.value = '';
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+// Tab Switcher
+function switchTab(tabId) {
+    state.activeTab = tabId;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+    const activeBtn = document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`);
+    const activeContent = document.getElementById(tabId);
+
+    if (activeBtn) activeBtn.classList.add('active');
+    if (activeContent) activeContent.classList.add('active');
+
+    if (tabId === 'venues-tab') loadVenues();
+    if (tabId === 'my-bookings-tab') loadMyBookings();
+    if (tabId === 'admin-tab') loadAdminDashboard();
+}
+
+// Modal Helpers
+function openModal(modalId) {
+    const m = document.getElementById(modalId);
+    if (m) m.classList.add('active');
+}
+
+function closeModal(modalId) {
+    const m = document.getElementById(modalId);
+    if (m) m.classList.remove('active');
+}
+
+function setupEventListeners() {
+    // Event handlers for filters
+    const searchInput = document.getElementById('search-query');
+    if (searchInput) searchInput.addEventListener('input', debounce(loadVenues, 300));
+
+    const minCap = document.getElementById('min-capacity');
+    if (minCap) minCap.addEventListener('change', loadVenues);
+
+    const roomType = document.getElementById('room-type-filter');
+    if (roomType) roomType.addEventListener('change', loadVenues);
+}
+
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}

@@ -1,0 +1,24 @@
+using System;
+
+namespace VenueBookingSystem.Application.Common.Models
+{
+    public class TimetableEntryDto
+    {
+        public Guid Id { get; set; }
+        public Guid VenueId { get; set; }
+        public string VenueName { get; set; } = string.Empty;
+        public string DayOfWeek { get; set; } = string.Empty;
+        public TimeSpan StartTime { get; set; }
+        public TimeSpan EndTime { get; set; }
+        public string CourseCode { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string LecturerName { get; set; } = string.Empty;
+    }
+
+    public class UploadTimetableResultDto
+    {
+        public int TotalRows { get; set; }
+        public int ImportedRows { get; set; }
+        public List<string> Errors { get; set; } = new List<string>();
+    }
+}
