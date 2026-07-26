@@ -598,6 +598,7 @@ namespace VenueBookingSystem.Infrastructure.Services
             return new BookingStatisticsDto
             {
                 TotalBookings = totalBookings,
+                PendingBookings = pendingBookings,
                 ConfirmedBookings = confirmedBookings,
                 CancelledBookings = cancelledBookings,
                 ActiveVenues = activeVenues,
