@@ -157,6 +157,7 @@ namespace VenueBookingSystem.Infrastructure.Services
                 EndTime = request.EndTime,
                 Purpose = request.Purpose.Trim(),
                 DocumentType = string.IsNullOrWhiteSpace(request.DocumentType) ? "Academic Lecture" : request.DocumentType.Trim(),
+                DocumentUrl = request.DocumentUrl,
                 Status = "Confirmed",
                 RequiredFeatures = featureNames,
                 CreatedAt = DateTime.UtcNow
@@ -622,6 +623,7 @@ namespace VenueBookingSystem.Infrastructure.Services
                 EndTime = b.EndTime,
                 Purpose = b.Purpose,
                 DocumentType = b.DocumentType,
+                DocumentUrl = b.DocumentUrl,
                 Status = b.Status,
                 RequiredFeatures = b.RequiredFeatures,
                 CreatedAt = b.CreatedAt

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using VenueBookingSystem.Domain.Entities;
@@ -19,6 +19,14 @@ namespace VenueBookingSystem.Application.Interfaces
             string firstName,
             string lastName,
             string email);
+
+
+        Task<User> UpdateProfileAsync(
+            Guid userId,
+            string firstName,
+            string lastName,
+            string email,
+            string? profileImageUrl);
 
 
         Task<User> UpdateUserRoleAsync(

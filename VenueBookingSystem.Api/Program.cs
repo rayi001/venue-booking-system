@@ -105,6 +105,7 @@ builder.Services.AddScoped<IVenueService, VenueService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<ITimetableService, TimetableService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddScoped<IDocumentTypeService, DocumentTypeService>();
 
 // Email
 builder.Services.Configure<EmailSettings>(
@@ -166,6 +167,21 @@ using (var scope = app.Services.CreateScope())
         logger.LogError(ex, "An error occurred while initializing or seeding the database.");
     }
 }
+
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        context.Response.StatusCode = 500;
+        context.Response.ContentType = "application/json";
+        var exceptionHandlerPathFeature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerPathFeature>();
+        var ex = exceptionHandlerPathFeature?.Error;
+        var message = ex != null ? ex.Message : "An unexpected server error occurred.";
+        
+        var result = System.Text.Json.JsonSerializer.Serialize(new { message = message });
+        await context.Response.WriteAsync(result);
+    });
+});
 
 if (app.Environment.IsDevelopment())
 {

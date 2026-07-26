@@ -17,6 +17,7 @@ namespace VenueBookingSystem.Application.Common.Models
         public DateTime EndTime { get; set; }
         public string Purpose { get; set; } = string.Empty;
         public string DocumentType { get; set; } = "Academic Lecture";
+        public string? DocumentUrl { get; set; }
         public string Status { get; set; } = string.Empty;
         public string RequiredFeatures { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
@@ -29,6 +30,7 @@ namespace VenueBookingSystem.Application.Common.Models
         public DateTime EndTime { get; set; }
         public string Purpose { get; set; } = string.Empty;
         public string DocumentType { get; set; } = "Academic Lecture";
+        public string? DocumentUrl { get; set; }
         public List<Guid>? RequiredFeatureIds { get; set; }
     }
 

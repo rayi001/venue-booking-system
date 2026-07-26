@@ -11,6 +11,24 @@ namespace VenueBookingSystem.Infrastructure.Data.Seed
     {
         public static async Task SeedAsync(ApplicationDbContext context)
         {
+            // Seed Document Types
+            if (!await context.DocumentTypes.AnyAsync())
+            {
+                var docTypes = new List<DocumentType>
+                {
+                    new DocumentType { Id = Guid.NewGuid(), Name = "Academic Lecture", Description = "Regular course lectures and teaching sessions" },
+                    new DocumentType { Id = Guid.NewGuid(), Name = "Lab Session", Description = "Practical computer lab or science lab sessions" },
+                    new DocumentType { Id = Guid.NewGuid(), Name = "Exam / Test", Description = "Course examinations, quizzes, and assessments" },
+                    new DocumentType { Id = Guid.NewGuid(), Name = "Conference / Workshop", Description = "Academic conferences and interactive workshops" },
+                    new DocumentType { Id = Guid.NewGuid(), Name = "Seminar / Presentation", Description = "Guest lectures, research seminars, and student presentations" },
+                    new DocumentType { Id = Guid.NewGuid(), Name = "Meeting / Discussion", Description = "Departmental, staff, or committee meetings" },
+                    new DocumentType { Id = Guid.NewGuid(), Name = "Special Academic Event", Description = "Graduation ceremonies, open days, and university events" },
+                    new DocumentType { Id = Guid.NewGuid(), Name = "Other", Description = "Other custom document or request type" }
+                };
+                await context.DocumentTypes.AddRangeAsync(docTypes);
+                await context.SaveChangesAsync();
+            }
+
             if (await context.Venues.AnyAsync())
             {
                 return;
