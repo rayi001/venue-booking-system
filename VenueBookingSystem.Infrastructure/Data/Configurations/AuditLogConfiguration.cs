@@ -13,10 +13,20 @@ namespace VenueBookingSystem.Infrastructure.Data.Configurations
             builder.HasKey(a => a.Id);
 
             builder.Property(a => a.Action)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            builder.Property(a => a.EntityName)
                 .HasMaxLength(100);
 
             builder.Property(a => a.IpAddress)
-                .HasMaxLength(50);
+                .HasMaxLength(45);
+
+            builder.Property(a => a.Details)
+                .HasColumnType("text");
+
+            builder.Property(a => a.CreatedAt)
+                .IsRequired();
 
             builder.HasOne(a => a.User)
                 .WithMany()

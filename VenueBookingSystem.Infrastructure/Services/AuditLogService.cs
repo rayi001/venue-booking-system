@@ -28,7 +28,7 @@ namespace VenueBookingSystem.Infrastructure.Services
                 Action = action,
                 IpAddress = string.IsNullOrWhiteSpace(ipAddress) ? "127.0.0.1" : ipAddress,
                 Details = details,
-                Timestamp = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow
             };
 
             await _context.AuditLogs.AddAsync(log);
@@ -39,7 +39,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         {
             var logs = await _context.AuditLogs
                 .Include(a => a.User)
-                .OrderByDescending(a => a.Timestamp)
+                .OrderByDescending(a => a.CreatedAt)
                 .Take(limit)
                 .ToListAsync();
 
@@ -49,9 +49,11 @@ namespace VenueBookingSystem.Infrastructure.Services
                 UserId = a.UserId,
                 UserEmail = a.User?.Email ?? "System/Anonymous",
                 Action = a.Action,
+                EntityName = a.EntityName,
+                EntityId = a.EntityId,
                 IpAddress = a.IpAddress,
                 Details = a.Details,
-                Timestamp = a.Timestamp
+                CreatedAt = a.CreatedAt
             }).ToList();
         }
     }

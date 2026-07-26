@@ -11,10 +11,14 @@ namespace VenueBookingSystem.Domain.Entities
 
         public string Action { get; set; } = string.Empty;
 
-        public string IpAddress { get; set; } = string.Empty;
+        public string? EntityName { get; set; }
 
-        public string Details { get; set; } = string.Empty;
+        public Guid? EntityId { get; set; }
 
-        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+        public string? IpAddress { get; set; }
+
+        public string? Details { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }
