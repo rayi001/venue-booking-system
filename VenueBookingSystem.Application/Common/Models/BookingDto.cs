@@ -61,4 +61,44 @@ namespace VenueBookingSystem.Application.Common.Models
         public string VenueName { get; set; } = string.Empty;
         public int BookingCount { get; set; }
     }
+
+    public class UpdateBookingRequest
+    {
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public string Purpose { get; set; } = string.Empty;
+        public string DocumentType { get; set; } = "Academic Lecture";
+        public List<Guid>? RequiredFeatureIds { get; set; }
+    }
+
+    public class ApproveBookingRequest
+    {
+        public string? Notes { get; set; }
+    }
+
+    public class RejectBookingRequest
+    {
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class CreateRecurringBookingRequest
+    {
+        public Guid VenueId { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public TimeSpan StartTime { get; set; }
+        public TimeSpan EndTime { get; set; }
+        public DayOfWeek DayOfWeek { get; set; }
+        public string Purpose { get; set; } = string.Empty;
+        public string DocumentType { get; set; } = "Academic Lecture";
+        public List<Guid>? RequiredFeatureIds { get; set; }
+    }
+
+    public class RecurringBookingResultDto
+    {
+        public string RecurringGroupId { get; set; } = string.Empty;
+        public int TotalBookingsCreated { get; set; }
+        public List<BookingDto> Bookings { get; set; } = new();
+        public List<string> SkippedDates { get; set; } = new();
+    }
 }

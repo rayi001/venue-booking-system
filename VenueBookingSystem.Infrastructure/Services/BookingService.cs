@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Application.Interfaces.Email;
 using VenueBookingSystem.Domain.Entities;
 using VenueBookingSystem.Infrastructure.Data;
 
@@ -13,10 +14,12 @@ namespace VenueBookingSystem.Infrastructure.Services
     public class BookingService : IBookingService
     {
         private readonly ApplicationDbContext _context;
+        private readonly IEmailService _emailService;
 
-        public BookingService(ApplicationDbContext context)
+        public BookingService(ApplicationDbContext context, IEmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
         }
 
         public async Task<CheckAvailabilityResponse> CheckAvailabilityAsync(CheckAvailabilityRequest request)
@@ -162,7 +165,30 @@ namespace VenueBookingSystem.Infrastructure.Services
             await _context.Bookings.AddAsync(booking);
             await _context.SaveChangesAsync();
 
-            return (await GetBookingByIdAsync(booking.Id))!;
+            var result = (await GetBookingByIdAsync(booking.Id))!;
+
+            // Send confirmation email
+            try
+            {
+                var user = await _context.Users.FindAsync(userId);
+                if (user != null && !string.IsNullOrEmpty(user.Email))
+                {
+                    await _emailService.SendBookingConfirmationAsync(
+                        user.Email,
+                        user.FirstName,
+                        venue.Name,
+                        booking.StartTime,
+                        booking.EndTime,
+                        booking.Id.ToString().Substring(0, 8).ToUpper()
+                    );
+                }
+            }
+            catch (Exception)
+            {
+                // Log but don't fail booking creation if email fails
+            }
+
+            return result;
         }
 
         public async Task<List<BookingDto>> GetUserBookingsAsync(Guid userId)
@@ -190,7 +216,11 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<bool> CancelBookingAsync(Guid userId, Guid bookingId, bool isAdmin = false)
         {
-            var booking = await _context.Bookings.FindAsync(bookingId);
+            var booking = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
             if (booking == null) return false;
 
             if (!isAdmin && booking.UserId != userId)
@@ -198,11 +228,350 @@ namespace VenueBookingSystem.Infrastructure.Services
                 throw new UnauthorizedAccessException("You are not authorized to cancel this booking.");
             }
 
+            if (booking.Status == "Cancelled")
+            {
+                throw new InvalidOperationException("Booking is already cancelled.");
+            }
+
             booking.Status = "Cancelled";
             booking.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
+
+            // Send cancellation email
+            try
+            {
+                if (booking.User != null && !string.IsNullOrEmpty(booking.User.Email))
+                {
+                    await _emailService.SendBookingCancelledAsync(
+                        booking.User.Email,
+                        booking.User.FirstName,
+                        booking.Venue?.Name ?? "Venue",
+                        booking.StartTime,
+                        booking.EndTime,
+                        booking.Id.ToString().Substring(0, 8).ToUpper()
+                    );
+                }
+            }
+            catch (Exception)
+            {
+                // Log but don't fail cancellation if email fails
+            }
+
             return true;
+        }
+
+        public async Task<BookingDto> UpdateBookingAsync(Guid userId, Guid bookingId, UpdateBookingRequest request, bool isAdmin = false)
+        {
+            var booking = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            if (booking == null)
+                throw new Exception("Booking not found.");
+
+            if (!isAdmin && booking.UserId != userId)
+                throw new UnauthorizedAccessException("You are not authorized to update this booking.");
+
+            if (booking.Status == "Cancelled")
+                throw new InvalidOperationException("Cannot update a cancelled booking.");
+
+            if (booking.Status == "Rejected")
+                throw new InvalidOperationException("Cannot update a rejected booking.");
+
+            // Check if venue is available for new time slot (excluding current booking)
+            var availabilityCheck = new CheckAvailabilityRequest
+            {
+                VenueId = booking.VenueId,
+                StartTime = request.StartTime,
+                EndTime = request.EndTime,
+                RequiredFeatureIds = request.RequiredFeatureIds
+            };
+
+            // Temporarily store old times to exclude current booking from conflict check
+            var oldStart = booking.StartTime;
+            var oldEnd = booking.EndTime;
+            booking.StartTime = DateTime.MaxValue; // Temporary to avoid self-conflict
+            booking.EndTime = DateTime.MaxValue;
+
+            var availability = await CheckAvailabilityAsync(availabilityCheck);
+
+            // Restore times
+            booking.StartTime = oldStart;
+            booking.EndTime = oldEnd;
+
+            if (!availability.IsAvailable)
+                throw new InvalidOperationException(availability.Reason);
+
+            // Update booking
+            booking.StartTime = request.StartTime;
+            booking.EndTime = request.EndTime;
+            booking.Purpose = request.Purpose.Trim();
+            booking.DocumentType = string.IsNullOrWhiteSpace(request.DocumentType) ? "Academic Lecture" : request.DocumentType.Trim();
+
+            if (request.RequiredFeatureIds != null && request.RequiredFeatureIds.Count > 0)
+            {
+                var names = await _context.Features
+                    .Where(f => request.RequiredFeatureIds.Contains(f.Id))
+                    .Select(f => f.Name)
+                    .ToListAsync();
+                booking.RequiredFeatures = string.Join(", ", names);
+            }
+            else
+            {
+                booking.RequiredFeatures = string.Empty;
+            }
+
+            booking.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            var result = (await GetBookingByIdAsync(booking.Id))!;
+
+            // Send update email
+            try
+            {
+                if (booking.User != null && !string.IsNullOrEmpty(booking.User.Email))
+                {
+                    await _emailService.SendBookingUpdatedAsync(
+                        booking.User.Email,
+                        booking.User.FirstName,
+                        booking.Venue?.Name ?? "Venue",
+                        oldStart,
+                        oldEnd,
+                        request.StartTime,
+                        request.EndTime,
+                        booking.Id.ToString().Substring(0, 8).ToUpper()
+                    );
+                }
+            }
+            catch (Exception)
+            {
+                // Log but don't fail update if email fails
+            }
+
+            return result;
+        }
+
+        public async Task<List<BookingDto>> GetPendingBookingsAsync()
+        {
+            var bookings = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .Where(b => b.Status == "Pending")
+                .OrderBy(b => b.CreatedAt)
+                .ToListAsync();
+
+            return bookings.Select(MapToBookingDto).ToList();
+        }
+
+        public async Task<BookingDto?> GetBookingByIdAsync(Guid bookingId)
+        {
+            var booking = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            return booking == null ? null : MapToBookingDto(booking);
+        }
+
+        public async Task<BookingDto> ApproveBookingAsync(Guid bookingId, Guid approvedBy, ApproveBookingRequest? request = null)
+        {
+            var booking = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            if (booking == null)
+                throw new Exception("Booking not found.");
+
+            if (booking.Status != "Pending")
+                throw new InvalidOperationException($"Cannot approve booking with status '{booking.Status}'. Only pending bookings can be approved.");
+
+            // Final availability check before approval
+            var availabilityCheck = new CheckAvailabilityRequest
+            {
+                VenueId = booking.VenueId,
+                StartTime = booking.StartTime,
+                EndTime = booking.EndTime
+            };
+
+            // Temporarily set booking to far future to exclude it from conflict check
+            var oldStart = booking.StartTime;
+            var oldEnd = booking.EndTime;
+            booking.StartTime = DateTime.MaxValue;
+            booking.EndTime = DateTime.MaxValue;
+
+            var availability = await CheckAvailabilityAsync(availabilityCheck);
+
+            booking.StartTime = oldStart;
+            booking.EndTime = oldEnd;
+
+            if (!availability.IsAvailable)
+                throw new InvalidOperationException($"Cannot approve: {availability.Reason}");
+
+            booking.Status = "Confirmed";
+            booking.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            var result = (await GetBookingByIdAsync(booking.Id))!;
+
+            // Send approval email
+            try
+            {
+                if (booking.User != null && !string.IsNullOrEmpty(booking.User.Email))
+                {
+                    await _emailService.SendBookingApprovedAsync(
+                        booking.User.Email,
+                        booking.User.FirstName,
+                        booking.Venue?.Name ?? "Venue",
+                        oldStart,
+                        oldEnd,
+                        booking.Id.ToString().Substring(0, 8).ToUpper()
+                    );
+                }
+            }
+            catch (Exception)
+            {
+                // Log but don't fail approval if email fails
+            }
+
+            return result;
+        }
+
+        public async Task<BookingDto> RejectBookingAsync(Guid bookingId, Guid rejectedBy, RejectBookingRequest request)
+        {
+            var booking = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            if (booking == null)
+                throw new Exception("Booking not found.");
+
+            if (booking.Status != "Pending")
+                throw new InvalidOperationException($"Cannot reject booking with status '{booking.Status}'. Only pending bookings can be rejected.");
+
+            if (string.IsNullOrWhiteSpace(request.Reason))
+                throw new ArgumentException("Rejection reason is required.");
+
+            booking.Status = "Rejected";
+            booking.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            var result = (await GetBookingByIdAsync(booking.Id))!;
+
+            // Send rejection email
+            try
+            {
+                if (booking.User != null && !string.IsNullOrEmpty(booking.User.Email))
+                {
+                    await _emailService.SendBookingRejectedAsync(
+                        booking.User.Email,
+                        booking.User.FirstName,
+                        booking.Venue?.Name ?? "Venue",
+                        booking.StartTime,
+                        booking.EndTime,
+                        request.Reason
+                    );
+                }
+            }
+            catch (Exception)
+            {
+                // Log but don't fail rejection if email fails
+            }
+
+            return result;
+        }
+
+        public async Task<RecurringBookingResultDto> CreateRecurringBookingAsync(Guid userId, CreateRecurringBookingRequest request)
+        {
+            if (request.StartDate >= request.EndDate)
+                throw new ArgumentException("End date must be after start date.");
+
+            if (request.StartTime >= request.EndTime)
+                throw new ArgumentException("End time must be after start time.");
+
+            var venue = await _context.Venues.FindAsync(request.VenueId);
+            if (venue == null)
+                throw new Exception("Venue not found.");
+
+            var groupId = Guid.NewGuid().ToString();
+            var createdBookings = new List<BookingDto>();
+            var skippedDates = new List<string>();
+
+            string featureNames = string.Empty;
+            if (request.RequiredFeatureIds != null && request.RequiredFeatureIds.Count > 0)
+            {
+                var names = await _context.Features
+                    .Where(f => request.RequiredFeatureIds.Contains(f.Id))
+                    .Select(f => f.Name)
+                    .ToListAsync();
+                featureNames = string.Join(", ", names);
+            }
+
+            // Iterate through all dates in range
+            var currentDate = request.StartDate.Date;
+            while (currentDate <= request.EndDate.Date)
+            {
+                if (currentDate.DayOfWeek == request.DayOfWeek)
+                {
+                    var bookingStart = currentDate.Add(request.StartTime);
+                    var bookingEnd = currentDate.Add(request.EndTime);
+
+                    // Check availability
+                    var availabilityCheck = new CheckAvailabilityRequest
+                    {
+                        VenueId = request.VenueId,
+                        StartTime = bookingStart,
+                        EndTime = bookingEnd,
+                        RequiredFeatureIds = request.RequiredFeatureIds
+                    };
+
+                    var availability = await CheckAvailabilityAsync(availabilityCheck);
+
+                    if (availability.IsAvailable)
+                    {
+                        var booking = new Booking
+                        {
+                            Id = Guid.NewGuid(),
+                            UserId = userId,
+                            VenueId = request.VenueId,
+                            StartTime = bookingStart,
+                            EndTime = bookingEnd,
+                            Purpose = request.Purpose.Trim(),
+                            DocumentType = string.IsNullOrWhiteSpace(request.DocumentType) ? "Academic Lecture" : request.DocumentType.Trim(),
+                            Status = "Confirmed",
+                            RequiredFeatures = featureNames,
+                            IsRecurring = true,
+                            RecurringGroupId = groupId,
+                            CreatedAt = DateTime.UtcNow
+                        };
+
+                        await _context.Bookings.AddAsync(booking);
+                        createdBookings.Add(MapToBookingDto(booking));
+                    }
+                    else
+                    {
+                        skippedDates.Add($"{currentDate:yyyy-MM-dd}: {availability.Reason}");
+                    }
+                }
+
+                currentDate = currentDate.AddDays(1);
+            }
+
+            await _context.SaveChangesAsync();
+
+            return new RecurringBookingResultDto
+            {
+                RecurringGroupId = groupId,
+                TotalBookingsCreated = createdBookings.Count,
+                Bookings = createdBookings,
+                SkippedDates = skippedDates
+            };
         }
 
         public async Task<BookingStatisticsDto> GetStatisticsAsync()
@@ -210,6 +579,7 @@ namespace VenueBookingSystem.Infrastructure.Services
             var totalBookings = await _context.Bookings.CountAsync();
             var confirmedBookings = await _context.Bookings.CountAsync(b => b.Status == "Confirmed");
             var cancelledBookings = await _context.Bookings.CountAsync(b => b.Status == "Cancelled");
+            var pendingBookings = await _context.Bookings.CountAsync(b => b.Status == "Pending");
             var activeVenues = await _context.Venues.CountAsync(v => !v.IsUnderMaintenance);
 
             var topVenues = await _context.Bookings
@@ -233,16 +603,6 @@ namespace VenueBookingSystem.Infrastructure.Services
                 ActiveVenues = activeVenues,
                 TopVenues = topVenues
             };
-        }
-
-        private async Task<BookingDto?> GetBookingByIdAsync(Guid id)
-        {
-            var booking = await _context.Bookings
-                .Include(b => b.User)
-                .Include(b => b.Venue)
-                .FirstOrDefaultAsync(b => b.Id == id);
-
-            return booking == null ? null : MapToBookingDto(booking);
         }
 
         private static BookingDto MapToBookingDto(Booking b)
