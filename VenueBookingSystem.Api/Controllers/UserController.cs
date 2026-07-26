@@ -214,5 +214,95 @@ namespace VenueBookingSystem.Api.Controllers
                     ex.Message);
             }
         }
+
+        [Authorize]
+        [HttpGet("profile")]
+        public async Task<IActionResult> GetProfile()
+        {
+            var userId = CurrentUserId;
+            if (userId == Guid.Empty) return Unauthorized(new { message = "Invalid user identity." });
+
+            try
+            {
+                var user = await _userService.GetUserByIdAsync(userId);
+                return Ok(new
+                {
+                    user.Id,
+                    user.Email,
+                    user.FirstName,
+                    user.LastName,
+                    user.RoleId,
+                    RoleName = user.Role?.Name ?? (user.RoleId == 1 ? "Administrator" : "Lecturer"),
+                    user.ProfileImageUrl
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize]
+        [HttpPut("profile")]
+        public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileDto request)
+        {
+            var userId = CurrentUserId;
+            if (userId == Guid.Empty) return Unauthorized(new { message = "Invalid user identity." });
+
+            try
+            {
+                var user = await _userService.UpdateProfileAsync(userId, request.FirstName, request.LastName, request.Email, request.ProfileImageUrl);
+                return Ok(new
+                {
+                    user.Id,
+                    user.Email,
+                    user.FirstName,
+                    user.LastName,
+                    user.RoleId,
+                    RoleName = user.Role?.Name ?? (user.RoleId == 1 ? "Administrator" : "Lecturer"),
+                    user.ProfileImageUrl
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize]
+        [HttpPost("upload-avatar")]
+        public async Task<IActionResult> UploadAvatar(Microsoft.AspNetCore.Http.IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest(new { message = "No image file provided." });
+            }
+
+            var folder = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", "uploads", "avatars");
+            if (!System.IO.Directory.Exists(folder))
+            {
+                System.IO.Directory.CreateDirectory(folder);
+            }
+
+            var ext = System.IO.Path.GetExtension(file.FileName);
+            var filename = $"{Guid.NewGuid()}{ext}";
+            var path = System.IO.Path.Combine(folder, filename);
+
+            using (var stream = new System.IO.FileStream(path, System.IO.FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var url = $"/uploads/avatars/{filename}";
+            return Ok(new { profileImageUrl = url });
+        }
+    }
+
+    public class UpdateProfileDto
+    {
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string? ProfileImageUrl { get; set; }
     }
 }

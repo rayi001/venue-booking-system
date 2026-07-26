@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using VenueBookingSystem.Application.Interfaces;
@@ -102,6 +102,36 @@ namespace VenueBookingSystem.Application.Services
                 .UpdateAsync(user);
 
 
+            return user;
+        }
+
+
+        public async Task<User> UpdateProfileAsync(
+            Guid userId,
+            string firstName,
+            string lastName,
+            string email,
+            string? profileImageUrl)
+        {
+            var user = await GetUserByIdAsync(userId);
+            email = email.Trim().ToLower();
+
+            var existingUser = await _userRepository.GetByEmailAsync(email);
+            if (existingUser != null && existingUser.Id != user.Id)
+            {
+                throw new Exception("Email is already in use by another user.");
+            }
+
+            user.FirstName = firstName.Trim();
+            user.LastName = lastName.Trim();
+            user.Email = email;
+            if (!string.IsNullOrWhiteSpace(profileImageUrl))
+            {
+                user.ProfileImageUrl = profileImageUrl.Trim();
+            }
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _userRepository.UpdateAsync(user);
             return user;
         }
 

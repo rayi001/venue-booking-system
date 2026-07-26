@@ -20,6 +20,8 @@ namespace VenueBookingSystem.Domain.Entities
 
         public string DocumentType { get; set; } = "Academic Lecture"; // Academic Lecture, Lab Session, Exam, Conference, Seminar, Meeting, Special Event, Other
 
+        public string? DocumentUrl { get; set; } // Attached document file URL (PDF, Word, image)
+
         public string Status { get; set; } = "Confirmed"; // Confirmed, Cancelled, Rejected
 
         public string RequiredFeatures { get; set; } = string.Empty; // Comma separated feature names/IDs required

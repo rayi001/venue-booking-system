@@ -188,6 +188,30 @@
                     </div>
                 </div>
 
+                <!-- Document Types & Request Categories Manager -->
+                <div class="filter-card" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div>
+                            <h3 style="margin: 0;">Document Types & Booking Categories Management</h3>
+                            <span style="font-size: 0.85rem; color: var(--text-muted);">Manage official document types and request categories for lecturer venue bookings</span>
+                        </div>
+                        <button class="btn-primary" onclick="openAddDocTypeModal()">+ Add New Document Type</button>
+                    </div>
+                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Document Type Name</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-doc-types-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- User Accounts & Roles Management -->
                 <div class="filter-card" style="margin-bottom: 2rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
@@ -469,6 +493,75 @@
 
             <!-- Thumbnail Carousel Bar -->
             <div id="lightbox-thumbnails-bar" style="display: flex; gap: 10px; justify-content: center; overflow-x: auto; padding-bottom: 8px;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 6: Document Type / Category Add/Edit Modal -->
+    <div id="doc-type-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="doc-type-modal-title">Document Type Editor</h3>
+                <button class="close-btn" onclick="closeModal('doc-type-modal')">&times;</button>
+            </div>
+            <form onsubmit="event.preventDefault(); saveDocType();">
+                <input type="hidden" id="edit-doctype-id">
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label class="form-label">Document Type Name</label>
+                    <input type="text" id="doctype-name-input" class="form-input" placeholder="e.g., Guest Lecture / Research Seminar" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label class="form-label">Description / Purpose Notes</label>
+                    <input type="text" id="doctype-desc-input" class="form-input" placeholder="e.g., Required for guest speaker booking approvals">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-main); font-weight: 500;">
+                        <input type="checkbox" id="doctype-active-input" checked>
+                        Active for Lecturer Booking Selection
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%;">Save Document Type</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 7: Edit User Profile Modal -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit User Profile</h3>
+                <button class="close-btn" onclick="closeModal('profile-modal')">&times;</button>
+            </div>
+            <form onsubmit="event.preventDefault(); saveUserProfile();">
+                <!-- Profile Avatar Preview & Upload -->
+                <div style="text-align: center; margin-bottom: 1.2rem;">
+                    <div style="width: 90px; height: 90px; margin: 0 auto 10px auto; border-radius: 50%; overflow: hidden; border: 3px solid var(--accent-primary); background: #000; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                        <img id="profile-avatar-preview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div style="display: flex; gap: 8px; justify-content: center;">
+                        <button type="button" class="btn-primary" style="font-size: 0.85rem; padding: 6px 14px;" onclick="document.getElementById('profile-avatar-file-input').click()">📁 Choose & Upload Profile Photo</button>
+                        <input type="file" id="profile-avatar-file-input" accept="image/*" style="display: none;" onchange="handleAvatarUpload(this)">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" id="profile-firstname" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" id="profile-lastname" class="form-input" required>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="profile-email" class="form-input" required>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%;">Save Profile Changes</button>
+            </form>
         </div>
     </div>
 

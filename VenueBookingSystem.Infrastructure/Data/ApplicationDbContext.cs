@@ -40,6 +40,8 @@ namespace VenueBookingSystem.Infrastructure.Data
 
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
+        public DbSet<DocumentType> DocumentTypes => Set<DocumentType>();
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)
         {

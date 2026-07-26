@@ -1,5 +1,15 @@
 const API_BASE = '/api';
 
+// Safe JSON Response Parser Helper
+async function parseJsonResponse(res) {
+    const text = await res.text();
+    try {
+        return JSON.parse(text);
+    } catch (e) {
+        return { message: text || `Server HTTP Error (${res.status})` };
+    }
+}
+
 // Safe localStorage JSON Parser Helper
 function getStoredUser() {
     try {
@@ -18,6 +28,7 @@ var state = {
     venues: [],
     features: [],
     selectedFeatures: new Set(),
+    documentTypes: [],
     activeTab: 'venues-tab'
 };
 
@@ -25,10 +36,11 @@ var state = {
 document.addEventListener('DOMContentLoaded', () => {
     initAuthUI();
     loadFeatures();
+    loadDocumentTypes();
     loadVenues();
     setupEventListeners();
 
-    // If not logged in on initial load, auto-open login modal with demo credentials ready
+    // Auto-open Login modal on initial page load for quick authentication
     if (!state.token || !state.user) {
         fillCredentials('admin@university.edu', 'Admin@123');
         openModal('login-modal');
@@ -79,9 +91,17 @@ function initAuthUI() {
         const fn = state.user.firstName || state.user.FirstName || 'User';
         const ln = state.user.lastName || state.user.LastName || '';
         const role = state.user.roleName || state.user.RoleName || state.user.role || state.user.Role || 'User';
+        const avatar = state.user.profileImageUrl || state.user.ProfileImageUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80';
 
         userPill.style.display = 'flex';
-        userPill.innerHTML = `👤 <strong>${fn} ${ln}</strong> <span class="brand-badge">${role}</span> <button onclick="logout()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; margin-left: 8px;">Logout</button>`;
+        userPill.style.alignItems = 'center';
+        userPill.style.gap = '8px';
+        userPill.innerHTML = `
+            <img src="${avatar}" alt="${fn}" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--accent-primary);">
+            <span><strong>${fn} ${ln}</strong> <span class="brand-badge" style="font-size: 0.7rem; padding: 2px 6px;">${role}</span></span>
+            <button onclick="openEditProfileModal()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; margin-left: 4px;">✏️ Edit Profile</button>
+            <button onclick="logout()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;">Logout</button>
+        `;
         authBtns.style.display = 'none';
 
         if (role === 'Administrator') {
@@ -96,6 +116,85 @@ function initAuthUI() {
     }
 }
 
+// User Profile Management Functions
+async function openEditProfileModal() {
+    if (!state.token || !state.user) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/user/profile`, { headers: getAuthHeaders() });
+        const user = await parseJsonResponse(res);
+
+        document.getElementById('profile-firstname').value = user.firstName || state.user.firstName || '';
+        document.getElementById('profile-lastname').value = user.lastName || state.user.lastName || '';
+        document.getElementById('profile-email').value = user.email || state.user.email || '';
+        
+        const avatarUrl = user.profileImageUrl || state.user.profileImageUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80';
+        document.getElementById('profile-avatar-preview').src = avatarUrl;
+
+        openModal('profile-modal');
+    } catch (err) {
+        showToast('Failed to fetch profile details.', 'error');
+    }
+}
+
+async function handleAvatarUpload(input) {
+    if (!input.files || input.files.length === 0) return;
+
+    const file = input.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        const res = await fetch(`${API_BASE}/user/upload-avatar`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${state.token}` },
+            body: formData
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Avatar upload failed.');
+
+        document.getElementById('profile-avatar-preview').src = data.profileImageUrl;
+        showToast('Profile photo uploaded!', 'success');
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function saveUserProfile() {
+    const firstName = document.getElementById('profile-firstname').value.trim();
+    const lastName = document.getElementById('profile-lastname').value.trim();
+    const email = document.getElementById('profile-email').value.trim();
+    const profileImageUrl = document.getElementById('profile-avatar-preview').src;
+
+    if (!firstName || !lastName || !email) {
+        showToast('First name, last name, and email are required.', 'warning');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/user/profile`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ firstName, lastName, email, profileImageUrl })
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Profile update failed.');
+
+        // Update state and local storage
+        state.user.firstName = data.firstName;
+        state.user.lastName = data.lastName;
+        state.user.email = data.email;
+        state.user.profileImageUrl = data.profileImageUrl;
+        localStorage.setItem('user', JSON.stringify(state.user));
+
+        initAuthUI();
+        closeModal('profile-modal');
+        showToast('Profile updated successfully!', 'success');
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
 // API: Login
 async function handleLogin(email, password) {
     try {
@@ -104,7 +203,7 @@ async function handleLogin(email, password) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password })
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Login failed.');
 
         state.token = data.accessToken || data.token;
@@ -139,7 +238,7 @@ async function handleRegister(firstName, lastName, email, password) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ firstName, lastName, email, password })
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Registration failed.');
 
         state.token = data.accessToken || data.token;
@@ -176,7 +275,7 @@ function logout() {
 async function loadFeatures() {
     try {
         const res = await fetch(`${API_BASE}/Feature`);
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         state.features = data;
         renderFeatureFilters();
     } catch (err) {
@@ -218,7 +317,7 @@ async function loadVenues() {
         state.selectedFeatures.forEach(fid => params.append('RequiredFeatureIds', fid));
 
         const res = await fetch(`${API_BASE}/Venue?${params.toString()}`);
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         state.venues = data;
         renderVenues();
     } catch (err) {
@@ -341,7 +440,7 @@ async function checkRoomAvailability() {
                 endTime: new Date(end).toISOString()
             })
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         statusBox.style.display = 'block';
 
         if (data.isAvailable) {
@@ -399,7 +498,7 @@ async function confirmBooking() {
             })
         });
 
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Booking creation failed.');
 
         showToast('Room booked successfully!', 'success');
@@ -412,18 +511,33 @@ async function confirmBooking() {
 
 // User Booking History
 async function loadMyBookings() {
-    if (!state.token) return;
+    if (!state.token) {
+        showToast('Please sign in to view your bookings.', 'warning');
+        fillCredentials('lecturer1@university.edu', 'Admin@123');
+        openModal('login-modal');
+        return;
+    }
 
     try {
         const res = await fetch(`${API_BASE}/Booking/my-bookings`, {
             headers: getAuthHeaders()
         });
-        const bookings = await res.json();
+
+        if (res.status === 401) {
+            showToast('Session expired. Please sign in again.', 'warning');
+            logout();
+            openModal('login-modal');
+            return;
+        }
+
+        const bookings = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(bookings.message || 'Failed to load bookings.');
+
         const tbody = document.getElementById('my-bookings-tbody');
         if (!tbody) return;
 
-        if (bookings.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No booking records found.</td></tr>`;
+        if (!Array.isArray(bookings) || bookings.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No reservation records found for your account.</td></tr>`;
             return;
         }
 
@@ -433,7 +547,11 @@ async function loadMyBookings() {
                 <td>${b.location}</td>
                 <td>${new Date(b.startTime).toLocaleString()}</td>
                 <td>${new Date(b.endTime).toLocaleString()}</td>
-                <td><span class="brand-badge" style="font-size:0.7rem; margin-right:4px;">${b.documentType || 'Lecture'}</span> ${b.purpose}</td>
+                <td>
+                    <span class="brand-badge" style="font-size:0.7rem; margin-right:4px;">${b.documentType || 'Academic Lecture'}</span> 
+                    ${b.purpose}
+                    ${b.documentUrl ? `<br><a href="${b.documentUrl}" target="_blank" style="color: var(--accent-primary); font-size: 0.8rem; font-weight: 600;">📄 View Attached Document</a>` : ''}
+                </td>
                 <td>${getBadgeHtml(b.status)}</td>
                 <td>
                     ${b.status === 'Confirmed' ? `<button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="cancelBooking('${b.id}')">Cancel</button>` : '-'}
@@ -441,7 +559,8 @@ async function loadMyBookings() {
             </tr>
         `).join('');
     } catch (err) {
-        showToast('Failed to load your bookings.', 'error');
+        console.error('Error loading bookings:', err);
+        showToast(err.message || 'Failed to load your bookings.', 'error');
     }
 }
 
@@ -453,7 +572,7 @@ async function cancelBooking(bookingId) {
             method: 'PUT',
             headers: getAuthHeaders()
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Cancellation failed.');
 
         showToast('Booking cancelled.', 'success');
@@ -476,15 +595,133 @@ async function loadAdminDashboard() {
 
     loadAdminStats();
     loadAdminUsers();
+    loadDocumentTypes();
     loadAllBookingsAdmin();
     loadAdminRoomsTable();
     loadAuditLogs();
 }
 
+async function loadDocumentTypes() {
+    try {
+        const res = await fetch(`${API_BASE}/DocumentType`);
+        if (!res.ok) return;
+        const types = await parseJsonResponse(res);
+        state.documentTypes = types;
+
+        // Populate Lecturer Booking Modal Select Dropdown
+        const selectEl = document.getElementById('booking-doc-type');
+        if (selectEl) {
+            const activeTypes = types.filter(t => t.isActive);
+            if (activeTypes.length > 0) {
+                selectEl.innerHTML = activeTypes.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+            }
+        }
+
+        // Populate Admin Document Types Management Table
+        const tbody = document.getElementById('admin-doc-types-tbody');
+        if (tbody) {
+            if (types.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No document types created yet. Click '+ Add New Document Type' to create one.</td></tr>`;
+            } else {
+                tbody.innerHTML = types.map(t => `
+                    <tr>
+                        <td><strong>${t.name}</strong></td>
+                        <td>${t.description || '-'}</td>
+                        <td>${t.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Inactive</span>'}</td>
+                        <td>
+                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem; margin-right: 4px;" onclick="openEditDocTypeModal('${t.id}')">Edit</button>
+                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="deleteDocType('${t.id}')">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+    } catch (err) {
+        console.error('Error loading document types:', err);
+    }
+}
+
+function openAddDocTypeModal() {
+    document.getElementById('doc-type-modal-title').innerText = 'Add New Document Type';
+    document.getElementById('edit-doctype-id').value = '';
+    document.getElementById('doctype-name-input').value = '';
+    document.getElementById('doctype-desc-input').value = '';
+    document.getElementById('doctype-active-input').checked = true;
+    openModal('doc-type-modal');
+}
+
+function openEditDocTypeModal(id) {
+    const t = state.documentTypes.find(x => x.id === id);
+    if (!t) return;
+
+    document.getElementById('doc-type-modal-title').innerText = `Edit Document Type: ${t.name}`;
+    document.getElementById('edit-doctype-id').value = t.id;
+    document.getElementById('doctype-name-input').value = t.name;
+    document.getElementById('doctype-desc-input').value = t.description;
+    document.getElementById('doctype-active-input').checked = t.isActive;
+    openModal('doc-type-modal');
+}
+
+async function saveDocType() {
+    const id = document.getElementById('edit-doctype-id').value;
+    const name = document.getElementById('doctype-name-input').value.trim();
+    const description = document.getElementById('doctype-desc-input').value.trim();
+    const isActive = document.getElementById('doctype-active-input').checked;
+
+    if (!name) {
+        showToast('Document type name is required.', 'warning');
+        return;
+    }
+
+    try {
+        let res;
+        if (id) {
+            res = await fetch(`${API_BASE}/DocumentType/${id}`, {
+                method: 'PUT',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ name, description, isActive })
+            });
+        } else {
+            res = await fetch(`${API_BASE}/DocumentType`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ name, description })
+            });
+        }
+
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Saving document type failed.');
+
+        showToast('Document type saved successfully!', 'success');
+        closeModal('doc-type-modal');
+        loadDocumentTypes();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function deleteDocType(id) {
+    if (!confirm('Are you sure you want to delete this document type?')) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/DocumentType/${id}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Deletion failed.');
+
+        showToast('Document type deleted.', 'success');
+        loadDocumentTypes();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
 async function loadAdminUsers() {
     try {
         const res = await fetch(`${API_BASE}/user`, { headers: getAuthHeaders() });
-        const users = await res.json();
+        const users = await parseJsonResponse(res);
         const tbody = document.getElementById('admin-users-tbody');
         if (!tbody) return;
 
@@ -518,7 +755,7 @@ async function toggleUserStatus(userId, currentStatus) {
             headers: getAuthHeaders(),
             body: JSON.stringify({ isActive: !currentStatus })
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Updating user status failed.');
 
         showToast('User status updated successfully.', 'success');
@@ -535,7 +772,7 @@ async function changeUserRole(userId, roleId) {
             headers: getAuthHeaders(),
             body: JSON.stringify({ roleId: parseInt(roleId) })
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Role change failed.');
 
         showToast('User role updated successfully.', 'success');
@@ -548,7 +785,7 @@ async function changeUserRole(userId, roleId) {
 async function loadAdminStats() {
     try {
         const res = await fetch(`${API_BASE}/Booking/statistics`, { headers: getAuthHeaders() });
-        const stats = await res.json();
+        const stats = await parseJsonResponse(res);
 
         document.getElementById('stat-total-bookings').innerText = stats.totalBookings || 0;
         document.getElementById('stat-confirmed-bookings').innerText = stats.confirmedBookings || 0;
@@ -562,7 +799,7 @@ async function loadAdminStats() {
 async function loadAllBookingsAdmin() {
     try {
         const res = await fetch(`${API_BASE}/Booking/all`, { headers: getAuthHeaders() });
-        const bookings = await res.json();
+        const bookings = await parseJsonResponse(res);
         const tbody = document.getElementById('admin-bookings-tbody');
         if (!tbody) return;
 
@@ -587,7 +824,7 @@ async function loadAllBookingsAdmin() {
 async function loadAdminRoomsTable() {
     try {
         const res = await fetch(`${API_BASE}/Venue`);
-        const venues = await res.json();
+        const venues = await parseJsonResponse(res);
         const tbody = document.getElementById('admin-rooms-tbody');
         if (!tbody) return;
 
@@ -619,7 +856,7 @@ async function toggleRoomMaintenance(venueId) {
             method: 'PUT',
             headers: getAuthHeaders()
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Updating room status failed.');
 
         const statusMsg = data.isUnderMaintenance ? `Room '${data.name}' deactivated for maintenance.` : `Room '${data.name}' activated.`;
@@ -635,7 +872,7 @@ async function toggleRoomMaintenance(venueId) {
 async function loadAuditLogs() {
     try {
         const res = await fetch(`${API_BASE}/AuditLog`, { headers: getAuthHeaders() });
-        const logs = await res.json();
+        const logs = await parseJsonResponse(res);
         const tbody = document.getElementById('admin-audit-tbody');
         if (!tbody) return;
 
@@ -734,7 +971,7 @@ async function handleRoomImageUpload(input) {
             headers: { 'Authorization': `Bearer ${state.token}` },
             body: formData
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Image upload failed.');
 
         currentRoomImages.push(data.imageUrl);
@@ -844,7 +1081,7 @@ async function saveRoom() {
             });
         }
 
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Saving room failed.');
 
         showToast('Room saved successfully!', 'success');
@@ -864,7 +1101,7 @@ async function deleteRoom(venueId) {
             method: 'DELETE',
             headers: getAuthHeaders()
         });
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Deletion failed.');
 
         showToast('Room deleted successfully.', 'success');
@@ -897,7 +1134,7 @@ async function uploadTimetableCsv() {
             body: formData
         });
 
-        const data = await res.json();
+        const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'CSV upload failed.');
 
         let msg = `Successfully imported ${data.importedRows} of ${data.totalRows} timetable entries.`;

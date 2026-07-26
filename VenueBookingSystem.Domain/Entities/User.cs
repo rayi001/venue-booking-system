@@ -14,6 +14,8 @@ namespace VenueBookingSystem.Domain.Entities
 
         public string LastName { get; set; } = string.Empty;
 
+        public string? ProfileImageUrl { get; set; }
+
 
         // Role relationship
 

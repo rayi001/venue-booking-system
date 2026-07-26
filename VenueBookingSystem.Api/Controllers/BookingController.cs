@@ -28,6 +28,34 @@ namespace VenueBookingSystem.Api.Controllers
             return Ok(result);
         }
 
+        [Authorize]
+        [HttpPost("upload-document")]
+        public async Task<IActionResult> UploadBookingDocument(Microsoft.AspNetCore.Http.IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest(new { message = "No document file uploaded." });
+            }
+
+            var uploadsFolder = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", "uploads", "documents");
+            if (!System.IO.Directory.Exists(uploadsFolder))
+            {
+                System.IO.Directory.CreateDirectory(uploadsFolder);
+            }
+
+            var fileExt = System.IO.Path.GetExtension(file.FileName);
+            var uniqueFileName = $"{Guid.NewGuid()}{fileExt}";
+            var filePath = System.IO.Path.Combine(uploadsFolder, uniqueFileName);
+
+            using (var stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var fileUrl = $"/uploads/documents/{uniqueFileName}";
+            return Ok(new { documentUrl = fileUrl });
+        }
+
         [Authorize(Policy = "BookingRequester")]
         [HttpPost]
         public async Task<IActionResult> CreateBooking([FromBody] CreateBookingRequest request)
