@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using VenueBookingSystem.Domain.Entities;
 
 namespace VenueBookingSystem.Infrastructure.Data.Seed
@@ -26,13 +26,6 @@ namespace VenueBookingSystem.Infrastructure.Data.Seed
                 new Role
                 {
                     Id = 2,
-                    Name = "Student",
-                    Description = "Student who can request venue bookings"
-                },
-
-                new Role
-                {
-                    Id = 3,
                     Name = "Lecturer",
                     Description = "Lecturer who can request academic venue bookings"
                 }
