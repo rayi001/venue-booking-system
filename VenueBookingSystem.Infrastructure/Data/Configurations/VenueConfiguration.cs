@@ -24,6 +24,12 @@ namespace VenueBookingSystem.Infrastructure.Data.Configurations
 
             builder.Property(v => v.Type)
                 .HasMaxLength(50);
+
+            builder.HasIndex(v => v.Name)
+                .IsUnique();
+
+            builder.HasIndex(v => v.Code)
+                .IsUnique();
         }
     }
 }

@@ -70,13 +70,33 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<VenueDto> CreateVenueAsync(CreateVenueRequest request)
         {
+            var nameTrimmed = request.Name.Trim();
+            var codeTrimmed = request.Code.Trim();
+
+            // Validate Unique Room Name
+            var nameExists = await _context.Venues.AnyAsync(v => v.Name.ToLower() == nameTrimmed.ToLower());
+            if (nameExists)
+            {
+                throw new InvalidOperationException($"A room with the name '{nameTrimmed}' already exists. Room name must be unique.");
+            }
+
+            // Validate Unique Room Code
+            if (!string.IsNullOrWhiteSpace(codeTrimmed))
+            {
+                var codeExists = await _context.Venues.AnyAsync(v => v.Code.ToLower() == codeTrimmed.ToLower());
+                if (codeExists)
+                {
+                    throw new InvalidOperationException($"A room with the code '{codeTrimmed}' already exists. Room code must be unique.");
+                }
+            }
+
             var images = request.ImageUrls != null ? request.ImageUrls.Where(u => !string.IsNullOrWhiteSpace(u)).Take(6).ToList() : new List<string>();
 
             var venue = new Venue
             {
                 Id = Guid.NewGuid(),
-                Name = request.Name.Trim(),
-                Code = request.Code.Trim(),
+                Name = nameTrimmed,
+                Code = codeTrimmed,
                 Location = request.Location.Trim(),
                 Capacity = request.Capacity,
                 Type = request.Type,
@@ -114,10 +134,30 @@ namespace VenueBookingSystem.Infrastructure.Services
                 throw new Exception("Room not found.");
             }
 
+            var nameTrimmed = request.Name.Trim();
+            var codeTrimmed = request.Code.Trim();
+
+            // Validate Unique Room Name for other venues
+            var nameExists = await _context.Venues.AnyAsync(v => v.Id != id && v.Name.ToLower() == nameTrimmed.ToLower());
+            if (nameExists)
+            {
+                throw new InvalidOperationException($"Another room with the name '{nameTrimmed}' already exists. Room name must be unique.");
+            }
+
+            // Validate Unique Room Code for other venues
+            if (!string.IsNullOrWhiteSpace(codeTrimmed))
+            {
+                var codeExists = await _context.Venues.AnyAsync(v => v.Id != id && v.Code.ToLower() == codeTrimmed.ToLower());
+                if (codeExists)
+                {
+                    throw new InvalidOperationException($"Another room with the code '{codeTrimmed}' already exists. Room code must be unique.");
+                }
+            }
+
             var images = request.ImageUrls != null ? request.ImageUrls.Where(u => !string.IsNullOrWhiteSpace(u)).Take(6).ToList() : new List<string>();
 
-            venue.Name = request.Name.Trim();
-            venue.Code = request.Code.Trim();
+            venue.Name = nameTrimmed;
+            venue.Code = codeTrimmed;
             venue.Location = request.Location.Trim();
             venue.Capacity = request.Capacity;
             venue.Type = request.Type;
