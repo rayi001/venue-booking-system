@@ -254,5 +254,64 @@ namespace VenueBookingSystem.Api.Controllers
             var stats = await _bookingService.GetStatisticsAsync();
             return Ok(stats);
         }
+
+        [Authorize(Policy = "AdministratorOnly")]
+        [HttpPost("{id}/reallocate")]
+        public async Task<IActionResult> ReallocateBooking(Guid id, [FromBody] ReallocateBookingRequest request)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                return Unauthorized(new { message = "Invalid user claims." });
+            }
+
+            try
+            {
+                var booking = await _bookingService.ReallocateBookingAsync(id, request.NewVenueId, request.Comment, userId);
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+                await _auditLogService.LogAsync(userId, "Booking Reallocated", ip, $"Reallocated booking {id} to {booking.VenueName}. Comment: {request.Comment}");
+                return Ok(booking);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize(Policy = "AdministratorOnly")]
+        [HttpPost("{id}/cancel-with-comment")]
+        public async Task<IActionResult> CancelBookingWithComment(Guid id, [FromBody] CancelWithCommentRequest request)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                return Unauthorized(new { message = "Invalid user claims." });
+            }
+
+            try
+            {
+                var success = await _bookingService.CancelBookingWithCommentAsync(id, request.Comment, userId);
+                if (!success) return NotFound(new { message = "Booking not found." });
+
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+                await _auditLogService.LogAsync(userId, "Booking Cancelled by Admin", ip, $"Admin cancelled booking {id}. Reason: {request.Comment}");
+                return Ok(new { message = "Booking cancelled with comment successfully." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+    }
+
+    public class ReallocateBookingRequest
+    {
+        public Guid NewVenueId { get; set; }
+        public string? Comment { get; set; }
+    }
+
+    public class CancelWithCommentRequest
+    {
+        public string Comment { get; set; } = string.Empty;
     }
 }

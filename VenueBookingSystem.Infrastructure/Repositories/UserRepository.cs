@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using VenueBookingSystem.Application.Interfaces.Repositories;
 using VenueBookingSystem.Domain.Entities;
 using VenueBookingSystem.Infrastructure.Data;
@@ -76,6 +76,14 @@ namespace VenueBookingSystem.Infrastructure.Repositories
             User user)
         {
             _context.Users.Update(user);
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(
+            User user)
+        {
+            _context.Users.Remove(user);
 
             await _context.SaveChangesAsync();
         }

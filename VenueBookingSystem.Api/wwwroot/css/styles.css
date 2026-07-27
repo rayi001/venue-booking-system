@@ -575,7 +575,23 @@ body {
     background: rgba(99, 102, 241, 0.05);
 }
 
-/* Mobile Responsiveness Improvements */
+/* Mobile & Tablet Responsiveness Improvements */
+@media (max-width: 1024px) {
+    .container {
+        padding: 0 1.2rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .venues-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.2rem;
+    }
+}
+
 @media (max-width: 768px) {
     .navbar {
         padding: 0.9rem 1rem;
@@ -597,8 +613,10 @@ body {
     }
 
     .nav-btn {
-        padding: 6px 12px;
-        font-size: 0.82rem;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+        flex: 1 1 auto;
+        text-align: center;
     }
 
     #auth-btns {
@@ -630,15 +648,92 @@ body {
     }
 
     .hero-title {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
     }
 
     .hero-sub {
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 8px;
+    }
+
+    table {
+        min-width: 650px;
     }
 
     .modal-card {
-        width: 95%;
+        width: 95vw;
+        max-height: 92vh;
         padding: 1.2rem;
+        margin: 10px;
+    }
+
+    .modal-header .modal-title {
+        font-size: 1.1rem;
+    }
+
+    .tabs {
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 4px;
+    }
+
+    .tab-btn {
+        padding: 10px 14px;
+        font-size: 0.9rem;
+    }
+
+    #toast-container {
+        bottom: 15px;
+        right: 15px;
+        left: 15px;
+    }
+
+    .toast {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        font-size: 0.9rem;
+    }
+
+    .container {
+        padding: 0 0.8rem;
+    }
+
+    .hero-banner {
+        padding: 1.2rem 1rem;
+        border-radius: 12px;
+    }
+
+    .hero-title {
+        font-size: 1.25rem;
+    }
+
+    .venues-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 0.95rem;
+        padding: 10px;
+    }
+
+    .modal-card {
+        padding: 1rem;
     }
 }

@@ -40,6 +40,9 @@ namespace VenueBookingSystem.Application.Interfaces
 
 
         Task DeactivateUserAsync(
-    Guid userId);
+            Guid userId);
+
+        Task DeleteUserAsync(
+            Guid userId);
     }
 }

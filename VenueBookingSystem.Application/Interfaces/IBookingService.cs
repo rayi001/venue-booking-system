@@ -17,6 +17,8 @@ namespace VenueBookingSystem.Application.Interfaces
         Task<bool> CancelBookingAsync(Guid userId, Guid bookingId, bool isAdmin = false);
         Task<BookingDto> ApproveBookingAsync(Guid bookingId, Guid approvedBy, ApproveBookingRequest? request = null);
         Task<BookingDto> RejectBookingAsync(Guid bookingId, Guid rejectedBy, RejectBookingRequest request);
+        Task<BookingDto> ReallocateBookingAsync(Guid bookingId, Guid newVenueId, string? adminComment, Guid adminUserId);
+        Task<bool> CancelBookingWithCommentAsync(Guid bookingId, string adminComment, Guid adminUserId);
         Task<RecurringBookingResultDto> CreateRecurringBookingAsync(Guid userId, CreateRecurringBookingRequest request);
         Task<BookingStatisticsDto> GetStatisticsAsync();
     }

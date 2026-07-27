@@ -21,6 +21,29 @@ function getStoredUser() {
     }
 }
 
+// Local Date & Time Format Helpers
+function toLocalInputValue(d) {
+    if (!d) return '';
+    const date = typeof d === 'string' ? new Date(d) : d;
+    if (isNaN(date.getTime())) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function formatDateTime(d) {
+    if (!d) return '';
+    const date = typeof d === 'string' ? new Date(d) : d;
+    if (isNaN(date.getTime())) return String(d);
+    return date.toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+    });
+}
+
 // Application State (using var to prevent temporal dead zone initialization errors)
 var state = {
     token: localStorage.getItem('token') || null,
@@ -407,10 +430,10 @@ function openBookingModal(venueId) {
     document.getElementById('booking-venue-name').innerText = currentVenueForBooking.name;
     document.getElementById('booking-venue-code').innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
 
-    // Default dates
+    // Default dates (exact current local time and +1 hour duration)
     const now = new Date();
-    const startTimeStr = new Date(now.getTime() + 60*60*1000).toISOString().slice(0, 16);
-    const endTimeStr = new Date(now.getTime() + 120*60*1000).toISOString().slice(0, 16);
+    const startTimeStr = toLocalInputValue(now);
+    const endTimeStr = toLocalInputValue(new Date(now.getTime() + 60*60*1000));
 
     document.getElementById('booking-start-time').value = startTimeStr;
     document.getElementById('booking-end-time').value = endTimeStr;
@@ -439,8 +462,8 @@ async function checkRoomAvailability() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 venueId: currentVenueForBooking.id,
-                startTime: new Date(start).toISOString(),
-                endTime: new Date(end).toISOString()
+                startTime: start,
+                endTime: end
             })
         });
         const data = await parseJsonResponse(res);
@@ -494,8 +517,8 @@ async function confirmBooking() {
             headers: getAuthHeaders(),
             body: JSON.stringify({
                 venueId: currentVenueForBooking.id,
-                startTime: new Date(start).toISOString(),
-                endTime: new Date(end).toISOString(),
+                startTime: start,
+                endTime: end,
                 purpose: purpose,
                 documentType: docType
             })
@@ -548,18 +571,16 @@ async function loadMyBookings() {
             <tr>
                 <td><strong>${b.venueName}</strong> (${b.venueCode})</td>
                 <td>${b.location}</td>
-                <td>${new Date(b.startTime).toLocaleString()}</td>
-                <td>${new Date(b.endTime).toLocaleString()}</td>
-                <td>
-                    <span class="brand-badge" style="font-size:0.7rem; margin-right:4px;">${b.documentType || 'Academic Lecture'}</span> 
-                    ${b.purpose}
-                    ${b.documentUrl ? `<br><a href="${b.documentUrl}" target="_blank" style="color: var(--accent-primary); font-size: 0.8rem; font-weight: 600;">📄 View Attached Document</a>` : ''}
-                </td>
+                <td>${formatDateTime(b.startTime)}</td>
+                <td>${formatDateTime(b.endTime)}</td>
+                <td>${formatPurposeHtml(b)}</td>
                 <td>${getBadgeHtml(b.status)}</td>
                 <td>
                     ${(b.status === 'Confirmed' || b.status === 'Pending') ? `
-                        <button class="btn-outline" style="padding: 4px 10px; font-size: 0.8rem; margin-right: 4px;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">Edit</button>
-                        <button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="cancelBooking('${b.id}')">Cancel</button>
+                        <div style="display: flex; gap: 4px;">
+                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">✏️ Edit</button>
+                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="cancelBooking('${b.id}')">❌ Cancel</button>
+                        </div>
                     ` : '-'}
                 </td>
             </tr>
@@ -606,10 +627,8 @@ async function openEditBookingModal(bookingId, venueId) {
         document.getElementById('booking-venue-name').innerText = currentVenueForBooking.name;
         document.getElementById('booking-venue-code').innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
 
-        const startDate = new Date(booking.startTime);
-        const endDate = new Date(booking.endTime);
-        document.getElementById('booking-start-time').value = startDate.toISOString().slice(0, 16);
-        document.getElementById('booking-end-time').value = endDate.toISOString().slice(0, 16);
+        document.getElementById('booking-start-time').value = toLocalInputValue(booking.startTime);
+        document.getElementById('booking-end-time').value = toLocalInputValue(booking.endTime);
         document.getElementById('booking-purpose').value = booking.purpose || '';
         document.getElementById('booking-doc-type').value = booking.documentType || 'Academic Lecture';
         document.getElementById('availability-status-box').style.display = 'none';
@@ -722,82 +741,7 @@ async function loadDocumentTypes() {
     }
 }
 
-function openAddDocTypeModal() {
-    document.getElementById('doc-type-modal-title').innerText = 'Add New Document Type';
-    document.getElementById('edit-doctype-id').value = '';
-    document.getElementById('doctype-name-input').value = '';
-    document.getElementById('doctype-desc-input').value = '';
-    document.getElementById('doctype-active-input').checked = true;
-    openModal('doc-type-modal');
-}
 
-function openEditDocTypeModal(id) {
-    const t = state.documentTypes.find(x => x.id === id);
-    if (!t) return;
-
-    document.getElementById('doc-type-modal-title').innerText = `Edit Document Type: ${t.name}`;
-    document.getElementById('edit-doctype-id').value = t.id;
-    document.getElementById('doctype-name-input').value = t.name;
-    document.getElementById('doctype-desc-input').value = t.description;
-    document.getElementById('doctype-active-input').checked = t.isActive;
-    openModal('doc-type-modal');
-}
-
-async function saveDocType() {
-    const id = document.getElementById('edit-doctype-id').value;
-    const name = document.getElementById('doctype-name-input').value.trim();
-    const description = document.getElementById('doctype-desc-input').value.trim();
-    const isActive = document.getElementById('doctype-active-input').checked;
-
-    if (!name) {
-        showToast('Document type name is required.', 'warning');
-        return;
-    }
-
-    try {
-        let res;
-        if (id) {
-            res = await fetch(`${API_BASE}/DocumentType/${id}`, {
-                method: 'PUT',
-                headers: getAuthHeaders(),
-                body: JSON.stringify({ name, description, isActive })
-            });
-        } else {
-            res = await fetch(`${API_BASE}/DocumentType`, {
-                method: 'POST',
-                headers: getAuthHeaders(),
-                body: JSON.stringify({ name, description })
-            });
-        }
-
-        const data = await parseJsonResponse(res);
-        if (!res.ok) throw new Error(data.message || 'Saving document type failed.');
-
-        showToast('Document type saved successfully!', 'success');
-        closeModal('doc-type-modal');
-        loadDocumentTypes();
-    } catch (err) {
-        showToast(err.message, 'error');
-    }
-}
-
-async function deleteDocType(id) {
-    if (!confirm('Are you sure you want to delete this document type?')) return;
-
-    try {
-        const res = await fetch(`${API_BASE}/DocumentType/${id}`, {
-            method: 'DELETE',
-            headers: getAuthHeaders()
-        });
-        const data = await parseJsonResponse(res);
-        if (!res.ok) throw new Error(data.message || 'Deletion failed.');
-
-        showToast('Document type deleted.', 'success');
-        loadDocumentTypes();
-    } catch (err) {
-        showToast(err.message, 'error');
-    }
-}
 
 async function loadAdminUsers() {
     try {
@@ -818,14 +762,35 @@ async function loadAdminUsers() {
                 </td>
                 <td>${u.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Disabled</span>'}</td>
                 <td>
-                    <button class="${u.isActive ? 'btn-danger' : 'btn-outline'}" style="padding: 4px 10px; font-size: 0.8rem;" onclick="toggleUserStatus('${u.id}', ${u.isActive})">
+                    <button class="${u.isActive ? 'btn-danger' : 'btn-outline'}" style="padding: 4px 10px; font-size: 0.8rem; margin-right: 4px;" onclick="toggleUserStatus('${u.id}', ${u.isActive})">
                         ${u.isActive ? 'Disable' : 'Enable'}
+                    </button>
+                    <button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem; background: #dc2626;" onclick="deleteUserAccount('${u.id}', '${u.email}')">
+                        🗑️ Delete
                     </button>
                 </td>
             </tr>
         `).join('');
     } catch (err) {
         console.error('Error loading admin users:', err);
+    }
+}
+
+async function deleteUserAccount(userId, email) {
+    if (!confirm(`Are you sure you want to permanently delete user account '${email}'? This action cannot be undone.`)) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/user/${userId}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'User account deletion failed.');
+
+        showToast('User account deleted successfully.', 'success');
+        loadAdminUsers();
+    } catch (err) {
+        showToast(err.message, 'error');
     }
 }
 
@@ -879,33 +844,159 @@ async function loadAdminStats() {
     }
 }
 
+function formatPurposeHtml(b) {
+    const docBadge = `<span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px; margin-bottom: 4px; display: inline-block;">${b.documentType || 'Academic Lecture'}</span>`;
+    
+    let mainPurpose = b.purpose || '';
+    let noteHtml = '';
+
+    if (mainPurpose.includes('[Reallocated from')) {
+        const parts = mainPurpose.split(']');
+        const note = parts[0].replace('[', '');
+        mainPurpose = parts.slice(1).join(']').trim();
+        noteHtml = `<div style="margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #60a5fa; font-size: 0.78rem; font-weight: 500;">🔁 ${note}</div>`;
+    } else if (mainPurpose.includes('[Admin Cancel Comment:')) {
+        const parts = mainPurpose.split(']');
+        const note = parts[0].replace('[', '');
+        mainPurpose = parts.slice(1).join(']').trim();
+        noteHtml = `<div style="margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; font-size: 0.78rem; font-weight: 500;">💬 ${note}</div>`;
+    }
+
+    const docLink = b.documentUrl ? `<div style="margin-top: 4px;"><a href="${b.documentUrl}" target="_blank" style="color: var(--accent-primary); font-size: 0.78rem; font-weight: 600; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">📄 View Attached Document</a></div>` : '';
+
+    return `
+        <div>
+            <div>${docBadge}</div>
+            <div style="color: var(--text-main); font-weight: 500; font-size: 0.88rem;">${mainPurpose || 'General Room Reservation'}</div>
+            ${noteHtml}
+            ${docLink}
+        </div>
+    `;
+}
+
 async function loadAllBookingsAdmin() {
     try {
         const res = await fetch(`${API_BASE}/Booking/all`, { headers: getAuthHeaders() });
         const bookings = await parseJsonResponse(res);
+        state.allBookings = bookings;
         const tbody = document.getElementById('admin-bookings-tbody');
         if (!tbody) return;
 
         tbody.innerHTML = bookings.map(b => `
             <tr>
-                <td><strong>${b.userName}</strong><br><small>${b.userEmail}</small></td>
-                <td>${b.venueName} (${b.venueCode})</td>
-                <td>${new Date(b.startTime).toLocaleString()}</td>
-                <td>${new Date(b.endTime).toLocaleString()}</td>
-                <td><span class="brand-badge" style="font-size:0.7rem; margin-right:4px;">${b.documentType || 'Lecture'}</span> ${b.purpose}</td>
+                <td><strong>${b.userName}</strong><br><small style="color: var(--text-muted);">${b.userEmail}</small></td>
+                <td><strong>${b.venueName}</strong><br><small style="color: var(--text-muted);">${b.venueCode}</small></td>
+                <td style="font-size: 0.85rem;">${formatDateTime(b.startTime)}</td>
+                <td style="font-size: 0.85rem;">${formatDateTime(b.endTime)}</td>
+                <td>${formatPurposeHtml(b)}</td>
                 <td>${getBadgeHtml(b.status)}</td>
                 <td>
                     ${b.status === 'Pending' ? `
-                        <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem; margin-right: 4px;" onclick="approveBooking('${b.id}')">✅ Approve</button>
-                        <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="rejectBooking('${b.id}')">❌ Reject</button>
+                        <div style="display: flex; gap: 4px; flex-direction: column;">
+                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="approveBooking('${b.id}')">✅ Approve</button>
+                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="rejectBooking('${b.id}')">❌ Reject</button>
+                        </div>
                     ` : b.status === 'Confirmed' ? `
-                        <button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="cancelBooking('${b.id}')">Cancel</button>
+                        <div style="display: flex; gap: 4px; flex-direction: column;">
+                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-color: var(--accent-primary); color: #60a5fa; justify-content: center;" onclick="openReallocateModal('${b.id}')">🔁 Reallocate</button>
+                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="cancelBookingAdminWithComment('${b.id}')">❌ Cancel</button>
+                        </div>
                     ` : '-'}
                 </td>
             </tr>
         `).join('');
     } catch (err) {
         console.error('Error loading all bookings:', err);
+    }
+}
+
+// Admin Room Reallocation & Cancellation with Comment Functions
+async function openReallocateModal(bookingId) {
+    let booking = (state.allBookings || []).find(b => b.id === bookingId);
+    if (!booking) {
+        try {
+            const res = await fetch(`${API_BASE}/Booking/${bookingId}`, { headers: getAuthHeaders() });
+            booking = await parseJsonResponse(res);
+        } catch (e) {
+            showToast('Failed to fetch booking details.', 'error');
+            return;
+        }
+    }
+
+    document.getElementById('reallocate-booking-id').value = booking.id;
+    document.getElementById('reallocate-current-venue').innerText = `${booking.venueName} (${booking.venueCode})`;
+    document.getElementById('reallocate-user-name').innerText = `${booking.userName} (${booking.userEmail})`;
+    document.getElementById('reallocate-time-slot').innerText = `${formatDateTime(booking.startTime)} - ${formatDateTime(booking.endTime)}`;
+    document.getElementById('reallocate-comment-input').value = '';
+
+    // Populate Destination Room select dropdown
+    const selectEl = document.getElementById('reallocate-venue-select');
+    const availableVenues = (state.venues || []).filter(v => v.id !== booking.venueId && !v.isUnderMaintenance);
+    
+    if (availableVenues.length === 0) {
+        selectEl.innerHTML = `<option value="">No alternative active classrooms available</option>`;
+    } else {
+        selectEl.innerHTML = availableVenues.map(v => `<option value="${v.id}">${v.name} (${v.code}) - Cap: ${v.capacity} [${v.location}]</option>`).join('');
+    }
+
+    openModal('admin-reallocate-modal');
+}
+
+async function submitAdminReallocation() {
+    const bookingId = document.getElementById('reallocate-booking-id').value;
+    const newVenueId = document.getElementById('reallocate-venue-select').value;
+    const comment = document.getElementById('reallocate-comment-input').value.trim();
+
+    if (!newVenueId) {
+        showToast('Please select a destination classroom.', 'warning');
+        return;
+    }
+
+    if (!comment) {
+        showToast('Please provide a reason / admin comment for reallocating this classroom.', 'warning');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/Booking/${bookingId}/reallocate`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ newVenueId, comment })
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Room reallocation failed.');
+
+        showToast(`Booking successfully reallocated to ${data.venueName}!`, 'success');
+        closeModal('admin-reallocate-modal');
+        loadAllBookingsAdmin();
+        loadAdminStats();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function cancelBookingAdminWithComment(bookingId) {
+    const comment = prompt('Enter Admin cancellation reason / comment (e.g. Cancelled for Special Academic Event):');
+    if (comment === null) return; // User pressed Cancel in prompt
+    if (comment.trim() === '') {
+        showToast('Cancellation reason / comment is required.', 'warning');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/Booking/${bookingId}/cancel-with-comment`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ comment: comment.trim() })
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Cancellation failed.');
+
+        showToast('Booking cancelled with admin comment.', 'success');
+        loadAllBookingsAdmin();
+        loadAdminStats();
+    } catch (err) {
+        showToast(err.message, 'error');
     }
 }
 
@@ -919,17 +1010,23 @@ async function loadAdminRoomsTable() {
         tbody.innerHTML = venues.map(v => `
             <tr>
                 <td><strong>${v.name}</strong></td>
-                <td><code>${v.code}</code></td>
+                <td><code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-primary);">${v.code}</code></td>
                 <td>${v.location}</td>
-                <td>${v.capacity}</td>
-                <td>${v.type}</td>
-                <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Deactivated</span>' : '<span class="badge badge-success">✅ Active</span>'}</td>
+                <td><strong>${v.capacity}</strong> seats</td>
+                <td><span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px;">${v.type}</span></td>
+                <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Active</span>'}</td>
                 <td>
-                    <button class="${v.isUnderMaintenance ? 'btn-outline' : 'btn-danger'}" style="padding: 4px 8px; font-size: 0.78rem; margin-right: 4px;" onclick="toggleRoomMaintenance('${v.id}')">
-                        ${v.isUnderMaintenance ? '✅ Activate' : '🛠️ Deactivate'}
-                    </button>
-                    <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem; margin-right: 4px;" onclick="openEditRoomModal('${v.id}')">Edit</button>
-                    <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="deleteRoom('${v.id}')">Delete</button>
+                    <div style="display: flex; gap: 4px; align-items: center;">
+                        <button class="${v.isUnderMaintenance ? 'btn-outline' : 'btn-danger'}" style="padding: 4px 8px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px;" onclick="toggleRoomMaintenance('${v.id}')">
+                            ${v.isUnderMaintenance ? '✅ Activate' : '🛠️ Maintenance'}
+                        </button>
+                        <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-color: var(--accent-primary); color: #60a5fa; display: inline-flex; align-items: center; gap: 4px;" onclick="openEditRoomModal('${v.id}')">
+                            ✏️ Edit
+                        </button>
+                        <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; background: #dc2626; display: inline-flex; align-items: center; gap: 4px;" onclick="deleteRoom('${v.id}')">
+                            🗑️ Delete
+                        </button>
+                    </div>
                 </td>
             </tr>
         `).join('');

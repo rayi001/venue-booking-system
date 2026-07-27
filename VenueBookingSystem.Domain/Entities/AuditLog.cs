@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VenueBookingSystem.Domain.Entities
 {
@@ -19,6 +20,7 @@ namespace VenueBookingSystem.Domain.Entities
 
         public string? Details { get; set; }
 
+        [Column("Timestamp")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

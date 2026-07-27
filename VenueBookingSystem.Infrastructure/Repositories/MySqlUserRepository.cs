@@ -209,6 +209,17 @@ namespace VenueBookingSystem.Infrastructure.Repositories
             await command.ExecuteNonQueryAsync();
         }
 
+        public async Task DeleteAsync(User user)
+        {
+            await using var connection = await CreateOpenConnectionAsync();
+            const string sql = "DELETE FROM Users WHERE Id = @Id;";
+
+            await using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Id", user.Id.ToString());
+
+            await command.ExecuteNonQueryAsync();
+        }
+
         private async Task<MySqlConnection> CreateOpenConnectionAsync(string? database = null)
         {
             var builder = new MySqlConnectionStringBuilder(_connectionString);
