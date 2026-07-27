@@ -150,7 +150,17 @@ namespace VenueBookingSystem.Api.Controllers
                             request.RoleId);
 
 
-                return Ok(user);
+                return Ok(new
+                {
+                    user.Id,
+                    user.Email,
+                    user.FirstName,
+                    user.LastName,
+                    user.RoleId,
+                    RoleName = user.Role?.Name ?? (user.RoleId == 1 ? "Administrator" : "Lecturer"),
+                    user.IsActive,
+                    user.ProfileImageUrl
+                });
             }
             catch (Exception ex)
             {
@@ -178,7 +188,17 @@ namespace VenueBookingSystem.Api.Controllers
                             request.IsActive);
 
 
-                return Ok(user);
+                return Ok(new
+                {
+                    user.Id,
+                    user.Email,
+                    user.FirstName,
+                    user.LastName,
+                    user.RoleId,
+                    RoleName = user.Role?.Name ?? (user.RoleId == 1 ? "Administrator" : "Lecturer"),
+                    user.IsActive,
+                    user.ProfileImageUrl
+                });
             }
             catch (Exception ex)
             {
@@ -199,19 +219,21 @@ namespace VenueBookingSystem.Api.Controllers
             try
             {
                 await _userService
-                        .DeactivateUserAsync(id);
+                        .DeleteUserAsync(id);
 
 
                 return Ok(new
                 {
                     message =
-                        "User deactivated successfully."
+                        "User account deleted successfully."
                 });
             }
             catch (Exception ex)
             {
-                return BadRequest(
-                    ex.Message);
+                return BadRequest(new
+                {
+                    message = ex.Message
+                });
             }
         }
 

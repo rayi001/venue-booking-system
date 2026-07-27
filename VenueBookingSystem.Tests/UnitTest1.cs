@@ -335,6 +335,12 @@ public class FakeUserRepository : IUserRepository
 
         return Task.CompletedTask;
     }
+
+    public Task DeleteAsync(User user)
+    {
+        _users.Remove(user);
+        return Task.CompletedTask;
+    }
 }
 
 

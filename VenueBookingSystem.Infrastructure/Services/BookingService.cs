@@ -607,6 +607,74 @@ namespace VenueBookingSystem.Infrastructure.Services
             };
         }
 
+        public async Task<BookingDto> ReallocateBookingAsync(Guid bookingId, Guid newVenueId, string? adminComment, Guid adminUserId)
+        {
+            var booking = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            if (booking == null)
+                throw new Exception("Booking not found.");
+
+            var newVenue = await _context.Venues.FirstOrDefaultAsync(v => v.Id == newVenueId);
+            if (newVenue == null)
+                throw new Exception("Destination classroom not found.");
+
+            if (newVenue.IsUnderMaintenance)
+                throw new InvalidOperationException($"Destination room '{newVenue.Name}' is under maintenance.");
+
+            // Check availability of new venue
+            var hasConflict = await _context.Bookings.AnyAsync(b =>
+                b.Id != bookingId &&
+                b.VenueId == newVenueId &&
+                b.Status == "Confirmed" &&
+                b.StartTime < booking.EndTime &&
+                b.EndTime > booking.StartTime);
+
+            if (hasConflict)
+            {
+                throw new InvalidOperationException($"Destination room '{newVenue.Name}' already has a conflicting reservation during this time slot.");
+            }
+
+            var oldVenueName = booking.Venue?.Name ?? "Original Room";
+            booking.VenueId = newVenueId;
+            booking.Venue = newVenue;
+            booking.Status = "Confirmed";
+            if (!string.IsNullOrWhiteSpace(adminComment))
+            {
+                booking.Purpose = $"[Reallocated from {oldVenueName} - Admin Note: {adminComment}] {booking.Purpose}";
+            }
+            else
+            {
+                booking.Purpose = $"[Reallocated from {oldVenueName}] {booking.Purpose}";
+            }
+            booking.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return MapToBookingDto(booking);
+        }
+
+        public async Task<bool> CancelBookingWithCommentAsync(Guid bookingId, string adminComment, Guid adminUserId)
+        {
+            var booking = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            if (booking == null) return false;
+
+            booking.Status = "Cancelled";
+            if (!string.IsNullOrWhiteSpace(adminComment))
+            {
+                booking.Purpose = $"[Admin Cancel Comment: {adminComment}] {booking.Purpose}";
+            }
+            booking.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
         private static BookingDto MapToBookingDto(Booking b)
         {
             return new BookingDto

@@ -204,7 +204,7 @@ namespace VenueBookingSystem.Application.Services
 
 
         public async Task DeactivateUserAsync(
-    Guid userId)
+            Guid userId)
         {
             var user =
                 await GetUserByIdAsync(
@@ -219,6 +219,17 @@ namespace VenueBookingSystem.Application.Services
 
             await _userRepository
                 .UpdateAsync(user);
+        }
+
+        public async Task DeleteUserAsync(
+            Guid userId)
+        {
+            var user =
+                await GetUserByIdAsync(
+                    userId);
+
+            await _userRepository
+                .DeleteAsync(user);
         }
     }
 }
