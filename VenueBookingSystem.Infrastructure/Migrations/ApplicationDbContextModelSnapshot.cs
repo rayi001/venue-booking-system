@@ -23,42 +23,43 @@ namespace VenueBookingSystem.Infrastructure.Migrations
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
             modelBuilder.Entity("VenueBookingSystem.Domain.Entities.AuditLog", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("char(36)");
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
 
-                b.Property<string>("Action")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("varchar(255)");
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
 
-                b.Property<string>("EntityName")
-                    .HasMaxLength(100)
-                    .HasColumnType("varchar(100)");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("Timestamp");
 
-                b.Property<Guid?>("EntityId")
-                    .HasColumnType("char(36)");
+                    b.Property<string>("Details")
+                        .HasColumnType("text");
 
-                b.Property<string>("IpAddress")
-                    .HasMaxLength(45)
-                    .HasColumnType("varchar(45)");
+                    b.Property<Guid?>("EntityId")
+                        .HasColumnType("char(36)");
 
-                b.Property<string>("Details")
-                    .HasColumnType("text");
+                    b.Property<string>("EntityName")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
-                b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("datetime(6)");
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("varchar(45)");
 
-                b.Property<Guid?>("UserId")
-                    .HasColumnType("char(36)");
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("char(36)");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("UserId");
+                    b.HasIndex("UserId");
 
-                b.ToTable("AuditLogs", (string)null);
-            });
+                    b.ToTable("AuditLogs", (string)null);
+                });
 
             modelBuilder.Entity("VenueBookingSystem.Domain.Entities.Booking", b =>
                 {
