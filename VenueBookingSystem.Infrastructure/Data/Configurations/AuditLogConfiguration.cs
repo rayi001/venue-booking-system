@@ -26,6 +26,7 @@ namespace VenueBookingSystem.Infrastructure.Data.Configurations
                 .HasColumnType("text");
 
             builder.Property(a => a.CreatedAt)
+                .HasColumnName("CreatedAt")
                 .IsRequired();
 
             builder.HasOne(a => a.User)

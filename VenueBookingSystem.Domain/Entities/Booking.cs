@@ -30,6 +30,8 @@ namespace VenueBookingSystem.Domain.Entities
 
         public string? RecurringGroupId { get; set; }
 
+        public bool IsReminderSent { get; set; } = false;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime? UpdatedAt { get; set; }

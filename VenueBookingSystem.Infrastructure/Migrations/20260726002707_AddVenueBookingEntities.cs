@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -23,10 +23,10 @@ namespace VenueBookingSystem.Infrastructure.Migrations
                     @audit_exists = 0,
                     'CREATE TABLE `AuditLogs` (
                         `Id` char(36) NOT NULL,
-                        `UserId` char(36) NULL,
+                        `UserId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NULL,
                         `Action` varchar(255) NOT NULL,
                         `EntityName` varchar(100) NULL,
-                        `EntityId` char(36) NULL,
+                        `EntityId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NULL,
                         `IpAddress` varchar(45) NULL,
                         `Details` text NULL,
                         `CreatedAt` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
@@ -71,7 +71,7 @@ namespace VenueBookingSystem.Infrastructure.Migrations
 
                 CREATE TABLE IF NOT EXISTS `Bookings` (
                     `Id` char(36) NOT NULL,
-                    `UserId` char(36) NOT NULL,
+                    `UserId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
                     `VenueId` char(36) NOT NULL,
                     `StartTime` datetime(6) NOT NULL,
                     `EndTime` datetime(6) NOT NULL,
@@ -80,6 +80,7 @@ namespace VenueBookingSystem.Infrastructure.Migrations
                     `RequiredFeatures` longtext NOT NULL,
                     `IsRecurring` tinyint(1) NOT NULL,
                     `RecurringGroupId` longtext NULL,
+                    `IsReminderSent` tinyint(1) NOT NULL DEFAULT 0,
                     `CreatedAt` datetime(6) NOT NULL,
                     `UpdatedAt` datetime(6) NULL,
                     PRIMARY KEY (`Id`),

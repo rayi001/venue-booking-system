@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 
 namespace VenueBookingSystem.Application.Interfaces.Email
@@ -57,5 +57,13 @@ namespace VenueBookingSystem.Application.Interfaces.Email
             DateTime newStartTime,
             DateTime newEndTime,
             string bookingReference);
+
+        Task SendUpcomingBookingReminderAsync(
+            string email,
+            string firstName,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string purpose);
     }
 }

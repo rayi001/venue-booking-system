@@ -567,24 +567,42 @@ async function loadMyBookings() {
             return;
         }
 
-        tbody.innerHTML = bookings.map(b => `
-            <tr>
+        tbody.innerHTML = bookings.map(b => {
+            const now = new Date();
+            const start = new Date(b.startTime);
+            const hoursUntil = (start - now) / (1000 * 60 * 60);
+            const isUpcoming24h = b.status === 'Confirmed' && hoursUntil > 0 && hoursUntil <= 24;
+
+            return `
+            <tr ${isUpcoming24h ? 'style="background-color: rgba(79, 70, 229, 0.06);"' : ''}>
                 <td><strong>${b.venueName}</strong> (${b.venueCode})</td>
                 <td>${b.location}</td>
-                <td>${formatDateTime(b.startTime)}</td>
+                <td>
+                    ${formatDateTime(b.startTime)}
+                    ${isUpcoming24h ? `<br><span style="background: #e0e7ff; color: #3730a3; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">⏰ Starts in ${Math.round(hoursUntil)}h</span>` : ''}
+                </td>
                 <td>${formatDateTime(b.endTime)}</td>
                 <td>${formatPurposeHtml(b)}</td>
-                <td>${getBadgeHtml(b.status)}</td>
+                <td>
+                    ${getBadgeHtml(b.status)}
+                    ${b.isReminderSent ? `<br><span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">✅ Reminder Sent</span>` : ''}
+                </td>
                 <td>
                     ${(b.status === 'Confirmed' || b.status === 'Pending') ? `
-                        <div style="display: flex; gap: 4px;">
-                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">✏️ Edit</button>
-                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="cancelBooking('${b.id}')">❌ Cancel</button>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <div style="display: flex; gap: 4px;">
+                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">✏️ Edit</button>
+                                <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="cancelBooking('${b.id}')">❌ Cancel</button>
+                            </div>
+                            ${b.status === 'Confirmed' ? `
+                                <button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; background: #4f46e5; display: flex; align-items: center; justify-content: center; gap: 4px;" onclick="triggerBookingReminder('${b.id}')">📩 Send 24h Reminder</button>
+                            ` : ''}
                         </div>
                     ` : '-'}
                 </td>
             </tr>
-        `).join('');
+            `;
+        }).join('');
     } catch (err) {
         console.error('Error loading bookings:', err);
         showToast(err.message || 'Failed to load your bookings.', 'error');
@@ -607,6 +625,38 @@ async function cancelBooking(bookingId) {
         if (state.activeTab === 'admin-tab') loadAdminDashboard();
     } catch (err) {
         showToast(err.message, 'error');
+    }
+}
+
+async function triggerBookingReminder(bookingId) {
+    try {
+        const res = await fetch(`${API_BASE}/Booking/${bookingId}/send-reminder`, {
+            method: 'POST',
+            headers: getAuthHeaders()
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Failed to send reminder.');
+        showToast(data.message || '24-Hour booking reminder email sent successfully!', 'success');
+        loadMyBookings();
+        if (state.allBookings) loadAllBookings();
+    } catch (err) {
+        showToast(err.message || 'Failed to send reminder email.', 'error');
+    }
+}
+
+async function triggerBatchReminders() {
+    try {
+        const res = await fetch(`${API_BASE}/Booking/trigger-reminders`, {
+            method: 'POST',
+            headers: getAuthHeaders()
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Failed to trigger reminders.');
+        showToast(data.message || `Batch scan complete. Sent ${data.count} reminder email(s).`, 'success');
+        loadMyBookings();
+        if (state.allBookings) loadAllBookings();
+    } catch (err) {
+        showToast(err.message || 'Failed to trigger batch reminders.', 'error');
     }
 }
 
