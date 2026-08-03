@@ -20,6 +20,7 @@ namespace VenueBookingSystem.Application.Common.Models
         public string? DocumentUrl { get; set; }
         public string Status { get; set; } = string.Empty;
         public string RequiredFeatures { get; set; } = string.Empty;
+        public bool IsReminderSent { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 

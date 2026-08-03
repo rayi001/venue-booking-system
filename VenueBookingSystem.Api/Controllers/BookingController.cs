@@ -102,6 +102,7 @@ namespace VenueBookingSystem.Api.Controllers
         }
 
         [Authorize]
+        [HttpPost("{id}/cancel")]
         [HttpPut("{id}/cancel")]
         public async Task<IActionResult> CancelBooking(Guid id)
         {
@@ -125,7 +126,8 @@ namespace VenueBookingSystem.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { message = ex.Message });
+                var msg = ex.InnerException != null ? $"{ex.Message} -> {ex.InnerException.Message}" : ex.Message;
+                return BadRequest(new { message = msg });
             }
         }
 
@@ -296,6 +298,37 @@ namespace VenueBookingSystem.Api.Controllers
                 var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
                 await _auditLogService.LogAsync(userId, "Booking Cancelled by Admin", ip, $"Admin cancelled booking {id}. Reason: {request.Comment}");
                 return Ok(new { message = "Booking cancelled with comment successfully." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize]
+        [HttpPost("trigger-reminders")]
+        public async Task<IActionResult> TriggerUpcomingReminders()
+        {
+            try
+            {
+                var count = await _bookingService.SendUpcomingBookingRemindersAsync();
+                return Ok(new { message = $"Processed upcoming booking reminders. Sent {count} reminder email(s).", count });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize]
+        [HttpPost("{id}/send-reminder")]
+        public async Task<IActionResult> SendReminder(Guid id)
+        {
+            try
+            {
+                var success = await _bookingService.SendBookingReminderAsync(id);
+                if (!success) return BadRequest(new { message = "Failed to send booking reminder. Booking not found." });
+                return Ok(new { message = "24-Hour booking reminder sent successfully!" });
             }
             catch (Exception ex)
             {

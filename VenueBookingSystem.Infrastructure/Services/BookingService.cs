@@ -159,12 +159,22 @@ namespace VenueBookingSystem.Infrastructure.Services
                 DocumentType = string.IsNullOrWhiteSpace(request.DocumentType) ? "Academic Lecture" : request.DocumentType.Trim(),
                 DocumentUrl = request.DocumentUrl,
                 Status = "Confirmed",
-                RequiredFeatures = featureNames,
+                RequiredFeatures = featureNames ?? string.Empty,
+                IsRecurring = false,
+                IsReminderSent = false,
                 CreatedAt = DateTime.UtcNow
             };
 
-            await _context.Bookings.AddAsync(booking);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.Bookings.AddAsync(booking);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException dbEx)
+            {
+                var innerMsg = dbEx.InnerException?.Message ?? dbEx.Message;
+                throw new InvalidOperationException($"Failed to save booking: {innerMsg}");
+            }
 
             var result = (await GetBookingByIdAsync(booking.Id))!;
 
@@ -675,6 +685,72 @@ namespace VenueBookingSystem.Infrastructure.Services
             return true;
         }
 
+        public async Task<int> SendUpcomingBookingRemindersAsync()
+        {
+            var now = DateTime.UtcNow;
+            var windowEnd = now.AddHours(24);
+
+            var upcomingBookings = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .Where(b => b.Status == "Confirmed" 
+                            && !b.IsReminderSent 
+                            && b.StartTime > now 
+                            && b.StartTime <= windowEnd)
+                .ToListAsync();
+
+            int remindersSent = 0;
+            foreach (var booking in upcomingBookings)
+            {
+                if (booking.User != null && booking.Venue != null)
+                {
+                    await _emailService.SendUpcomingBookingReminderAsync(
+                        booking.User.Email,
+                        booking.User.FirstName,
+                        booking.Venue.Name,
+                        booking.StartTime,
+                        booking.EndTime,
+                        booking.Purpose);
+
+                    booking.IsReminderSent = true;
+                    remindersSent++;
+                }
+            }
+
+            if (remindersSent > 0)
+            {
+                await _context.SaveChangesAsync();
+            }
+
+            return remindersSent;
+        }
+
+        public async Task<bool> SendBookingReminderAsync(Guid bookingId)
+        {
+            var booking = await _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            if (booking == null || booking.User == null || booking.Venue == null)
+            {
+                return false;
+            }
+
+            await _emailService.SendUpcomingBookingReminderAsync(
+                booking.User.Email,
+                booking.User.FirstName,
+                booking.Venue.Name,
+                booking.StartTime,
+                booking.EndTime,
+                booking.Purpose);
+
+            booking.IsReminderSent = true;
+            booking.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
         private static BookingDto MapToBookingDto(Booking b)
         {
             return new BookingDto
@@ -694,6 +770,7 @@ namespace VenueBookingSystem.Infrastructure.Services
                 DocumentUrl = b.DocumentUrl,
                 Status = b.Status,
                 RequiredFeatures = b.RequiredFeatures,
+                IsReminderSent = b.IsReminderSent,
                 CreatedAt = b.CreatedAt
             };
         }

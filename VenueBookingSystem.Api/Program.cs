@@ -15,6 +15,7 @@ using VenueBookingSystem.Infrastructure.Email;
 using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Infrastructure.Common.Settings;
 using VenueBookingSystem.Infrastructure.Services;
+using VenueBookingSystem.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -117,6 +118,7 @@ builder.Services.Configure<EmailSettings>(
 
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddHostedService<BookingReminderBackgroundService>();
 
 // JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()
