@@ -58,5 +58,17 @@ namespace VenueBookingSystem.Api.Controllers
             var entries = await _timetableService.GetAllTimetableEntriesAsync();
             return Ok(entries);
         }
+
+        [Authorize]
+        [HttpGet("export")]
+        public async Task<IActionResult> ExportTimetable([FromQuery] string format = "ics", [FromQuery] Guid? venueId = null)
+        {
+            var export = await _timetableService.ExportTimetableAsync(format, venueId);
+
+            return File(
+                export.Content,
+                export.ContentType,
+                export.FileName);
+        }
     }
 }

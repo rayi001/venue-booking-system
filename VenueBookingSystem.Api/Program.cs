@@ -29,17 +29,13 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-    options.AddPolicy("AllowLocalFrontend", policy =>
+    options.AddPolicy("AllowWebFrontend", policy =>
     {
         policy.WithOrigins(
-                    "http://localhost:5298",
-                    "https://localhost:7297")
+                    "http://localhost:5300",
+                    "https://localhost:7300",
+                    "http://localhost:5216",
+                    "https://localhost:7067")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -195,9 +191,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("AllowAll");
+app.UseCors("AllowWebFrontend");
 
-app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseAuthentication();

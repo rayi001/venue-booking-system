@@ -11,5 +11,6 @@ namespace VenueBookingSystem.Application.Interfaces
         Task<UploadTimetableResultDto> UploadTimetableCsvAsync(Stream stream);
         Task<List<TimetableEntryDto>> GetTimetableForVenueAsync(Guid venueId);
         Task<List<TimetableEntryDto>> GetAllTimetableEntriesAsync();
+        Task<TimetableExportResultDto> ExportTimetableAsync(string format, Guid? venueId = null);
     }
 }
