@@ -1,0 +1,34 @@
+<!-- TAB 2: MY BOOKINGS -->
+<div id="my-bookings-tab" class="tab-content">
+    <div class="filter-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <h2>My Reserved Venues</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Manage, review, or cancel your venue reservations.</p>
+            </div>
+            <button class="btn-outline" onclick="loadMyBookings()">Refresh Reservations</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Venue</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Purpose</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="my-bookings-tbody">
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                            Please log in to view your room reservations.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

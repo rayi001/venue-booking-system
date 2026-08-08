@@ -59,7 +59,7 @@ namespace VenueBookingSystem.Api.Controllers
             return Ok(entries);
         }
 
-        [Authorize]
+        [AllowAnonymous]
         [HttpGet("export")]
         public async Task<IActionResult> ExportTimetable([FromQuery] string format = "ics", [FromQuery] Guid? venueId = null)
         {
