@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "AIS Venue Booking System";
+}
+
+<main class="container">
+    <!-- Hero Banner Section -->
+    <div class="hero-banner">
+        <h1 class="hero-title">Academic Venue & Room Booking System</h1>
+        <p class="hero-sub">Search, check real-time availability, export schedules, and book university rooms, computer labs, and halls. Integrated timetable validation prevents scheduling conflicts automatically.</p>
+    </div>
+
+    <!-- Modular Component Tabs -->
+    @await Html.PartialAsync("_VenuesTab")
+    @await Html.PartialAsync("_ExportTimetableTab")
+    @await Html.PartialAsync("_MyBookingsTab")
+    @await Html.PartialAsync("_AdminTab")
+</main>
+
+<!-- Dialog Modals -->
+@await Html.PartialAsync("_Modals")

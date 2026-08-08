@@ -1602,18 +1602,71 @@ async function downloadTimetableSelectedExport() {
 // Tab Switcher
 function switchTab(tabId) {
     state.activeTab = tabId;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
 
-    const activeBtn = document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`);
+    const activeBtn = document.querySelector(`.nav-btn[onclick="switchTab('${tabId}')"]`);
     const activeContent = document.getElementById(tabId);
 
     if (activeBtn) activeBtn.classList.add('active');
     if (activeContent) activeContent.classList.add('active');
 
     if (tabId === 'venues-tab') loadVenues();
+    if (tabId === 'timetable-export-tab') loadExportTabPreview();
     if (tabId === 'my-bookings-tab') loadMyBookings();
     if (tabId === 'admin-tab') loadAdminDashboard();
+}
+
+async function executeTimetableExportFromTab() {
+    const format = document.getElementById('export-tab-format-select')?.value || 'ics';
+    const venueId = document.getElementById('export-tab-venue-select')?.value || '';
+    let url = `${API_BASE}/Timetable/export?format=${encodeURIComponent(format)}`;
+    if (venueId) {
+        url += `&venueId=${encodeURIComponent(venueId)}`;
+    }
+    showToast(`Downloading timetable schedule in ${format.toUpperCase()} format...`, 'info');
+    window.location.href = url;
+}
+
+async function loadExportTabPreview() {
+    const tbody = document.getElementById('export-tab-preview-tbody');
+    const venueSelect = document.getElementById('export-tab-venue-select');
+    
+    if (venueSelect && venueSelect.options.length <= 1 && state.venues && state.venues.length > 0) {
+        state.venues.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.id;
+            opt.textContent = `${v.name} (${v.code} - ${v.location})`;
+            venueSelect.appendChild(opt);
+        });
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/Timetable/all`);
+        const entries = await parseJsonResponse(res);
+
+        if (!tbody) return;
+        if (!Array.isArray(entries) || entries.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No scheduled timetable entries found.</td></tr>';
+            return;
+        }
+
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        tbody.innerHTML = entries.map(e => `
+            <tr>
+                <td><strong>${e.courseCode || 'CLASS'}</strong></td>
+                <td>${e.lecturerName || 'Academic Staff'}</td>
+                <td><span style="color: var(--accent-primary); font-weight: 600;">${e.venueName || 'Room'}</span> (${e.venueCode || ''})</td>
+                <td>${days[e.dayOfWeek] || `Day ${e.dayOfWeek}`}</td>
+                <td>${e.startTime || ''} - ${e.endTime || ''}</td>
+                <td><span style="color: var(--text-muted); font-size: 0.85rem;">${e.description || 'Lecture'}</span></td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #fca5a5;">Failed to load timetable preview: ${err.message}</td></tr>`;
+        }
+    }
 }
 
 // Modal Helpers

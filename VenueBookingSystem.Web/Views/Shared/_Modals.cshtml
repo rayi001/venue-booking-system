@@ -1,0 +1,283 @@
+<!-- MODAL 1: Login Modal -->
+<div id="login-modal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">🔐 Sign In to Venue Booking System</h3>
+            <button class="close-btn" onclick="closeModal('login-modal')">&times;</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitLogin();">
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="login-email" class="form-input" placeholder="e.g. admin@university.edu" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label">Password</label>
+                <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+            </div>
+
+            <!-- Quick Credentials Helper -->
+            <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); padding: 10px; border-radius: 8px; margin-bottom: 1.2rem; font-size: 0.82rem; color: var(--text-muted);">
+                <div style="font-weight: 600; color: var(--text-main); margin-bottom: 4px;">Demo Accounts:</div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;" onclick="fillCredentials('admin@university.edu', 'Admin@123')">🔑 Administrator</button>
+                    <button type="button" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;" onclick="fillCredentials('lecturer1@university.edu', 'Admin@123')">🎓 Lecturer</button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%;">Sign In</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 2: Register Modal -->
+<div id="register-modal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">📝 Create University Account</h3>
+            <button class="close-btn" onclick="closeModal('register-modal')">&times;</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitRegister();">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">First Name</label>
+                    <input type="text" id="reg-firstname" class="form-input" placeholder="Jane" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" id="reg-lastname" class="form-input" placeholder="Smith" required>
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="reg-email" class="form-input" placeholder="name@university.edu" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label">Password</label>
+                <input type="password" id="reg-password" class="form-input" placeholder="At least 6 characters" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label">Account Role</label>
+                <select id="reg-role" class="form-select" required>
+                    <option value="Lecturer">Lecturer / Academic Staff</option>
+                    <option value="Administrator">System Administrator</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Create Account</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 3: Booking Request Modal -->
+<div id="booking-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3 class="modal-title">📅 Reserve Academic Venue</h3>
+            <button class="close-btn" onclick="closeModal('booking-modal')">&times;</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitBooking();">
+            <input type="hidden" id="booking-venue-id">
+            
+            <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.2rem; font-size: 0.9rem;">
+                <div><strong>Selected Venue:</strong> <span id="booking-venue-name" style="color: var(--accent-primary);"></span></div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+                    Location: <span id="booking-venue-location"></span> | Capacity: <span id="booking-venue-capacity"></span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Start Time</label>
+                    <input type="datetime-local" id="booking-start" class="form-input" required onchange="checkBookingAvailabilityState()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">End Time</label>
+                    <input type="datetime-local" id="booking-end" class="form-input" required onchange="checkBookingAvailabilityState()">
+                </div>
+            </div>
+
+            <div id="conflict-warning-badge" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--accent-danger); color: #fca5a5; padding: 10px; border-radius: 8px; margin-bottom: 1rem; font-size: 0.85rem;">
+                ⚠️ Warning: Selected time conflicts with an existing booking or scheduled timetable entry!
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label">Booking Purpose / Course</label>
+                <input type="text" id="booking-purpose" class="form-input" placeholder="e.g. COMP701 Special Lecture Series" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label">Requirement Document Type (Optional / Approval Verification)</label>
+                <select id="booking-doc-type" class="form-select"></select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label">Document URL (PDF / Approval Request Link)</label>
+                <input type="url" id="booking-doc-url" class="form-input" placeholder="https://university.edu/docs/approval-request.pdf">
+            </div>
+
+            <button type="submit" id="submit-booking-btn" class="btn-primary" style="width: 100%;">Confirm & Submit Booking</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 4: Add New Room Modal (Admin Only) -->
+<div id="add-room-modal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">🏛️ Add New Academic Venue</h3>
+            <button class="close-btn" onclick="closeModal('add-room-modal')">&times;</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitAddRoom();">
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label">Room Name</label>
+                <input type="text" id="room-name" class="form-input" placeholder="e.g. Computer Lab B202" required>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Room Code</label>
+                    <input type="text" id="room-code" class="form-input" placeholder="e.g. B202" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Capacity</label>
+                    <input type="number" id="room-capacity" class="form-input" placeholder="35" min="1" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Building / Location</label>
+                    <input type="text" id="room-location" class="form-input" placeholder="Building B, Floor 2" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Room Type</label>
+                    <select id="room-type" class="form-select" required>
+                        <option value="Lecture Room">Lecture Room</option>
+                        <option value="Computer Lab">Computer Lab</option>
+                        <option value="Conference Room">Conference Room</option>
+                        <option value="Auditorium">Auditorium</option>
+                        <option value="Seminar Room">Seminar Room</option>
+                        <option value="Hall">Hall</option>
+                        <option value="Meeting Room">Meeting Room</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label">Upload Room Image (Optional)</label>
+                <input type="file" id="room-image-file" class="form-input" accept="image/*">
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%;">Save New Room</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 5: Edit Profile Modal -->
+<div id="profile-modal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">✏️ Edit My Profile</h3>
+            <button class="close-btn" onclick="closeModal('profile-modal')">&times;</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitProfileChanges();">
+            <div style="text-align: center; margin-bottom: 1.2rem;">
+                <div style="position: relative; display: inline-block;">
+                    <img id="profile-avatar-preview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&q=80" alt="Avatar" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-primary);">
+                    <button type="button" class="btn-outline" style="position: absolute; bottom: 0; right: -10px; padding: 2px 6px; font-size: 0.7rem; background: var(--bg-secondary);" onclick="document.getElementById('profile-avatar-file-input').click()">📷</button>
+                    <input type="file" id="profile-avatar-file-input" accept="image/*" style="display: none;" onchange="handleAvatarUpload(this)">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">First Name</label>
+                    <input type="text" id="profile-firstname" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" id="profile-lastname" class="form-input" required>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="profile-email" class="form-input" required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%;">Save Profile Changes</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 6: Admin Reallocate / Edit Classroom Modal -->
+<div id="admin-reallocate-modal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title">🔁 Reallocate Booking to New Classroom</h3>
+            <button class="close-btn" onclick="closeModal('admin-reallocate-modal')">&times;</button>
+        </div>
+        <form onsubmit="event.preventDefault(); submitAdminReallocation();">
+            <input type="hidden" id="reallocate-booking-id">
+            
+            <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.2rem; font-size: 0.88rem;">
+                <div><strong>Original Room:</strong> <span id="reallocate-current-venue" style="color: var(--accent-primary);"></span></div>
+                <div><strong>Reserved By:</strong> <span id="reallocate-user-name"></span></div>
+                <div><strong>Time Slot:</strong> <span id="reallocate-time-slot" style="color: var(--text-muted);"></span></div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.2rem;">
+                <label class="form-label">Select Destination Classroom / Room</label>
+                <select id="reallocate-venue-select" class="form-select" required></select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label">Reason / Admin Comment (Special Event / Override Note)</label>
+                <input type="text" id="reallocate-comment-input" class="form-input" placeholder="e.g., Original room allocated for University Special Conference" required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%;">🔁 Reallocate Room & Save</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 7: System Health Monitoring Modal (DevOps) -->
+<div id="health-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 650px;">
+        <div class="modal-header">
+            <h3 class="modal-title">🏥 System Health Diagnostics</h3>
+            <button class="close-btn" onclick="closeModal('health-modal')">&times;</button>
+        </div>
+        
+        <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong>Overall Status:</strong> 
+                <span id="health-overall-pill" class="health-pill healthy">Checking...</span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">
+                Latency: <span id="health-duration" style="color: var(--text-main);">-- ms</span>
+            </div>
+        </div>
+
+        <div id="health-services-container">
+            <div style="text-align: center; padding: 2rem; color: var(--text-muted);">Querying health check endpoints...</div>
+        </div>
+
+        <div style="margin-top: 1.5rem; text-align: right;">
+            <button class="btn-outline" onclick="fetchSystemHealth()">🔄 Refresh Diagnostics</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 8: Auto Logout Alert Modal -->
+<div id="autologout-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 460px; text-align: center; border: 2px solid var(--accent-warning); background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px);">
+        <div style="font-size: 3.5rem; margin-bottom: 0.5rem; animation: pulse-warn 1s infinite alternate;">🔒</div>
+        <h3 class="modal-title" style="color: #fbbf24; margin-bottom: 0.8rem; font-size: 1.4rem;">Session Expired (5-Min Auto Logout)</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.5;">
+            You have been <strong>automatically logged out</strong> because your <strong>5-minute security session limit</strong> has ended.
+        </p>
+        <button class="btn-primary" style="width: 100%; font-size: 1rem; padding: 12px; font-weight: 700;" onclick="closeModal('autologout-modal'); fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">
+            🔑 Log In Again
+        </button>
+    </div>
+</div>
