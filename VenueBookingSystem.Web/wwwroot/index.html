@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="api-base-url" content="https://localhost:7297/api">
+    <meta name="api-base-url" content="/api">
     <title>AIS - Venue Booking System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -174,17 +174,6 @@
                                 <input type="file" id="timetable-file-input" accept=".csv" style="display: none;" onchange="uploadTimetableCsv()">
                             </div>
 
-                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: rgba(15, 23, 42, 0.6); border: 1px dashed var(--border-color); padding: 6px 14px; border-radius: 8px;">
-                                <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);">⬇️ Select export format:</span>
-                                <select id="timetable-export-format" class="form-select" style="min-width: 120px; padding: 6px 10px; font-size: 0.82rem;" onchange="downloadTimetableSelectedExport()">
-                                    <option value="csv">CSV</option>
-                                    <option value="pdf">PDF</option>
-                                    <option value="html">HTML</option>
-                                    <option value="txt">TXT</option>
-                                    <option value="ics" selected>iCal</option>
-                                </select>
-                            </div>
-
                             <button class="btn-primary" style="padding: 8px 16px; font-size: 0.88rem;" onclick="openAddRoomModal()">+ Add New Room</button>
                         </div>
                     </div>
@@ -248,6 +237,17 @@
                             </thead>
                             <tbody id="admin-bookings-tbody"></tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- System Health Monitoring (DevOps) -->
+                <div class="filter-card" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div>
+                            <h3 style="margin-bottom: 0.3rem;">🏥 DevOps System Health Monitoring</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Real-time diagnostics for API runtime, MySQL Database connectivity, and Caching service status.</p>
+                        </div>
+                        <button class="btn-primary" onclick="openSystemHealthModal()">📊 Check Live System Health</button>
                     </div>
                 </div>
 
@@ -562,6 +562,48 @@
 
                 <button type="submit" class="btn-primary" style="width: 100%;">🔁 Reallocate Room & Save</button>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL 9: System Health Monitoring Modal (DevOps) -->
+    <div id="health-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3 class="modal-title">🏥 System Health Diagnostics</h3>
+                <button class="close-btn" onclick="closeModal('health-modal')">&times;</button>
+            </div>
+            
+            <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>Overall Status:</strong> 
+                    <span id="health-overall-pill" class="health-pill healthy">Checking...</span>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">
+                    Latency: <span id="health-duration" style="color: var(--text-main);">-- ms</span>
+                </div>
+            </div>
+
+            <div id="health-services-container">
+                <div style="text-align: center; padding: 2rem; color: var(--text-muted);">Querying health check endpoints...</div>
+            </div>
+
+            <div style="margin-top: 1.5rem; text-align: right;">
+                <button class="btn-outline" onclick="fetchSystemHealth()">🔄 Refresh Diagnostics</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 10: Auto Logout Alert Modal -->
+    <div id="autologout-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 460px; text-align: center; border: 2px solid var(--accent-warning); background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px);">
+            <div style="font-size: 3.5rem; margin-bottom: 0.5rem; animation: pulse-warn 1s infinite alternate;">🔒</div>
+            <h3 class="modal-title" style="color: #fbbf24; margin-bottom: 0.8rem; font-size: 1.4rem;">Session Expired (5-Min Auto Logout)</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.5;">
+                You have been <strong>automatically logged out</strong> because your <strong>5-minute security session limit</strong> has ended.
+            </p>
+            <button class="btn-primary" style="width: 100%; font-size: 1rem; padding: 12px; font-weight: 700;" onclick="closeModal('autologout-modal'); fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">
+                🔑 Log In Again
+            </button>
         </div>
     </div>
 
