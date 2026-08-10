@@ -21,4 +21,11 @@ namespace VenueBookingSystem.Application.Common.Models
         public int ImportedRows { get; set; }
         public List<string> Errors { get; set; } = new List<string>();
     }
+
+    public class TimetableExportResultDto
+    {
+        public byte[] Content { get; set; } = Array.Empty<byte>();
+        public string ContentType { get; set; } = string.Empty;
+        public string FileName { get; set; } = string.Empty;
+    }
 }

@@ -18,6 +18,8 @@ using VenueBookingSystem.Infrastructure.Services;
 using VenueBookingSystem.Api.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using VenueBookingSystem.Api.HealthChecks;
+using VenueBookingSystem.Api.HealthChecks;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,17 +33,13 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-    options.AddPolicy("AllowLocalFrontend", policy =>
+    options.AddPolicy("AllowWebFrontend", policy =>
     {
         policy.WithOrigins(
-                    "http://localhost:5298",
-                    "https://localhost:7297")
+                    "http://localhost:5300",
+                    "https://localhost:7300",
+                    "http://localhost:5216",
+                    "https://localhost:7067")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -204,7 +202,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("AllowAll");
+app.UseCors("AllowWebFrontend");
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -219,6 +217,14 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 app.MapHealthChecks("/api/health", new HealthCheckOptions
 {
     ResponseWriter = HealthReportResponse.WriteCustomHealthReportResponse
+});
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = r => r.Tags.Contains("api")
+});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = r => r.Tags.Contains("ready")
 });
 
 app.MapControllers();

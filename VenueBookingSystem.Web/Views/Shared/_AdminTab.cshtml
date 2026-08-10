@@ -1,0 +1,110 @@
+<!-- TAB 3: ADMIN PORTAL -->
+<div id="admin-tab" class="tab-content">
+    <div style="margin-bottom: 2rem;">
+        
+        <!-- Admin Header Banner -->
+        <div class="hero-banner" style="margin-bottom: 1.5rem;">
+            <h1 class="hero-title">System Administrator Dashboard</h1>
+            <p class="hero-sub">System health diagnostics, pending booking approvals, classroom reallocations, and security audit logs.</p>
+        </div>
+
+        <!-- Admin Quick Stats Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="filter-card" style="text-align: center; padding: 1.2rem;">
+                <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Total System Bookings</div>
+                <div id="stat-total-bookings" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-primary); margin-top: 4px;">0</div>
+            </div>
+            <div class="filter-card" style="text-align: center; padding: 1.2rem;">
+                <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Pending Approvals</div>
+                <div id="stat-pending-bookings" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-warning); margin-top: 4px;">0</div>
+            </div>
+            <div class="filter-card" style="text-align: center; padding: 1.2rem;">
+                <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Confirmed Bookings</div>
+                <div id="stat-confirmed-bookings" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-secondary); margin-top: 4px;">0</div>
+            </div>
+            <div class="filter-card" style="text-align: center; padding: 1.2rem;">
+                <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Active Operational Venues</div>
+                <div id="stat-active-venues" style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">0</div>
+            </div>
+        </div>
+
+        <!-- Pending Approval Queue Card -->
+        <div class="filter-card" style="margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>⏳ Pending Reservation Approvals</h3>
+                <button class="btn-outline" onclick="loadAdminDashboard()">Refresh Approvals</button>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User Name & Email</th>
+                            <th>Venue</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Purpose</th>
+                            <th>Verification Document</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-pending-tbody">
+                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No pending booking approvals.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- All System Bookings -->
+        <div class="filter-card" style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem;">All System Reservations</h3>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Venue</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-bookings-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- System Health Monitoring (DevOps) -->
+        <div class="filter-card" style="margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h3 style="margin-bottom: 0.3rem;">🏥 DevOps System Health Monitoring</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Real-time diagnostics for API runtime, MySQL Database connectivity, and Caching service status.</p>
+                </div>
+                <button class="btn-primary" onclick="openSystemHealthModal()">📊 Check Live System Health</button>
+            </div>
+        </div>
+
+        <!-- Audit Logs -->
+        <div class="filter-card">
+            <h3 style="margin-bottom: 1rem;">System Audit Trail</h3>
+            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Action</th>
+                            <th>User Email</th>
+                            <th>Details</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-audit-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>

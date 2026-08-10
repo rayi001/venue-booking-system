@@ -1,7 +1,33 @@
-const API_BASE = '/api';
+let API_BASE = '';
+(() => {
+    const configuredBase = (window.API_BASE_URL || '').trim();
+    if (configuredBase) {
+        API_BASE = configuredBase.replace(/\/$/, '');
+        return;
+    }
+
+    const isLocal = window.location.protocol === 'file:'
+        || window.location.hostname === 'localhost'
+        || window.location.hostname === '127.0.0.1';
+
+    API_BASE = (isLocal
+        ? 'https://localhost:7297/api'
+        : `${window.location.origin}/api`).replace(/\/$/, '');
+})();
+
+function resolveMediaUrl(url) {
+    if (!url) return url;
+    if (/^https?:\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
+
+    const apiRoot = API_BASE.replace(/\/api\/?$/, '');
+    return `${apiRoot}${url.startsWith('/') ? url : `/${url}`}`;
+}
 
 // Safe JSON Response Parser Helper
 async function parseJsonResponse(res) {
+    if (res.status === 401 && state.token) {
+        handleAutoLogout('Your 5-minute server authentication token has expired.');
+    }
     const text = await res.text();
     try {
         return JSON.parse(text);
@@ -114,7 +140,7 @@ function initAuthUI() {
         const fn = state.user.firstName || state.user.FirstName || 'User';
         const ln = state.user.lastName || state.user.LastName || '';
         const role = state.user.roleName || state.user.RoleName || state.user.role || state.user.Role || 'User';
-        const avatar = state.user.profileImageUrl || state.user.ProfileImageUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80';
+        const avatar = resolveMediaUrl(state.user.profileImageUrl || state.user.ProfileImageUrl) || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80';
 
         userPill.style.display = 'flex';
         userPill.style.alignItems = 'center';
@@ -132,10 +158,13 @@ function initAuthUI() {
         } else {
             if (adminTabBtn) adminTabBtn.style.display = 'none';
         }
+
+        startSessionTimer();
     } else {
         userPill.style.display = 'none';
         authBtns.style.display = 'flex';
         if (adminTabBtn) adminTabBtn.style.display = 'none';
+        stopSessionTimer();
     }
 }
 
@@ -151,7 +180,7 @@ async function openEditProfileModal() {
         document.getElementById('profile-lastname').value = user.lastName || state.user.lastName || '';
         document.getElementById('profile-email').value = user.email || state.user.email || '';
         
-        const avatarUrl = user.profileImageUrl || state.user.profileImageUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80';
+        const avatarUrl = resolveMediaUrl(user.profileImageUrl || state.user.profileImageUrl) || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80';
         document.getElementById('profile-avatar-preview').src = avatarUrl;
 
         openModal('profile-modal');
@@ -176,7 +205,7 @@ async function handleAvatarUpload(input) {
         const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Avatar upload failed.');
 
-        document.getElementById('profile-avatar-preview').src = data.profileImageUrl;
+        document.getElementById('profile-avatar-preview').src = resolveMediaUrl(data.profileImageUrl);
         showToast('Profile photo uploaded!', 'success');
     } catch (err) {
         showToast(err.message, 'error');
@@ -240,9 +269,10 @@ async function handleLogin(email, password) {
 
         localStorage.setItem('token', state.token);
         localStorage.setItem('user', JSON.stringify(state.user));
+        localStorage.setItem('ais_session_start', Date.now().toString());
 
         const fn = state.user.firstName || 'User';
-        showToast(`Welcome back, ${fn}!`, 'success');
+        showToast(`Welcome back, ${fn}! (5-minute session started)`, 'success');
         closeModal('login-modal');
         initAuthUI();
 
@@ -275,6 +305,7 @@ async function handleRegister(firstName, lastName, email, password) {
 
         localStorage.setItem('token', state.token);
         localStorage.setItem('user', JSON.stringify(state.user));
+        localStorage.setItem('ais_session_start', Date.now().toString());
 
         showToast('Registration successful! You are now logged in.', 'success');
         closeModal('register-modal');
@@ -284,14 +315,160 @@ async function handleRegister(firstName, lastName, email, password) {
     }
 }
 
-function logout() {
+var sessionTimerInterval = null;
+var sessionWarned = false;
+
+function startSessionTimer() {
+    stopSessionTimer();
+    let sessionStart = parseInt(localStorage.getItem('ais_session_start') || '0', 10);
+    if (!sessionStart) {
+        sessionStart = Date.now();
+        localStorage.setItem('ais_session_start', sessionStart.toString());
+    }
+
+    sessionWarned = false;
+
+    sessionTimerInterval = setInterval(() => {
+        if (!state.token || !state.user) {
+            stopSessionTimer();
+            return;
+        }
+
+        const elapsedSec = Math.floor((Date.now() - sessionStart) / 1000);
+        const remainingSec = Math.max(0, 300 - elapsedSec); // 5 minutes = 300s
+
+        if (remainingSec <= 60 && remainingSec > 0) {
+            if (!sessionWarned) {
+                sessionWarned = true;
+                showToast('⚠️ Auto-logout warning: Your 5-minute session will expire in 60 seconds.', 'error');
+            }
+        }
+
+        if (remainingSec <= 0) {
+            stopSessionTimer();
+            handleAutoLogout('Your 5-minute login session has expired.');
+        }
+    }, 1000);
+}
+
+function stopSessionTimer() {
+    if (sessionTimerInterval) {
+        clearInterval(sessionTimerInterval);
+        sessionTimerInterval = null;
+    }
+}
+
+function handleAutoLogout(reason) {
+    stopSessionTimer();
     state.token = null;
     state.user = null;
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('ais_session_start');
+    initAuthUI();
+    switchTab('venues-tab');
+    openModal('autologout-modal');
+    showToast(`🔒 ${reason}`, 'error');
+}
+
+function logout() {
+    stopSessionTimer();
+    state.token = null;
+    state.user = null;
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('ais_session_start');
     initAuthUI();
     showToast('Logged out successfully.', 'info');
     switchTab('venues-tab');
+}
+
+// System Health Monitoring Functions (DevOps)
+function openSystemHealthModal() {
+    openModal('health-modal');
+    fetchSystemHealth();
+}
+
+async function fetchSystemHealth() {
+    const container = document.getElementById('health-services-container');
+    const overallPill = document.getElementById('health-overall-pill');
+    const durationEl = document.getElementById('health-duration');
+
+    if (container) {
+        container.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-muted);">Querying health check endpoints...</div>';
+    }
+
+    try {
+        const start = performance.now();
+        const res = await fetch(`${window.location.origin}/health`);
+        const duration = Math.round(performance.now() - start);
+        if (durationEl) durationEl.textContent = `${duration} ms`;
+
+        let data = {};
+        try {
+            data = await res.json();
+        } catch (e) {
+            data = { status: 'Unhealthy', services: {} };
+        }
+
+        const overallStatus = (data.status || 'Unhealthy').toUpperCase();
+        if (overallPill) {
+            overallPill.textContent = overallStatus;
+            overallPill.className = `health-pill ${overallStatus.toLowerCase()}`;
+        }
+
+        if (!container) return;
+
+        const services = data.services || {};
+        const serviceKeys = Object.keys(services);
+
+        if (serviceKeys.length === 0) {
+            container.innerHTML = `<div class="health-status-box"><p>Status: ${overallStatus}</p></div>`;
+            return;
+        }
+
+        let html = '';
+        const icons = { api: '🚀', database: '🗄️', cache: '⚡' };
+        const labels = { api: 'API Runtime Service', database: 'MySQL Database', cache: 'Caching Service (MemoryCache)' };
+
+        serviceKeys.forEach(key => {
+            const svc = services[key];
+            const icon = icons[key] || '🔧';
+            const label = labels[key] || key;
+            const statusClass = (svc.status || 'Unhealthy').toLowerCase();
+
+            let dataDetails = '';
+            if (svc.data) {
+                dataDetails = Object.entries(svc.data)
+                    .map(([k, v]) => `<span style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 3px 8px; border-radius: 6px; margin-right: 6px; margin-top: 4px; display: inline-block;"><strong>${k}:</strong> ${v}</span>`)
+                    .join('');
+            }
+
+            html += `
+                <div class="health-status-box">
+                    <div class="health-status-header">
+                        <div>
+                            <strong>${icon} ${label}</strong>
+                            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">${svc.description || ''}</div>
+                        </div>
+                        <span class="health-pill ${statusClass}">${svc.status}</span>
+                    </div>
+                    ${dataDetails ? `<div style="margin-top: 8px;">${dataDetails}</div>` : ''}
+                    ${svc.error ? `<div style="color: #fca5a5; font-size: 0.8rem; margin-top: 6px;">Error: ${svc.error}</div>` : ''}
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    } catch (err) {
+        if (overallPill) {
+            overallPill.textContent = 'UNHEALTHY';
+            overallPill.className = 'health-pill unhealthy';
+        }
+        if (container) {
+            container.innerHTML = `<div class="health-status-box" style="border-color: rgba(239,68,68,0.5);"><p style="color:#fca5a5;">Failed to reach health endpoint: ${err.message}</p></div>`;
+        }
+    }
 }
 
 // Load Equipment Features
@@ -350,7 +527,7 @@ async function loadVenues() {
 
 function getRoomDefaultImage(venue) {
     if (venue.imageUrls && venue.imageUrls.length > 0) {
-        return venue.imageUrls[0];
+        return resolveMediaUrl(venue.imageUrls[0]);
     }
     // High quality architectural default placeholders based on room type
     const type = (venue.type || '').toLowerCase();
@@ -1177,7 +1354,7 @@ function renderRoomImagePreviews() {
 
     grid.innerHTML = currentRoomImages.map((url, idx) => `
         <div style="position: relative; height: 70px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color); background: #000;">
-            <img src="${url}" style="width: 100%; height: 100%; object-fit: cover;">
+            <img src="${resolveMediaUrl(url)}" style="width: 100%; height: 100%; object-fit: cover;">
             <button type="button" onclick="removeRoomImage(${idx})" style="position: absolute; top: 3px; right: 3px; background: rgba(225, 29, 72, 0.85); color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
         </div>
     `).join('');
@@ -1242,7 +1419,9 @@ function openGalleryLightbox(venueId) {
     const venue = state.venues.find(v => v.id === venueId);
     if (!venue) return;
 
-    const images = (venue.imageUrls && venue.imageUrls.length > 0) ? venue.imageUrls : [getRoomDefaultImage(venue)];
+    const images = (venue.imageUrls && venue.imageUrls.length > 0)
+        ? venue.imageUrls.map(resolveMediaUrl)
+        : [getRoomDefaultImage(venue)];
 
     document.getElementById('lightbox-title').innerText = `${venue.name} — Photo Gallery`;
     document.getElementById('lightbox-subtitle').innerText = `${venue.code} • ${venue.location} • Capacity: ${venue.capacity}`;
@@ -1383,21 +1562,111 @@ async function uploadTimetableCsv() {
     }
 }
 
+async function downloadTimetableExport(format) {
+    try {
+        const res = await fetch(`${API_BASE}/Timetable/export?format=${encodeURIComponent(format)}`, {
+            headers: state.token ? { 'Authorization': `Bearer ${state.token}` } : {}
+        });
+
+        if (!res.ok) {
+            const data = await parseJsonResponse(res);
+            throw new Error(data.message || 'Timetable export failed.');
+        }
+
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const extension = (format || 'ics').toLowerCase();
+        a.download = `timetable.${extension}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        showToast('Timetable exported successfully.', 'success');
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function downloadTimetableIcs() {
+    return downloadTimetableExport('ics');
+}
+
+async function downloadTimetableSelectedExport() {
+    const formatSelect = document.getElementById('timetable-export-format');
+    const format = formatSelect?.value || 'ics';
+    return downloadTimetableExport(format);
+}
+
 // Tab Switcher
 function switchTab(tabId) {
     state.activeTab = tabId;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
 
-    const activeBtn = document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`);
+    const activeBtn = document.querySelector(`.nav-btn[onclick="switchTab('${tabId}')"]`);
     const activeContent = document.getElementById(tabId);
 
     if (activeBtn) activeBtn.classList.add('active');
     if (activeContent) activeContent.classList.add('active');
 
     if (tabId === 'venues-tab') loadVenues();
+    if (tabId === 'timetable-export-tab') loadExportTabPreview();
     if (tabId === 'my-bookings-tab') loadMyBookings();
     if (tabId === 'admin-tab') loadAdminDashboard();
+}
+
+async function executeTimetableExportFromTab() {
+    const format = document.getElementById('export-tab-format-select')?.value || 'ics';
+    const venueId = document.getElementById('export-tab-venue-select')?.value || '';
+    let url = `${API_BASE}/Timetable/export?format=${encodeURIComponent(format)}`;
+    if (venueId) {
+        url += `&venueId=${encodeURIComponent(venueId)}`;
+    }
+    showToast(`Downloading timetable schedule in ${format.toUpperCase()} format...`, 'info');
+    window.location.href = url;
+}
+
+async function loadExportTabPreview() {
+    const tbody = document.getElementById('export-tab-preview-tbody');
+    const venueSelect = document.getElementById('export-tab-venue-select');
+    
+    if (venueSelect && venueSelect.options.length <= 1 && state.venues && state.venues.length > 0) {
+        state.venues.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.id;
+            opt.textContent = `${v.name} (${v.code} - ${v.location})`;
+            venueSelect.appendChild(opt);
+        });
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/Timetable/all`);
+        const entries = await parseJsonResponse(res);
+
+        if (!tbody) return;
+        if (!Array.isArray(entries) || entries.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No scheduled timetable entries found.</td></tr>';
+            return;
+        }
+
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        tbody.innerHTML = entries.map(e => `
+            <tr>
+                <td><strong>${e.courseCode || 'CLASS'}</strong></td>
+                <td>${e.lecturerName || 'Academic Staff'}</td>
+                <td><span style="color: var(--accent-primary); font-weight: 600;">${e.venueName || 'Room'}</span> (${e.venueCode || ''})</td>
+                <td>${days[e.dayOfWeek] || `Day ${e.dayOfWeek}`}</td>
+                <td>${e.startTime || ''} - ${e.endTime || ''}</td>
+                <td><span style="color: var(--text-muted); font-size: 0.85rem;">${e.description || 'Lecture'}</span></td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #fca5a5;">Failed to load timetable preview: ${err.message}</td></tr>`;
+        }
+    }
 }
 
 // Modal Helpers

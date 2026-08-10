@@ -1,6 +1,19 @@
-const API = (window.location.protocol === 'file:' || !window.location.port || window.location.port === '80')
-  ? 'http://localhost:5298/api'
-  : '/api';
+let API = '';
+(() => {
+  const configuredBase = (window.API_BASE_URL || '').trim();
+  if (configuredBase) {
+    API = configuredBase.replace(/\/$/, '');
+    return;
+  }
+
+  const isLocal = window.location.protocol === 'file:'
+    || window.location.hostname === 'localhost'
+    || window.location.hostname === '127.0.0.1';
+
+  API = (isLocal
+    ? 'https://localhost:7297/api'
+    : `${window.location.origin}/api`).replace(/\/$/, '');
+})();
 
 async function apiPost(path, body) {
   const res = await fetch(`${API}${path}`, {

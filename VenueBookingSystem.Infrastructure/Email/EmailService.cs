@@ -1,7 +1,10 @@
 using System;
+using System.Net;
+using System.Net.Mail;
+using System.Text;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Threading.Tasks;
 using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Application.Interfaces.Email;
 
@@ -12,7 +15,6 @@ namespace VenueBookingSystem.Infrastructure.Email
         private readonly ILogger<EmailService> _logger;
         private readonly EmailSettings _settings;
 
-
         public EmailService(
             ILogger<EmailService> logger,
             IOptions<EmailSettings> settings)
@@ -21,82 +23,63 @@ namespace VenueBookingSystem.Infrastructure.Email
             _settings = settings.Value;
         }
 
-
-
-        public Task SendEmailVerificationAsync(
+        public async Task SendEmailVerificationAsync(
             string email,
             string firstName,
             string verificationToken)
         {
             var verificationUrl =
-                $"{_settings.VerificationBaseUrl}?token={verificationToken}";
-
+                $"{_settings.VerificationBaseUrl}?token={Uri.EscapeDataString(verificationToken)}";
 
             _logger.LogInformation(
-                """
-                ============================================
-                EMAIL VERIFICATION
-                ============================================
+                "Sending verification email to {Email}",
+                email);
 
-                Recipient: {Email}
+            var subject = "Verify your email address";
+            var bodyHtml = $"""
+                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+                    <h2 style="color: #4f46e5;">Verify your email address</h2>
+                    <p>Hello <strong>{firstName}</strong>,</p>
+                    <p>Please verify your email address by clicking the link below:</p>
+                    <p><a href="{verificationUrl}" style="display: inline-block; background: #4f46e5; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 6px;">Verify Email</a></p>
+                    <p>If the button does not work, copy and paste this URL into your browser:</p>
+                    <p><a href="{verificationUrl}">{verificationUrl}</a></p>
+                    <p style="color: #64748b; font-size: 12px;">If you did not create this account, ignore this email.</p>
+                </div>
+                """;
 
-                Hello {FirstName},
-
-                Please verify your email by visiting:
-
-                {VerificationUrl}
-
-                ============================================
-                """,
-                email,
-                firstName,
-                verificationUrl);
-
-
-            return Task.CompletedTask;
+            await SendSmtpEmailAsync(email, subject, bodyHtml);
         }
 
-
-
-
-        public Task SendPasswordResetAsync(
+        public async Task SendPasswordResetAsync(
             string email,
             string firstName,
             string resetToken)
         {
             var resetUrl =
-                $"{_settings.PasswordResetBaseUrl}?token={resetToken}";
-
+                $"{_settings.PasswordResetBaseUrl}?token={Uri.EscapeDataString(resetToken)}";
 
             _logger.LogInformation(
-                """
-                ============================================
-                PASSWORD RESET
-                ============================================
+                "Sending password reset email to {Email}",
+                email);
 
-                Recipient: {Email}
+            var subject = "Password reset request";
+            var bodyHtml = $"""
+                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+                    <h2 style="color: #4f46e5;">Password reset request</h2>
+                    <p>Hello <strong>{firstName}</strong>,</p>
+                    <p>You requested a password reset. Use the link below to continue:</p>
+                    <p><a href="{resetUrl}" style="display: inline-block; background: #4f46e5; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 6px;">Reset Password</a></p>
+                    <p>If the button does not work, copy and paste this URL into your browser:</p>
+                    <p><a href="{resetUrl}">{resetUrl}</a></p>
+                    <p style="color: #64748b; font-size: 12px;">This link expires in 1 hour.</p>
+                </div>
+                """;
 
-                Hello {FirstName},
-
-                You requested a password reset.
-
-                Reset your password using:
-
-                {ResetUrl}
-
-                This link expires in 1 hour.
-
-                ============================================
-                """,
-                email,
-                firstName,
-                resetUrl);
-
-
-            return Task.CompletedTask;
+            await SendSmtpEmailAsync(email, subject, bodyHtml);
         }
 
-        public Task SendBookingConfirmationAsync(
+        public async Task SendBookingConfirmationAsync(
             string email,
             string firstName,
             string venueName,
@@ -104,38 +87,20 @@ namespace VenueBookingSystem.Infrastructure.Email
             DateTime endTime,
             string bookingReference)
         {
-            _logger.LogInformation(
-                """
-                ============================================
-                BOOKING CONFIRMATION
-                ============================================
-
-                Recipient: {Email}
-
-                Hello {FirstName},
-
-                Your booking has been confirmed!
-
-                Booking Reference: {BookingReference}
-                Venue: {VenueName}
-                Start: {StartTime}
-                End: {EndTime}
-
-                Thank you for using our venue booking system.
-
-                ============================================
-                """,
-                email,
+            var subject = $"Booking confirmed: {venueName}";
+            var bodyHtml = BuildBookingEmailHtml(
+                "Booking confirmed",
                 firstName,
-                bookingReference,
+                $"Your booking has been confirmed.\nReference: {bookingReference}",
                 venueName,
-                startTime.ToString("f"),
-                endTime.ToString("f"));
+                startTime,
+                endTime,
+                bookingReference);
 
-            return Task.CompletedTask;
+            await SendSmtpEmailAsync(email, subject, bodyHtml);
         }
 
-        public Task SendBookingApprovedAsync(
+        public async Task SendBookingApprovedAsync(
             string email,
             string firstName,
             string venueName,
@@ -143,38 +108,20 @@ namespace VenueBookingSystem.Infrastructure.Email
             DateTime endTime,
             string bookingReference)
         {
-            _logger.LogInformation(
-                """
-                ============================================
-                BOOKING APPROVED
-                ============================================
-
-                Recipient: {Email}
-
-                Hello {FirstName},
-
-                Great news! Your booking has been approved by an administrator.
-
-                Booking Reference: {BookingReference}
-                Venue: {VenueName}
-                Start: {StartTime}
-                End: {EndTime}
-
-                Your booking is now confirmed.
-
-                ============================================
-                """,
-                email,
+            var subject = $"Booking approved: {venueName}";
+            var bodyHtml = BuildBookingEmailHtml(
+                "Booking approved",
                 firstName,
-                bookingReference,
+                $"Your booking has been approved.\nReference: {bookingReference}",
                 venueName,
-                startTime.ToString("f"),
-                endTime.ToString("f"));
+                startTime,
+                endTime,
+                bookingReference);
 
-            return Task.CompletedTask;
+            await SendSmtpEmailAsync(email, subject, bodyHtml);
         }
 
-        public Task SendBookingRejectedAsync(
+        public async Task SendBookingRejectedAsync(
             string email,
             string firstName,
             string venueName,
@@ -182,38 +129,24 @@ namespace VenueBookingSystem.Infrastructure.Email
             DateTime endTime,
             string reason)
         {
-            _logger.LogInformation(
-                """
-                ============================================
-                BOOKING REJECTED
-                ============================================
+            var subject = $"Booking rejected: {venueName}";
+            var bodyHtml = $"""
+                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+                    <h2 style="color: #b91c1c;">Booking rejected</h2>
+                    <p>Hello <strong>{firstName}</strong>,</p>
+                    <p>Unfortunately, your booking request has been rejected.</p>
+                    <div style="background: #fef2f2; border-left: 4px solid #dc2626; padding: 15px; margin: 15px 0; border-radius: 4px;">
+                        <p style="margin: 4px 0;"><strong>Venue:</strong> {venueName}</p>
+                        <p style="margin: 4px 0;"><strong>Requested Time:</strong> {startTime:f} - {endTime:f}</p>
+                        <p style="margin: 4px 0;"><strong>Reason:</strong> {reason}</p>
+                    </div>
+                </div>
+                """;
 
-                Recipient: {Email}
-
-                Hello {FirstName},
-
-                Unfortunately, your booking request has been rejected.
-
-                Venue: {VenueName}
-                Requested Time: {StartTime} - {EndTime}
-
-                Reason: {Reason}
-
-                You may submit a new booking request if needed.
-
-                ============================================
-                """,
-                email,
-                firstName,
-                venueName,
-                startTime.ToString("f"),
-                endTime.ToString("f"),
-                reason);
-
-            return Task.CompletedTask;
+            await SendSmtpEmailAsync(email, subject, bodyHtml);
         }
 
-        public Task SendBookingCancelledAsync(
+        public async Task SendBookingCancelledAsync(
             string email,
             string firstName,
             string venueName,
@@ -221,37 +154,20 @@ namespace VenueBookingSystem.Infrastructure.Email
             DateTime endTime,
             string bookingReference)
         {
-            _logger.LogInformation(
-                """
-                ============================================
-                BOOKING CANCELLED
-                ============================================
-
-                Recipient: {Email}
-
-                Hello {FirstName},
-
-                Your booking has been cancelled.
-
-                Booking Reference: {BookingReference}
-                Venue: {VenueName}
-                Original Time: {StartTime} - {EndTime}
-
-                The venue is now available for others to book.
-
-                ============================================
-                """,
-                email,
+            var subject = $"Booking cancelled: {venueName}";
+            var bodyHtml = BuildBookingEmailHtml(
+                "Booking cancelled",
                 firstName,
-                bookingReference,
+                $"Your booking has been cancelled.\nReference: {bookingReference}",
                 venueName,
-                startTime.ToString("f"),
-                endTime.ToString("f"));
+                startTime,
+                endTime,
+                bookingReference);
 
-            return Task.CompletedTask;
+            await SendSmtpEmailAsync(email, subject, bodyHtml);
         }
 
-        public Task SendBookingUpdatedAsync(
+        public async Task SendBookingUpdatedAsync(
             string email,
             string firstName,
             string venueName,
@@ -261,36 +177,22 @@ namespace VenueBookingSystem.Infrastructure.Email
             DateTime newEndTime,
             string bookingReference)
         {
-            _logger.LogInformation(
-                """
-                ============================================
-                BOOKING UPDATED
-                ============================================
+            var subject = $"Booking updated: {venueName}";
+            var bodyHtml = $"""
+                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+                    <h2 style="color: #4f46e5;">Booking updated</h2>
+                    <p>Hello <strong>{firstName}</strong>,</p>
+                    <p>Your booking has been updated.</p>
+                    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+                        <p style="margin: 4px 0;"><strong>Booking Reference:</strong> {bookingReference}</p>
+                        <p style="margin: 4px 0;"><strong>Venue:</strong> {venueName}</p>
+                        <p style="margin: 4px 0;"><strong>Previous Time:</strong> {oldStartTime:f} - {oldEndTime:f}</p>
+                        <p style="margin: 4px 0;"><strong>New Time:</strong> {newStartTime:f} - {newEndTime:f}</p>
+                    </div>
+                </div>
+                """;
 
-                Recipient: {Email}
-
-                Hello {FirstName},
-
-                Your booking has been updated.
-
-                Booking Reference: {BookingReference}
-                Venue: {VenueName}
-
-                Previous Time: {OldStartTime} - {OldEndTime}
-                New Time: {NewStartTime} - {NewEndTime}
-
-                ============================================
-                """,
-                email,
-                firstName,
-                bookingReference,
-                venueName,
-                oldStartTime.ToString("f"),
-                oldEndTime.ToString("f"),
-                newStartTime.ToString("f"),
-                newEndTime.ToString("f"));
-
-            return Task.CompletedTask;
+            await SendSmtpEmailAsync(email, subject, bodyHtml);
         }
 
         public async Task SendUpcomingBookingReminderAsync(
@@ -301,32 +203,7 @@ namespace VenueBookingSystem.Infrastructure.Email
             DateTime endTime,
             string purpose)
         {
-            _logger.LogInformation(
-                """
-                ============================================
-                UPCOMING BOOKING REMINDER (24h Notice)
-                ============================================
-
-                Recipient: {Email}
-
-                Hello {FirstName},
-
-                This is a friendly reminder for your upcoming room booking starting in 24 hours.
-
-                Venue: {VenueName}
-                Date & Time: {StartTime} - {EndTime}
-                Purpose: {Purpose}
-
-                ============================================
-                """,
-                email,
-                firstName,
-                venueName,
-                startTime.ToString("f"),
-                endTime.ToString("f"),
-                purpose);
-
-            var subject = $"⏰ Upcoming Room Booking Reminder: {venueName} at {startTime.ToString("g")}";
+            var subject = $"Upcoming room booking reminder: {venueName}";
             var bodyHtml = $"""
                 <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
                     <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
@@ -334,8 +211,8 @@ namespace VenueBookingSystem.Infrastructure.Email
                     <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
                     <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
                         <p style="margin: 4px 0;"><strong>Room:</strong> {venueName}</p>
-                        <p style="margin: 4px 0;"><strong>Start Time:</strong> {startTime.ToString("f")}</p>
-                        <p style="margin: 4px 0;"><strong>End Time:</strong> {endTime.ToString("f")}</p>
+                        <p style="margin: 4px 0;"><strong>Start Time:</strong> {startTime:f}</p>
+                        <p style="margin: 4px 0;"><strong>End Time:</strong> {endTime:f}</p>
                         <p style="margin: 4px 0;"><strong>Purpose:</strong> {purpose}</p>
                     </div>
                     <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
@@ -347,33 +224,73 @@ namespace VenueBookingSystem.Infrastructure.Email
             await SendSmtpEmailAsync(email, subject, bodyHtml);
         }
 
+        private static string BuildBookingEmailHtml(
+            string heading,
+            string firstName,
+            string intro,
+            string venueName,
+            DateTime startTime,
+            DateTime endTime,
+            string bookingReference)
+        {
+            return $"""
+                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+                    <h2 style="color: #4f46e5;">{heading}</h2>
+                    <p>Hello <strong>{firstName}</strong>,</p>
+                    <p>{intro.Replace("\n", "<br />")}</p>
+                    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+                        <p style="margin: 4px 0;"><strong>Booking Reference:</strong> {bookingReference}</p>
+                        <p style="margin: 4px 0;"><strong>Venue:</strong> {venueName}</p>
+                        <p style="margin: 4px 0;"><strong>Start Time:</strong> {startTime:f}</p>
+                        <p style="margin: 4px 0;"><strong>End Time:</strong> {endTime:f}</p>
+                    </div>
+                </div>
+                """;
+        }
+
         private async Task SendSmtpEmailAsync(string toEmail, string subject, string bodyHtml)
         {
-            if (string.IsNullOrWhiteSpace(_settings.SmtpServer) || string.IsNullOrWhiteSpace(_settings.Username))
+            if (string.IsNullOrWhiteSpace(_settings.SmtpServer))
             {
-                _logger.LogWarning("SMTP credentials not configured in appsettings.json. Email logged to system output.");
+                _logger.LogWarning(
+                    "SMTP is not configured. Email to {ToEmail} was not sent. Subject: {Subject}",
+                    toEmail,
+                    subject);
+                _logger.LogInformation("Email body: {BodyHtml}", bodyHtml);
                 return;
             }
 
             try
             {
-                using var mail = new System.Net.Mail.MailMessage();
-                mail.From = new System.Net.Mail.MailAddress(_settings.SenderEmail, _settings.SenderName);
-                mail.To.Add(toEmail);
-                mail.Subject = subject;
-                mail.Body = bodyHtml;
-                mail.IsBodyHtml = true;
+                using var mail = new MailMessage
+                {
+                    From = new MailAddress(_settings.SenderEmail, _settings.SenderName),
+                    Subject = subject,
+                    Body = bodyHtml,
+                    IsBodyHtml = true,
+                    SubjectEncoding = Encoding.UTF8,
+                    BodyEncoding = Encoding.UTF8
+                };
 
-                using var smtp = new System.Net.Mail.SmtpClient(_settings.SmtpServer, _settings.SmtpPort);
-                smtp.Credentials = new System.Net.NetworkCredential(_settings.Username, _settings.Password);
-                smtp.EnableSsl = _settings.EnableSsl;
+                mail.To.Add(toEmail);
+
+                using var smtp = new SmtpClient(_settings.SmtpServer, _settings.SmtpPort)
+                {
+                    EnableSsl = _settings.EnableSsl,
+                    UseDefaultCredentials = false
+                };
+
+                if (!string.IsNullOrWhiteSpace(_settings.Username))
+                {
+                    smtp.Credentials = new NetworkCredential(_settings.Username, _settings.Password);
+                }
 
                 await smtp.SendMailAsync(mail);
-                _logger.LogInformation("SMTP email sent successfully to {ToEmail}", toEmail);
+                _logger.LogInformation("Email sent successfully to {ToEmail} with subject {Subject}", toEmail, subject);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to send SMTP email to {ToEmail}", toEmail);
+                _logger.LogError(ex, "Failed to send SMTP email to {ToEmail} with subject {Subject}", toEmail, subject);
             }
         }
     }
