@@ -16,6 +16,8 @@ using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Infrastructure.Common.Settings;
 using VenueBookingSystem.Infrastructure.Services;
 using VenueBookingSystem.Api.Services;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using VenueBookingSystem.Api.HealthChecks;
 using VenueBookingSystem.Api.HealthChecks;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
