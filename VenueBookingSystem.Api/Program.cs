@@ -16,6 +16,8 @@ using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Infrastructure.Common.Settings;
 using VenueBookingSystem.Infrastructure.Services;
 using VenueBookingSystem.Api.Services;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using VenueBookingSystem.Api.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -120,6 +122,13 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddHostedService<BookingReminderBackgroundService>();
 
+// Caching & Health Checks
+builder.Services.AddMemoryCache();
+builder.Services.AddHealthChecks()
+    .AddCheck<ApiHealthCheck>("api", tags: new[] { "api", "ready" })
+    .AddCheck<DatabaseHealthCheck>("database", tags: new[] { "db", "ready" })
+    .AddCheck<CacheHealthCheck>("cache", tags: new[] { "cache", "ready" });
+
 // JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()
     ?? throw new InvalidOperationException("JwtSettings configuration is missing.");
@@ -202,6 +211,15 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = HealthReportResponse.WriteCustomHealthReportResponse
+});
+app.MapHealthChecks("/api/health", new HealthCheckOptions
+{
+    ResponseWriter = HealthReportResponse.WriteCustomHealthReportResponse
+});
 
 app.MapControllers();
 
