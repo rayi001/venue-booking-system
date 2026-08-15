@@ -18,13 +18,11 @@ using VenueBookingSystem.Infrastructure.Services;
 using VenueBookingSystem.Api.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using VenueBookingSystem.Api.HealthChecks;
-using VenueBookingSystem.Api.HealthChecks;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers()
+builder.Services.AddControllersWithViews()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
@@ -228,5 +226,9 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 });
 
 app.MapControllers();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapFallbackToFile("index.html");
 
 app.Run();
