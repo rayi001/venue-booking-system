@@ -670,13 +670,21 @@ async function checkRoomAvailability() {
     }
 }
 
+function toggleRecurringBookingOptions(isRecurring) {
+    const optionsBox = document.getElementById('recurring-booking-options');
+    if (optionsBox) {
+        optionsBox.style.display = isRecurring ? 'block' : 'none';
+    }
+}
+
 async function confirmBooking() {
     if (!currentVenueForBooking) return;
 
-    const start = document.getElementById('booking-start-time').value;
-    const end = document.getElementById('booking-end-time').value;
+    const start = document.getElementById('booking-start-time')?.value || document.getElementById('booking-start')?.value;
+    const end = document.getElementById('booking-end-time')?.value || document.getElementById('booking-end')?.value;
     const purpose = document.getElementById('booking-purpose').value.trim();
     const docType = document.getElementById('booking-doc-type')?.value || 'Academic Lecture';
+    const isRecurring = document.getElementById('booking-is-recurring')?.checked || false;
 
     if (!start || !end) {
         showToast('Please specify valid booking start and end times.', 'warning');
@@ -689,6 +697,49 @@ async function confirmBooking() {
     }
 
     try {
+        if (isRecurring) {
+            const repeatWeeks = parseInt(document.getElementById('booking-repeat-weeks')?.value || '12', 10);
+            const startDt = new Date(start);
+            const endDt = new Date(start);
+            endDt.setDate(endDt.getDate() + (repeatWeeks * 7));
+
+            const startTimeStr = startDt.toTimeString().split(' ')[0]; // HH:mm:ss
+            const endTimeDt = new Date(end);
+            const endTimeStr = endTimeDt.toTimeString().split(' ')[0]; // HH:mm:ss
+            const dayOfWeek = startDt.getDay(); // 0=Sun, 1=Mon...
+
+            const payload = {
+                venueId: currentVenueForBooking.id,
+                startDate: startDt.toISOString(),
+                endDate: endDt.toISOString(),
+                startTime: startTimeStr,
+                endTime: endTimeStr,
+                dayOfWeek: dayOfWeek,
+                purpose: purpose,
+                documentType: docType,
+                requiredFeatureIds: []
+            };
+
+            const res = await fetch(`${API_BASE}/Booking/recurring`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify(payload)
+            });
+
+            const data = await parseJsonResponse(res);
+            if (!res.ok) throw new Error(data.message || 'Recurring booking creation failed.');
+
+            let msg = `Successfully created ${data.totalBookingsCreated} weekly recurring bookings!`;
+            if (data.skippedDates && data.skippedDates.length > 0) {
+                msg += ` (${data.skippedDates.length} conflicting dates skipped)`;
+            }
+
+            showToast(msg, 'success');
+            closeModal('booking-modal');
+            if (state.activeTab === 'my-bookings-tab') loadMyBookings();
+            return;
+        }
+
         const res = await fetch(`${API_BASE}/Booking`, {
             method: 'POST',
             headers: getAuthHeaders(),
@@ -1073,6 +1124,7 @@ async function loadAdminStats() {
 
 function formatPurposeHtml(b) {
     const docBadge = `<span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px; margin-bottom: 4px; display: inline-block;">${b.documentType || 'Academic Lecture'}</span>`;
+    const recurringBadge = b.isRecurring ? `<span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px; margin-bottom: 4px; margin-left: 4px; display: inline-block; background: rgba(99, 102, 241, 0.2); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.4);">🔄 Recurring (Series)</span>` : '';
     
     let mainPurpose = b.purpose || '';
     let noteHtml = '';
@@ -1093,7 +1145,7 @@ function formatPurposeHtml(b) {
 
     return `
         <div>
-            <div>${docBadge}</div>
+            <div>${docBadge}${recurringBadge}</div>
             <div style="color: var(--text-main); font-weight: 500; font-size: 0.88rem;">${mainPurpose || 'General Room Reservation'}</div>
             ${noteHtml}
             ${docLink}

@@ -58,7 +58,8 @@ namespace VenueBookingSystem.Api.Controllers
                     u.LastName,
                     u.RoleId,
                     RoleName = u.Role?.Name ?? (u.RoleId == 1 ? "Administrator" : "Lecturer"),
-                    u.IsActive
+                    u.IsActive,
+                    u.IsEmailVerified
                 });
 
                 return Ok(dtos);
@@ -234,6 +235,36 @@ namespace VenueBookingSystem.Api.Controllers
                 {
                     message = ex.Message
                 });
+            }
+        }
+
+        [Authorize(Roles = "Administrator")]
+        [HttpPost("/api/admin/users/{id}/verify-email")]
+        [HttpPost("/api/users/{id}/verify-email")]
+        [HttpPost("{id}/verify-email")]
+        public async Task<IActionResult> AdminVerifyEmail(Guid id)
+        {
+            try
+            {
+                var adminUserId = CurrentUserId != Guid.Empty ? CurrentUserId : (Guid?)null;
+                var user = await _userService.VerifyUserEmailAsync(id, adminUserId);
+
+                return Ok(new
+                {
+                    user.Id,
+                    user.Email,
+                    user.FirstName,
+                    user.LastName,
+                    user.RoleId,
+                    RoleName = user.Role?.Name ?? (user.RoleId == 1 ? "Administrator" : "Lecturer"),
+                    user.IsActive,
+                    user.IsEmailVerified,
+                    message = "User email verified successfully by Administrator."
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
             }
         }
 
