@@ -109,9 +109,35 @@
                 <select id="booking-doc-type" class="form-select"></select>
             </div>
 
-            <div class="form-group" style="margin-bottom: 1.5rem;">
+            <div class="form-group" style="margin-bottom: 1rem;">
                 <label class="form-label">Document URL (PDF / Approval Request Link)</label>
                 <input type="url" id="booking-doc-url" class="form-input" placeholder="https://university.edu/docs/approval-request.pdf">
+            </div>
+
+            <!-- Recurring Schedule Option -->
+            <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2); padding: 12px; border-radius: 8px; margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; color: var(--accent-primary);">
+                    <input type="checkbox" id="booking-is-recurring" onchange="toggleRecurringBookingOptions(this.checked)">
+                    <span>🔄 Schedule as Recurring Booking (e.g. Weekly Series)</span>
+                </label>
+
+                <div id="recurring-booking-options" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.15);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Duration (Number of Weeks)</label>
+                            <input type="number" id="booking-repeat-weeks" class="form-input" value="12" min="2" max="24">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Repeat Frequency</label>
+                            <select id="booking-repeat-frequency" class="form-select" disabled>
+                                <option value="weekly" selected>Weekly (Every Week)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 4px;">
+                        Reserves the same venue room at this time slot for the specified number of weeks in a single transaction.
+                    </span>
+                </div>
             </div>
 
             <button type="submit" id="submit-booking-btn" class="btn-primary" style="width: 100%;">Confirm & Submit Booking</button>
