@@ -231,5 +231,22 @@ namespace VenueBookingSystem.Application.Services
             await _userRepository
                 .DeleteAsync(user);
         }
+
+        public async Task<User> VerifyUserEmailAsync(
+            Guid userId,
+            Guid? adminUserId = null)
+        {
+            var user = await GetUserByIdAsync(userId);
+            user.IsEmailVerified = true;
+            user.VerifiedAt = DateTime.UtcNow;
+            if (adminUserId.HasValue)
+            {
+                user.VerifiedBy = adminUserId.Value;
+            }
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _userRepository.UpdateAsync(user);
+            return user;
+        }
     }
 }

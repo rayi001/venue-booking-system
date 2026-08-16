@@ -44,5 +44,9 @@ namespace VenueBookingSystem.Application.Interfaces
 
         Task DeleteUserAsync(
             Guid userId);
+
+        Task<User> VerifyUserEmailAsync(
+            Guid userId,
+            Guid? adminUserId = null);
     }
 }
