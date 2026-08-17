@@ -1,0 +1,15 @@
+@model VenueBookingSystem.Web.Models.MyBookingsViewModel
+@{
+    ViewData["Title"] = "My Reservations - AIS Venue Booking System";
+}
+
+<main class="container">
+    <div class="hero-banner">
+        <h1 class="hero-title">My Room Reservations</h1>
+        <p class="hero-sub">Manage your active, upcoming, and past booking requests.</p>
+    </div>
+
+    @await Html.PartialAsync("_MyBookingsTab")
+</main>
+
+@await Html.PartialAsync("_Modals")

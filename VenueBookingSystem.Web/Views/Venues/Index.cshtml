@@ -1,0 +1,15 @@
+@model VenueBookingSystem.Web.Models.VenueCatalogViewModel
+@{
+    ViewData["Title"] = "Room Catalog - AIS Venue Booking System";
+}
+
+<main class="container">
+    <div class="hero-banner">
+        <h1 class="hero-title">Auckland Institute of Studies - Room Directory</h1>
+        <p class="hero-sub">Explore campus lecture halls, computer labs, tutorial rooms, and auditorium facilities.</p>
+    </div>
+
+    @await Html.PartialAsync("_VenuesTab")
+</main>
+
+@await Html.PartialAsync("_Modals")

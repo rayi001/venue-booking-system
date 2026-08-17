@@ -18,14 +18,15 @@
 
     <!-- Header Navbar -->
     <header class="navbar">
-        <a href="#" class="brand" onclick="switchTab('venues-tab')">
-            🏛️ AIS Venue Booking
+        <a asp-controller="Home" asp-action="Index" class="brand" onclick="switchTab('venues-tab'); return false;">
+            <img src="~/images/ais-shield.png" alt="AIS Shield" style="height: 32px; width: auto; vertical-align: middle; margin-right: 6px;">
+            <span>AIS - Venue Booking System</span>
         </a>
         <div class="nav-links">
-            <button class="nav-btn active" onclick="switchTab('venues-tab')">🔍 Explore Rooms</button>
-            <button class="nav-btn" onclick="switchTab('timetable-export-tab')">📅 Export Timetable</button>
-            <button class="nav-btn" onclick="switchTab('my-bookings-tab')">📅 My Bookings</button>
-            <button class="nav-btn" id="admin-tab-btn" style="display: none;" onclick="switchTab('admin-tab')">⚙️ Admin Portal</button>
+            <a asp-controller="Venues" asp-action="Index" class="nav-btn active" onclick="switchTab('venues-tab'); return false;">🔍 Explore Rooms</a>
+            <a asp-controller="Home" asp-action="Index" class="nav-btn" onclick="switchTab('timetable-export-tab'); return false;">📅 Export Timetable</a>
+            <a asp-controller="Bookings" asp-action="MyBookings" class="nav-btn" onclick="switchTab('my-bookings-tab'); return false;">📅 My Bookings</a>
+            <a asp-controller="Admin" asp-action="Dashboard" class="nav-btn" id="admin-tab-btn" style="display: none;" onclick="switchTab('admin-tab'); return false;">⚙️ Admin Portal</a>
             
             <div id="user-pill" class="user-pill" style="display: none;"></div>
             
