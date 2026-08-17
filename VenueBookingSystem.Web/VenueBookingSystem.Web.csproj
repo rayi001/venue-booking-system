@@ -6,4 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\VenueBookingSystem.Application\VenueBookingSystem.Application.csproj" />
+    <ProjectReference Include="..\VenueBookingSystem.Domain\VenueBookingSystem.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -74,6 +74,70 @@
                     <tbody id="admin-bookings-tbody"></tbody>
                 </table>
             </div>
+        <!-- Resource Utilization & Space Optimization Report -->
+        <div class="filter-card" style="margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h3 style="margin-bottom: 0.3rem;">📊 Resource Utilization & Space Optimization Report</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Analyze classroom utilization rates %, campus peak hours distribution, and reservation cancellation frequencies.</p>
+                </div>
+                <button class="btn-outline" style="font-size: 0.85rem;" onclick="downloadUtilizationReportCsv()">📥 Export Utilization Report (CSV)</button>
+            </div>
+
+            <!-- Report KPI Cards Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Avg Campus Room Utilization</div>
+                    <div id="util-avg-rate" style="font-size: 2rem; font-weight: 800; color: #818cf8; margin-top: 4px;">0%</div>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Busiest Peak Hour Slot</div>
+                    <div id="util-peak-hour" style="font-size: 1.4rem; font-weight: 800; color: #f59e0b; margin-top: 8px;">09:00 - 10:00</div>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Cancellation Frequency Rate</div>
+                    <div id="util-cancel-rate" style="font-size: 2rem; font-weight: 800; color: #ef4444; margin-top: 4px;">0%</div>
+                </div>
+            </div>
+
+            <!-- Tables Grid: Room Utilization Rates + Peak Hours Breakdown -->
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; margin-bottom: 1rem;">
+                <div>
+                    <h4 style="font-size: 0.95rem; margin-bottom: 0.8rem; color: var(--accent-primary);">🏛️ Room Utilization Rates</h4>
+                    <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                        <table class="data-table" style="font-size: 0.85rem;">
+                            <thead>
+                                <tr>
+                                    <th>Room Name & Code</th>
+                                    <th>Location</th>
+                                    <th>Booked Hours</th>
+                                    <th>Utilization Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="util-rooms-tbody">
+                                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Loading report data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h4 style="font-size: 0.95rem; margin-bottom: 0.8rem; color: var(--accent-warning);">⏰ Peak Hours Distribution</h4>
+                    <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                        <table class="data-table" style="font-size: 0.85rem;">
+                            <thead>
+                                <tr>
+                                    <th>Hour Slot</th>
+                                    <th>Bookings</th>
+                                    <th>Share %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="util-peaks-tbody">
+                                <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Loading peak slots...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- System Health Monitoring (DevOps) -->
