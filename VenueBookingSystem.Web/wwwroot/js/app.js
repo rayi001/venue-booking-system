@@ -1865,3 +1865,60 @@ function downloadUtilizationReportCsv() {
     document.body.removeChild(link);
     showToast('Utilization report downloaded successfully!', 'success');
 }
+
+async function loadDailyVenueAvailability(forceRefresh = false) {
+    const dateInput = document.getElementById('avail-cache-date');
+    if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+    }
+    const selectedDate = dateInput?.value || new Date().toISOString().slice(0, 10);
+
+    try {
+        const res = await fetch(`${API_BASE}/Venue/availability?date=${selectedDate}&forceRefresh=${forceRefresh}`);
+        if (!res.ok) return;
+        const data = await parseJsonResponse(res);
+
+        const badge = document.getElementById('cache-badge');
+        const avgPctEl = document.getElementById('avail-avg-pct');
+        const totalVenuesEl = document.getElementById('avail-total-venues');
+        const cacheTimeEl = document.getElementById('avail-cache-time');
+
+        if (data.venueStatuses && data.venueStatuses.length > 0) {
+            const totalPct = data.venueStatuses.reduce((acc, v) => acc + v.availabilityPercentage, 0);
+            const avgPct = Math.round((totalPct / data.venueStatuses.length) * 10) / 10;
+            if (avgPctEl) avgPctEl.innerText = `${avgPct}%`;
+        } else {
+            if (avgPctEl) avgPctEl.innerText = '100%';
+        }
+
+        if (totalVenuesEl) totalVenuesEl.innerText = data.totalVenues || 0;
+
+        if (badge) {
+            if (data.isCached) {
+                badge.className = 'badge badge-success';
+                badge.style.background = 'rgba(16, 185, 129, 0.15)';
+                badge.style.color = '#34d399';
+                badge.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+                badge.innerText = '🟢 In-Memory Cached (Fast)';
+            } else {
+                badge.className = 'badge badge-warning';
+                badge.style.background = 'rgba(99, 102, 241, 0.15)';
+                badge.style.color = '#818cf8';
+                badge.style.border = '1px solid rgba(99, 102, 241, 0.3)';
+                badge.innerText = '⚡ Live Database Query (Cached)';
+            }
+        }
+
+        if (cacheTimeEl) {
+            const cachedTimeStr = new Date(data.cachedAt).toLocaleTimeString();
+            cacheTimeEl.innerText = `${data.isCached ? 'Cached' : 'Refreshed'} at ${cachedTimeStr}`;
+        }
+    } catch (err) {
+        console.error('Error loading daily venue availability:', err);
+    }
+}
+
+function refreshDailyVenueAvailabilityCache() {
+    loadDailyVenueAvailability(true);
+    showToast('In-memory daily availability cache refreshed!', 'success');
+}
