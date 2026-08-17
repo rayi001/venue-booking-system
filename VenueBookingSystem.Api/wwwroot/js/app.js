@@ -977,6 +977,7 @@ async function loadAdminDashboard() {
     loadAllBookingsAdmin();
     loadAdminRoomsTable();
     loadAuditLogs();
+    loadUtilizationReport();
 }
 
 async function loadDocumentTypes() {
@@ -1754,4 +1755,113 @@ function debounce(func, wait) {
         clearTimeout(timeout);
         timeout = setTimeout(later, wait);
     };
+}
+
+function filterRoomCatalogTable() {
+    const query = (document.getElementById('catalog-room-search')?.value || '').toLowerCase().trim();
+    const tbody = document.getElementById('catalog-table-body');
+    if (!tbody) return;
+
+    const rows = tbody.getElementsByTagName('tr');
+    for (let i = 0; i < rows.length; i++) {
+        const rowText = rows[i].innerText.toLowerCase();
+        if (!query || rowText.includes(query)) {
+            rows[i].style.display = '';
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+}
+
+let currentUtilizationReport = null;
+
+async function loadUtilizationReport() {
+    try {
+        const res = await fetch(`${API_BASE}/Booking/utilization-report`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const report = await parseJsonResponse(res);
+        currentUtilizationReport = report;
+
+        const avgUtilEl = document.getElementById('util-avg-rate');
+        const peakHourEl = document.getElementById('util-peak-hour');
+        const cancelRateEl = document.getElementById('util-cancel-rate');
+
+        if (avgUtilEl) avgUtilEl.innerText = `${report.overallAverageUtilizationPercentage}%`;
+        if (peakHourEl) peakHourEl.innerText = report.busiestPeakHour || '09:00 - 10:00';
+        if (cancelRateEl) cancelRateEl.innerText = `${report.overallCancellationRatePercentage}%`;
+
+        const roomsTbody = document.getElementById('util-rooms-tbody');
+        if (roomsTbody && report.roomUtilization) {
+            if (report.roomUtilization.length === 0) {
+                roomsTbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No room utilization data available.</td></tr>`;
+            } else {
+                roomsTbody.innerHTML = report.roomUtilization.map(ru => `
+                    <tr>
+                        <td><strong>${ru.venueName}</strong> (${ru.venueCode})</td>
+                        <td>${ru.location}</td>
+                        <td>${ru.totalHoursBooked} hrs (${ru.totalBookings} bookings)</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="flex: 1; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="width: ${Math.min(100, ru.utilizationPercentage)}%; background: ${ru.utilizationPercentage > 50 ? '#10b981' : ru.utilizationPercentage > 20 ? '#6366f1' : '#f59e0b'}; height: 100%;"></div>
+                                </div>
+                                <span style="font-weight: 700; font-size: 0.82rem;">${ru.utilizationPercentage}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        const peaksTbody = document.getElementById('util-peaks-tbody');
+        if (peaksTbody && report.peakHours) {
+            if (report.peakHours.length === 0) {
+                peaksTbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No peak slots data.</td></tr>`;
+            } else {
+                peaksTbody.innerHTML = report.peakHours.map(ph => `
+                    <tr>
+                        <td><strong>${ph.hourSlot}</strong></td>
+                        <td>${ph.bookingCount} bookings</td>
+                        <td><span class="badge badge-success" style="background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.3);">${ph.percentageOfTotalBookings}%</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+    } catch (err) {
+        console.error('Error loading utilization report:', err);
+    }
+}
+
+function downloadUtilizationReportCsv() {
+    if (!currentUtilizationReport || !currentUtilizationReport.roomUtilization) {
+        showToast('Utilization report data is not available.', 'warning');
+        return;
+    }
+
+    let csvContent = 'data:text/csv;charset=utf-8,';
+    csvContent += 'AIS VENUE BOOKING SYSTEM - RESOURCE UTILIZATION & SPACE OPTIMIZATION REPORT\n';
+    csvContent += `Overall Campus Avg Utilization,${currentUtilizationReport.overallAverageUtilizationPercentage}%\n`;
+    csvContent += `Busiest Peak Hour Slot,${currentUtilizationReport.busiestPeakHour}\n`;
+    csvContent += `Cancellation Rate,${currentUtilizationReport.overallCancellationRatePercentage}%\n\n`;
+
+    csvContent += 'ROOM UTILIZATION RATES\n';
+    csvContent += 'Venue Name,Code,Location,Capacity,Total Bookings,Total Hours Booked,Utilization Rate (%)\n';
+    currentUtilizationReport.roomUtilization.forEach(ru => {
+        csvContent += `"${ru.venueName}","${ru.venueCode}","${ru.location}",${ru.capacity},${ru.totalBookings},${ru.totalHoursBooked},${ru.utilizationPercentage}%\n`;
+    });
+
+    csvContent += '\nCAMPUS PEAK HOURS DISTRIBUTION\n';
+    csvContent += 'Hour Slot,Booking Count,Percentage Share (%)\n';
+    currentUtilizationReport.peakHours.forEach(ph => {
+        csvContent += `"${ph.hourSlot}",${ph.bookingCount},${ph.percentageOfTotalBookings}%\n`;
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `resource_utilization_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Utilization report downloaded successfully!', 'success');
 }

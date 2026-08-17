@@ -751,6 +751,115 @@ namespace VenueBookingSystem.Infrastructure.Services
             return true;
         }
 
+        public async Task<UtilizationReportDto> GetUtilizationReportAsync()
+        {
+            var venues = await _context.Venues.ToListAsync();
+            var allBookings = await _context.Bookings.Include(b => b.Venue).ToListAsync();
+
+            const double standardOperatingHoursPerMonth = 360.0;
+
+            var venueUtilizationList = new List<VenueUtilizationDto>();
+            foreach (var v in venues)
+            {
+                var venueBookings = allBookings.Where(b => b.VenueId == v.Id && b.Status == "Confirmed").ToList();
+                double totalHours = 0;
+                foreach (var b in venueBookings)
+                {
+                    var duration = (b.EndTime - b.StartTime).TotalHours;
+                    if (duration > 0) totalHours += duration;
+                }
+
+                double utilPercent = Math.Min(100.0, Math.Round((totalHours / standardOperatingHoursPerMonth) * 100.0, 1));
+                if (venueBookings.Count > 0 && totalHours > 0 && utilPercent == 0) utilPercent = 1.0;
+
+                venueUtilizationList.Add(new VenueUtilizationDto
+                {
+                    VenueId = v.Id,
+                    VenueName = v.Name,
+                    VenueCode = v.Code,
+                    Location = v.Location,
+                    Capacity = v.Capacity,
+                    TotalBookings = venueBookings.Count,
+                    TotalHoursBooked = Math.Round(totalHours, 1),
+                    UtilizationPercentage = utilPercent
+                });
+            }
+
+            venueUtilizationList = venueUtilizationList.OrderByDescending(vu => vu.UtilizationPercentage).ToList();
+
+            var hourlyDistribution = new Dictionary<int, int>();
+            for (int h = 8; h <= 18; h++) hourlyDistribution[h] = 0;
+
+            var confirmedBookings = allBookings.Where(b => b.Status == "Confirmed").ToList();
+            foreach (var b in confirmedBookings)
+            {
+                int startHour = b.StartTime.Hour;
+                int endHour = b.EndTime.Hour;
+                if (endHour <= startHour) endHour = startHour + 1;
+
+                for (int h = startHour; h < endHour; h++)
+                {
+                    if (hourlyDistribution.ContainsKey(h))
+                    {
+                        hourlyDistribution[h]++;
+                    }
+                }
+            }
+
+            int totalConfirmedCount = Math.Max(1, confirmedBookings.Count);
+            var peakHoursList = new List<PeakHourDto>();
+            string busiestSlot = "09:00 - 10:00";
+            int maxCount = -1;
+
+            foreach (var kvp in hourlyDistribution.OrderBy(k => k.Key))
+            {
+                string slotLabel = $"{kvp.Key:D2}:00 - {(kvp.Key + 1):D2}:00";
+                double pct = Math.Round(((double)kvp.Value / totalConfirmedCount) * 100.0, 1);
+                peakHoursList.Add(new PeakHourDto
+                {
+                    HourSlot = slotLabel,
+                    BookingCount = kvp.Value,
+                    PercentageOfTotalBookings = pct
+                });
+
+                if (kvp.Value > maxCount)
+                {
+                    maxCount = kvp.Value;
+                    busiestSlot = slotLabel;
+                }
+            }
+
+            int totalBookingsCount = allBookings.Count;
+            int cancelledCount = allBookings.Count(b => b.Status == "Cancelled");
+            int pendingCount = allBookings.Count(b => b.Status == "Pending");
+            int confirmedCount = allBookings.Count(b => b.Status == "Confirmed");
+
+            double cancelRatePct = totalBookingsCount > 0
+                ? Math.Round(((double)cancelledCount / totalBookingsCount) * 100.0, 1)
+                : 0.0;
+
+            double overallAvgUtil = venueUtilizationList.Count > 0
+                ? Math.Round(venueUtilizationList.Average(v => v.UtilizationPercentage), 1)
+                : 0.0;
+
+            return new UtilizationReportDto
+            {
+                OverallAverageUtilizationPercentage = overallAvgUtil,
+                BusiestPeakHour = busiestSlot,
+                OverallCancellationRatePercentage = cancelRatePct,
+                RoomUtilization = venueUtilizationList,
+                PeakHours = peakHoursList,
+                CancellationStats = new CancellationStatsDto
+                {
+                    TotalBookings = totalBookingsCount,
+                    ConfirmedCount = confirmedCount,
+                    CancelledCount = cancelledCount,
+                    PendingCount = pendingCount,
+                    CancellationRatePercentage = cancelRatePct
+                }
+            };
+        }
+
         private static BookingDto MapToBookingDto(Booking b)
         {
             return new BookingDto
