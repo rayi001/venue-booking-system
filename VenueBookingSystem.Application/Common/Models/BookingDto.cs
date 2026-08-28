@@ -66,6 +66,44 @@ namespace VenueBookingSystem.Application.Common.Models
         public int BookingCount { get; set; }
     }
 
+    public class UtilizationReportDto
+    {
+        public double OverallAverageUtilizationPercentage { get; set; }
+        public string BusiestPeakHour { get; set; } = string.Empty;
+        public double OverallCancellationRatePercentage { get; set; }
+        public List<VenueUtilizationDto> RoomUtilization { get; set; } = new();
+        public List<PeakHourDto> PeakHours { get; set; } = new();
+        public CancellationStatsDto CancellationStats { get; set; } = new();
+    }
+
+    public class VenueUtilizationDto
+    {
+        public Guid VenueId { get; set; }
+        public string VenueName { get; set; } = string.Empty;
+        public string VenueCode { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public int Capacity { get; set; }
+        public int TotalBookings { get; set; }
+        public double TotalHoursBooked { get; set; }
+        public double UtilizationPercentage { get; set; }
+    }
+
+    public class PeakHourDto
+    {
+        public string HourSlot { get; set; } = string.Empty;
+        public int BookingCount { get; set; }
+        public double PercentageOfTotalBookings { get; set; }
+    }
+
+    public class CancellationStatsDto
+    {
+        public int TotalBookings { get; set; }
+        public int ConfirmedCount { get; set; }
+        public int CancelledCount { get; set; }
+        public int PendingCount { get; set; }
+        public double CancellationRatePercentage { get; set; }
+    }
+
     public class UpdateBookingRequest
     {
         public DateTime StartTime { get; set; }

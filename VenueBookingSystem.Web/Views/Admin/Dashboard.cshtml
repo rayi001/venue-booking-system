@@ -1,0 +1,15 @@
+@model VenueBookingSystem.Web.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Control Portal - AIS Venue Booking System";
+}
+
+<main class="container">
+    <div class="hero-banner">
+        <h1 class="hero-title">System Administration & Operations</h1>
+        <p class="hero-sub">Manage user accounts, venue catalogs, booking approvals, audit logs, and utilization reports.</p>
+    </div>
+
+    @await Html.PartialAsync("_AdminTab")
+</main>
+
+@await Html.PartialAsync("_Modals")

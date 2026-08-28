@@ -538,55 +538,89 @@ function getRoomDefaultImage(venue) {
 }
 
 function renderVenues() {
-    const grid = document.getElementById('room-grid');
-    if (!grid) return;
+    const grid = document.getElementById('venues-grid') || document.getElementById('room-grid');
+    if (grid) {
+        if (!state.venues || state.venues.length === 0) {
+            grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">No rooms match your filter criteria. Try adjusting your search filters.</div>`;
+        } else {
+            grid.innerHTML = state.venues.map(v => {
+                const coverImg = getRoomDefaultImage(v);
+                const imgCount = v.imageUrls ? v.imageUrls.length : 0;
 
-    if (state.venues.length === 0) {
-        grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">No rooms match your filter criteria. Try adjusting your search filters.</div>`;
+                return `
+                <div class="room-card">
+                    <div style="position: relative; height: 160px; margin: -1.2rem -1.2rem 1rem -1.2rem; border-radius: 12px 12px 0 0; overflow: hidden; background: #000;">
+                        <img src="${coverImg}" alt="${v.name}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        
+                        <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;">
+                            ${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Available</span>'}
+                        </div>
+
+                        ${imgCount > 0 ? `
+                        <button onclick="openGalleryLightbox('${v.id}')" style="position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); color: #fff; border: 1px solid var(--border-color); border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                            📷 ${imgCount} Photo${imgCount > 1 ? 's' : ''}
+                        </button>` : ''}
+                    </div>
+
+                    <div>
+                        <div class="room-header">
+                            <div class="room-name">${v.name}</div>
+                            <div class="room-code">${v.code}</div>
+                        </div>
+                        <div class="room-meta">
+                            <span>📍 ${v.location}</span>
+                            <span>👥 Cap: ${v.capacity}</span>
+                            <span>🏢 ${v.type}</span>
+                        </div>
+                        <div class="room-tags" style="margin-top: 0.5rem;">
+                            ${v.features ? v.features.map(f => `<span class="feature-pill">⚙️ ${f.name}</span>`).join('') : ''}
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; display: flex; gap: 8px;">
+                        ${imgCount > 0 ? `<button class="btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openGalleryLightbox('${v.id}')">📷 Gallery</button>` : ''}
+                        <button class="btn-primary" style="flex: 1;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+                            📅 Book Room
+                        </button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+    }
+
+    renderCatalogDirectoryTable();
+}
+
+function renderCatalogDirectoryTable() {
+    const tbody = document.getElementById('catalog-table-body');
+    if (!tbody) return;
+
+    if (!state.venues || state.venues.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No classroom records match your filter.</td></tr>`;
         return;
     }
 
-    grid.innerHTML = state.venues.map(v => {
-        const coverImg = getRoomDefaultImage(v);
-        const imgCount = v.imageUrls ? v.imageUrls.length : 0;
+    const isAdmin = state.user && (state.user.roleName === 'Administrator' || state.user.role === 'Administrator');
 
-        return `
-        <div class="room-card">
-            <div style="position: relative; height: 160px; margin: -1.2rem -1.2rem 1rem -1.2rem; border-radius: 12px 12px 0 0; overflow: hidden; background: #000;">
-                <img src="${coverImg}" alt="${v.name}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                
-                <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;">
-                    ${v.isUnderMaintenance ? '<span class="badge badge-danger">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Available</span>'}
+    tbody.innerHTML = state.venues.map(v => `
+        <tr>
+            <td><strong>${escapeHtml(v.name)}</strong></td>
+            <td><code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-primary);">${escapeHtml(v.code)}</code></td>
+            <td>${escapeHtml(v.location)}</td>
+            <td><strong>${v.capacity}</strong> seats</td>
+            <td><span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px;">${escapeHtml(v.type)}</span></td>
+            <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Active</span>'}</td>
+            <td>
+                <div style="display: flex; gap: 6px;">
+                    <button class="btn-primary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+                        📅 Book
+                    </button>
+                    ${isAdmin ? `
+                        <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditRoomModal('${v.id}')">✏️ Edit</button>
+                    ` : ''}
                 </div>
-
-                ${imgCount > 0 ? `
-                <button onclick="openGalleryLightbox('${v.id}')" style="position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); color: #fff; border: 1px solid var(--border-color); border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
-                    📷 ${imgCount} Photo${imgCount > 1 ? 's' : ''}
-                </button>` : ''}
-            </div>
-
-            <div>
-                <div class="room-header">
-                    <div class="room-name">${v.name}</div>
-                    <div class="room-code">${v.code}</div>
-                </div>
-                <div class="room-meta">
-                    <span>📍 ${v.location}</span>
-                    <span>👥 Cap: ${v.capacity}</span>
-                    <span>🏢 ${v.type}</span>
-                </div>
-                <div class="room-tags" style="margin-top: 0.5rem;">
-                    ${v.features.map(f => `<span class="feature-pill">⚙️ ${f.name}</span>`).join('')}
-                </div>
-            </div>
-            <div style="margin-top: 1rem; display: flex; gap: 8px;">
-                ${imgCount > 0 ? `<button class="btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openGalleryLightbox('${v.id}')">📷 Gallery</button>` : ''}
-                <button class="btn-primary" style="flex: 1;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
-                    📅 Book Room
-                </button>
-            </div>
-        </div>
-    `}).join('');
+            </td>
+        </tr>
+    `).join('');
 }
 
 // Open Booking Modal & Check Availability
@@ -977,6 +1011,7 @@ async function loadAdminDashboard() {
     loadAllBookingsAdmin();
     loadAdminRoomsTable();
     loadAuditLogs();
+    loadUtilizationReport();
 }
 
 async function loadDocumentTypes() {
@@ -1155,16 +1190,22 @@ function formatPurposeHtml(b) {
 
 async function loadAllBookingsAdmin() {
     try {
-        const res = await fetch(`${API_BASE}/Booking/all`, { headers: getAuthHeaders() });
-        const bookings = await parseJsonResponse(res);
+        const res = await fetch(`${API_BASE}/Booking/all?pageSize=100`, { headers: getAuthHeaders() });
+        const data = await parseJsonResponse(res);
+        const bookings = Array.isArray(data) ? data : (data.items || []);
         state.allBookings = bookings;
         const tbody = document.getElementById('admin-bookings-tbody');
         if (!tbody) return;
 
+        if (bookings.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No reservation records found in database.</td></tr>`;
+            return;
+        }
+
         tbody.innerHTML = bookings.map(b => `
             <tr>
-                <td><strong>${b.userName}</strong><br><small style="color: var(--text-muted);">${b.userEmail}</small></td>
-                <td><strong>${b.venueName}</strong><br><small style="color: var(--text-muted);">${b.venueCode}</small></td>
+                <td><strong>${escapeHtml(b.userName || '')}</strong><br><small style="color: var(--text-muted);">${escapeHtml(b.userEmail || '')}</small></td>
+                <td><strong>${escapeHtml(b.venueName || '')}</strong><br><small style="color: var(--text-muted);">${escapeHtml(b.venueCode || '')}</small></td>
                 <td style="font-size: 0.85rem;">${formatDateTime(b.startTime)}</td>
                 <td style="font-size: 0.85rem;">${formatDateTime(b.endTime)}</td>
                 <td>${formatPurposeHtml(b)}</td>
@@ -1281,18 +1322,24 @@ async function cancelBookingAdminWithComment(bookingId) {
 
 async function loadAdminRoomsTable() {
     try {
-        const res = await fetch(`${API_BASE}/Venue`);
-        const venues = await parseJsonResponse(res);
+        const res = await fetch(`${API_BASE}/Venue?pageSize=100`);
+        const data = await parseJsonResponse(res);
+        const venues = Array.isArray(data) ? data : (data.items || []);
         const tbody = document.getElementById('admin-rooms-tbody');
         if (!tbody) return;
 
+        if (venues.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No rooms created in database.</td></tr>`;
+            return;
+        }
+
         tbody.innerHTML = venues.map(v => `
             <tr>
-                <td><strong>${v.name}</strong></td>
-                <td><code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-primary);">${v.code}</code></td>
-                <td>${v.location}</td>
+                <td><strong>${escapeHtml(v.name)}</strong></td>
+                <td><code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-primary);">${escapeHtml(v.code)}</code></td>
+                <td>${escapeHtml(v.location)}</td>
                 <td><strong>${v.capacity}</strong> seats</td>
-                <td><span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px;">${v.type}</span></td>
+                <td><span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px;">${escapeHtml(v.type)}</span></td>
                 <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Active</span>'}</td>
                 <td>
                     <div style="display: flex; gap: 4px; align-items: center;">
@@ -1754,4 +1801,113 @@ function debounce(func, wait) {
         clearTimeout(timeout);
         timeout = setTimeout(later, wait);
     };
+}
+
+function filterRoomCatalogTable() {
+    const query = (document.getElementById('catalog-room-search')?.value || '').toLowerCase().trim();
+    const tbody = document.getElementById('catalog-table-body');
+    if (!tbody) return;
+
+    const rows = tbody.getElementsByTagName('tr');
+    for (let i = 0; i < rows.length; i++) {
+        const rowText = rows[i].innerText.toLowerCase();
+        if (!query || rowText.includes(query)) {
+            rows[i].style.display = '';
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+}
+
+let currentUtilizationReport = null;
+
+async function loadUtilizationReport() {
+    try {
+        const res = await fetch(`${API_BASE}/Booking/utilization-report`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const report = await parseJsonResponse(res);
+        currentUtilizationReport = report;
+
+        const avgUtilEl = document.getElementById('util-avg-rate');
+        const peakHourEl = document.getElementById('util-peak-hour');
+        const cancelRateEl = document.getElementById('util-cancel-rate');
+
+        if (avgUtilEl) avgUtilEl.innerText = `${report.overallAverageUtilizationPercentage}%`;
+        if (peakHourEl) peakHourEl.innerText = report.busiestPeakHour || '09:00 - 10:00';
+        if (cancelRateEl) cancelRateEl.innerText = `${report.overallCancellationRatePercentage}%`;
+
+        const roomsTbody = document.getElementById('util-rooms-tbody');
+        if (roomsTbody && report.roomUtilization) {
+            if (report.roomUtilization.length === 0) {
+                roomsTbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No room utilization data available.</td></tr>`;
+            } else {
+                roomsTbody.innerHTML = report.roomUtilization.map(ru => `
+                    <tr>
+                        <td><strong>${ru.venueName}</strong> (${ru.venueCode})</td>
+                        <td>${ru.location}</td>
+                        <td>${ru.totalHoursBooked} hrs (${ru.totalBookings} bookings)</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="flex: 1; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="width: ${Math.min(100, ru.utilizationPercentage)}%; background: ${ru.utilizationPercentage > 50 ? '#10b981' : ru.utilizationPercentage > 20 ? '#6366f1' : '#f59e0b'}; height: 100%;"></div>
+                                </div>
+                                <span style="font-weight: 700; font-size: 0.82rem;">${ru.utilizationPercentage}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        const peaksTbody = document.getElementById('util-peaks-tbody');
+        if (peaksTbody && report.peakHours) {
+            if (report.peakHours.length === 0) {
+                peaksTbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No peak slots data.</td></tr>`;
+            } else {
+                peaksTbody.innerHTML = report.peakHours.map(ph => `
+                    <tr>
+                        <td><strong>${ph.hourSlot}</strong></td>
+                        <td>${ph.bookingCount} bookings</td>
+                        <td><span class="badge badge-success" style="background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.3);">${ph.percentageOfTotalBookings}%</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+    } catch (err) {
+        console.error('Error loading utilization report:', err);
+    }
+}
+
+function downloadUtilizationReportCsv() {
+    if (!currentUtilizationReport || !currentUtilizationReport.roomUtilization) {
+        showToast('Utilization report data is not available.', 'warning');
+        return;
+    }
+
+    let csvContent = 'data:text/csv;charset=utf-8,';
+    csvContent += 'AIS VENUE BOOKING SYSTEM - RESOURCE UTILIZATION & SPACE OPTIMIZATION REPORT\n';
+    csvContent += `Overall Campus Avg Utilization,${currentUtilizationReport.overallAverageUtilizationPercentage}%\n`;
+    csvContent += `Busiest Peak Hour Slot,${currentUtilizationReport.busiestPeakHour}\n`;
+    csvContent += `Cancellation Rate,${currentUtilizationReport.overallCancellationRatePercentage}%\n\n`;
+
+    csvContent += 'ROOM UTILIZATION RATES\n';
+    csvContent += 'Venue Name,Code,Location,Capacity,Total Bookings,Total Hours Booked,Utilization Rate (%)\n';
+    currentUtilizationReport.roomUtilization.forEach(ru => {
+        csvContent += `"${ru.venueName}","${ru.venueCode}","${ru.location}",${ru.capacity},${ru.totalBookings},${ru.totalHoursBooked},${ru.utilizationPercentage}%\n`;
+    });
+
+    csvContent += '\nCAMPUS PEAK HOURS DISTRIBUTION\n';
+    csvContent += 'Hour Slot,Booking Count,Percentage Share (%)\n';
+    currentUtilizationReport.peakHours.forEach(ph => {
+        csvContent += `"${ph.hourSlot}",${ph.bookingCount},${ph.percentageOfTotalBookings}%\n`;
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `resource_utilization_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Utilization report downloaded successfully!', 'success');
 }

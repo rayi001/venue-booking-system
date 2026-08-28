@@ -1,0 +1,15 @@
+@model VenueBookingSystem.Web.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Resource Utilization Report - AIS Venue Booking System";
+}
+
+<main class="container">
+    <div class="hero-banner">
+        <h1 class="hero-title">Space Optimization & Resource Utilization Report</h1>
+        <p class="hero-sub">Generate analytical reports on venue utilization rates, peak hours, and cancellation frequencies.</p>
+    </div>
+
+    @await Html.PartialAsync("_AdminTab")
+</main>
+
+@await Html.PartialAsync("_Modals")

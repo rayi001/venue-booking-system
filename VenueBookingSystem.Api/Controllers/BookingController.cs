@@ -258,6 +258,14 @@ namespace VenueBookingSystem.Api.Controllers
         }
 
         [Authorize(Policy = "AdministratorOnly")]
+        [HttpGet("utilization-report")]
+        public async Task<IActionResult> GetUtilizationReport()
+        {
+            var report = await _bookingService.GetUtilizationReportAsync();
+            return Ok(report);
+        }
+
+        [Authorize(Policy = "AdministratorOnly")]
         [HttpPost("{id}/reallocate")]
         public async Task<IActionResult> ReallocateBooking(Guid id, [FromBody] ReallocateBookingRequest request)
         {

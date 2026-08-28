@@ -21,6 +21,7 @@ namespace VenueBookingSystem.Application.Interfaces
         Task<bool> CancelBookingWithCommentAsync(Guid bookingId, string adminComment, Guid adminUserId);
         Task<RecurringBookingResultDto> CreateRecurringBookingAsync(Guid userId, CreateRecurringBookingRequest request);
         Task<BookingStatisticsDto> GetStatisticsAsync();
+        Task<UtilizationReportDto> GetUtilizationReportAsync();
         Task<int> SendUpcomingBookingRemindersAsync();
         Task<bool> SendBookingReminderAsync(Guid bookingId);
     }
