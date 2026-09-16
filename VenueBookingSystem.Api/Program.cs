@@ -109,6 +109,7 @@ builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<ITimetableService, TimetableService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IDocumentTypeService, DocumentTypeService>();
+builder.Services.AddScoped<IVenueAvailabilityCacheService, VenueAvailabilityCacheService>();
 
 // Email
 builder.Services.Configure<EmailSettings>(

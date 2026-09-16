@@ -13,10 +13,12 @@ namespace VenueBookingSystem.Infrastructure.Services
     public class VenueService : IVenueService
     {
         private readonly ApplicationDbContext _context;
+        private readonly IVenueAvailabilityCacheService _cacheService;
 
-        public VenueService(ApplicationDbContext context)
+        public VenueService(ApplicationDbContext context, IVenueAvailabilityCacheService cacheService)
         {
             _context = context;
+            _cacheService = cacheService;
         }
 
         public async Task<List<VenueDto>> GetVenuesAsync(VenueFilterRequest? filter = null)
@@ -195,6 +197,7 @@ namespace VenueBookingSystem.Infrastructure.Services
             venue.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
+            _cacheService.InvalidateCache(venue.Id);
             return (await GetVenueByIdAsync(id))!;
         }
 
