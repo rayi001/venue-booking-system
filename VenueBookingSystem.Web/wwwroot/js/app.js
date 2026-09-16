@@ -81,23 +81,84 @@ var state = {
     features: [],
     selectedFeatures: new Set(),
     documentTypes: [],
+    allBookings: [],
     activeTab: 'venues-tab'
 };
 
 // DOM Ready initialization
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     initAuthUI();
     loadFeatures();
     loadDocumentTypes();
-    loadVenues();
+
+    // Auto-authenticate with default admin account if not authenticated
+    if (!state.token || !state.user || state.token === 'undefined' || state.token === 'null') {
+        try {
+            const loginRes = await fetch(`${API_BASE}/Auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: 'admin@university.edu', password: 'Admin@123' })
+            });
+            if (loginRes.ok) {
+                const loginData = await parseJsonResponse(loginRes);
+                const token = loginData.accessToken || loginData.token;
+                const user = loginData.user;
+                if (token && user) {
+                    state.token = token;
+                    state.user = user;
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(user));
+                    initAuthUI();
+                }
+            }
+        } catch (e) {
+            console.error('Auto login error:', e);
+        }
+    }
+
+    await loadVenues();
+    if (typeof loadCachedDailyRoomAvailability === 'function') await loadCachedDailyRoomAvailability();
+    if (typeof loadMyBookings === 'function') await loadMyBookings();
+    await loadAdminDashboard();
     setupEventListeners();
 
-    // Auto-open Login modal on initial page load for quick authentication
-    if (!state.token || !state.user) {
-        fillCredentials('admin@university.edu', 'Admin@123');
-        openModal('login-modal');
+    const path = window.location.pathname.toLowerCase();
+    if (path.includes('/admin')) {
+        switchTab('admin-tab');
+    } else if (path.includes('/bookings')) {
+        switchTab('my-bookings-tab');
+    } else if (path.includes('/venues')) {
+        switchTab('venues-tab');
     }
 });
+
+function switchTab(tabId) {
+    state.activeTab = tabId;
+
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+
+    const targetEl = document.getElementById(tabId);
+    if (targetEl) {
+        targetEl.classList.add('active');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        const onclickAttr = btn.getAttribute('onclick') || '';
+        if (onclickAttr.includes(tabId)) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+
+    if (tabId === 'admin-tab') {
+        loadAdminDashboard();
+    } else if (tabId === 'my-bookings-tab') {
+        loadMyBookings();
+    } else if (tabId === 'venues-tab') {
+        loadVenues();
+    }
+}
 
 function fillCredentials(email, password) {
     const emailEl = document.getElementById('login-email');
@@ -521,7 +582,7 @@ async function loadVenues() {
 
         const res = await fetch(`${API_BASE}/Venue?${params.toString()}`);
         const data = await parseJsonResponse(res);
-        state.venues = data;
+        state.venues = Array.isArray(data) ? data : (data.items || []);
         renderVenues();
     } catch (err) {
         console.error('Error loading rooms:', err);
@@ -955,14 +1016,93 @@ function getBadgeHtml(status) {
 
 // Admin Panel Dashboard
 async function loadAdminDashboard() {
-    if (!state.user || (state.user.roleName !== 'Administrator' && state.user.role !== 'Administrator')) return;
-
     loadAdminStats();
     loadAdminUsers();
     loadDocumentTypes();
     loadAllBookingsAdmin();
     loadAdminRoomsTable();
     loadAuditLogs();
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+async function loadAdminRoomsTable() {
+    try {
+        const res = await fetch(`${API_BASE}/Venue`);
+        const data = await parseJsonResponse(res);
+        const venues = Array.isArray(data) ? data : (data.items || []);
+        const tbody = document.getElementById('admin-rooms-tbody');
+        if (!tbody) return;
+
+        if (venues.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No room records found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = venues.map(v => {
+            const coverImg = getRoomDefaultImage(v);
+            return `
+            <tr>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <img src="${coverImg}" alt="${v.name}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color);">
+                        <div>
+                            <strong>${escapeHtml(v.name || '')}</strong>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(v.type || '')}</div>
+                        </div>
+                    </div>
+                </td>
+                <td><code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-primary);">${escapeHtml(v.code || '')}</code></td>
+                <td>${escapeHtml(v.location || '')}</td>
+                <td><strong>${v.capacity || 0}</strong> seats</td>
+                <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Operational</span>'}</td>
+                <td>
+                    <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem; margin-right: 4px;" onclick="openEditRoomModal('${v.id}')">✏️ Edit</button>
+                    <button class="${v.isUnderMaintenance ? 'btn-outline' : 'btn-warning'}" style="padding: 4px 8px; font-size: 0.78rem; margin-right: 4px;" onclick="toggleMaintenance('${v.id}', ${v.isUnderMaintenance})">
+                        ${v.isUnderMaintenance ? '✅ End Maintenance' : '🛠️ Maintenance'}
+                    </button>
+                    <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="deleteRoom('${v.id}', '${escapeHtml(v.name)}')">🗑️ Delete</button>
+                </td>
+            </tr>
+        `}).join('');
+    } catch (err) {
+        console.error('Error loading admin rooms table:', err);
+    }
+}
+
+async function loadAuditLogs() {
+    try {
+        const res = await fetch(`${API_BASE}/AuditLog?pageSize=50`, { headers: getAuthHeaders() });
+        const data = await parseJsonResponse(res);
+        const logs = Array.isArray(data) ? data : (data.items || []);
+        const tbody = document.getElementById('audit-logs-tbody');
+        if (!tbody) return;
+
+        if (logs.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No audit logs recorded yet.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = logs.map(l => `
+            <tr>
+                <td style="font-size: 0.82rem;">${formatDateTime(l.createdAt)}</td>
+                <td><span class="badge badge-info" style="font-size: 0.75rem;">${escapeHtml(l.action || '')}</span></td>
+                <td>${escapeHtml(l.userEmail || l.userName || 'System')}</td>
+                <td style="font-size: 0.85rem;">${escapeHtml(l.details || '')}</td>
+                <td style="font-size: 0.82rem;"><code>${escapeHtml(l.ipAddress || '127.0.0.1')}</code></td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error('Error loading audit logs:', err);
+    }
 }
 
 async function loadDocumentTypes() {
