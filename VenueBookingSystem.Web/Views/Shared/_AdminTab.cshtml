@@ -1,3 +1,11 @@
+@model VenueBookingSystem.Web.Models.AdminDashboardViewModel
+@{
+    var allBookings = Model?.AllBookings ?? new List<VenueBookingSystem.Application.Common.Models.BookingDto>();
+    var pendingBookings = Model?.PendingBookings ?? new List<VenueBookingSystem.Application.Common.Models.BookingDto>();
+    var auditLogs = Model?.AuditLogs ?? new List<VenueBookingSystem.Application.Common.Models.AuditLogDto>();
+    var stats = Model?.Stats;
+}
+
 <!-- TAB 3: ADMIN PORTAL -->
 <div id="admin-tab" class="tab-content">
     <div style="margin-bottom: 2rem;">
@@ -12,19 +20,19 @@
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
             <div class="filter-card" style="text-align: center; padding: 1.2rem;">
                 <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Total System Bookings</div>
-                <div id="stat-total-bookings" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-primary); margin-top: 4px;">0</div>
+                <div id="stat-total-bookings" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-primary); margin-top: 4px;">@(stats?.TotalBookings ?? allBookings.Count)</div>
             </div>
             <div class="filter-card" style="text-align: center; padding: 1.2rem;">
                 <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Pending Approvals</div>
-                <div id="stat-pending-bookings" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-warning); margin-top: 4px;">0</div>
+                <div id="stat-pending-bookings" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-warning); margin-top: 4px;">@(stats?.PendingBookings ?? pendingBookings.Count)</div>
             </div>
             <div class="filter-card" style="text-align: center; padding: 1.2rem;">
                 <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Confirmed Bookings</div>
-                <div id="stat-confirmed-bookings" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-secondary); margin-top: 4px;">0</div>
+                <div id="stat-confirmed-bookings" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-secondary); margin-top: 4px;">@(stats?.ConfirmedBookings ?? allBookings.Count(b => b.Status == "Confirmed"))</div>
             </div>
             <div class="filter-card" style="text-align: center; padding: 1.2rem;">
                 <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Active Operational Venues</div>
-                <div id="stat-active-venues" style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">0</div>
+                <div id="stat-active-venues" style="font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">@(stats?.ActiveVenues ?? Model?.Venues?.Count ?? 0)</div>
             </div>
         </div>
 
@@ -49,7 +57,51 @@
                         </tr>
                     </thead>
                     <tbody id="admin-pending-tbody">
-                        <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No pending booking approvals.</td></tr>
+                        @if (!pendingBookings.Any())
+                        {
+                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No pending booking approvals.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var b in pendingBookings)
+                            {
+                                var coverImg = !string.IsNullOrEmpty(b.VenueImageUrl) 
+                                    ? b.VenueImageUrl 
+                                    : (b.VenueImageUrls != null && b.VenueImageUrls.Any() 
+                                        ? b.VenueImageUrls.First() 
+                                        : "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&q=80");
+                                <tr>
+                                    <td><strong>@b.UserName</strong><br><small style="color: var(--text-muted);">@b.UserEmail</small></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <img src="@coverImg" alt="@b.VenueName" style="width: 48px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);" onerror="this.src='https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&q=80'" />
+                                            <div>
+                                                <strong>@b.VenueName</strong><br><small style="color: var(--text-muted);">@b.VenueCode - @b.Location</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="font-size: 0.85rem;">@b.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td style="font-size: 0.85rem;">@b.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@b.Purpose</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(b.DocumentUrl))
+                                        {
+                                            <a href="@b.DocumentUrl" target="_blank" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;">📄 View Document</a>
+                                        }
+                                        else
+                                        {
+                                            <span style="color: var(--text-muted); font-size: 0.8rem;">None</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div style="display: flex; gap: 4px; flex-direction: column;">
+                                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="approveBooking('@b.Id')">✅ Approve</button>
+                                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="rejectBooking('@b.Id')">❌ Reject</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
                     </tbody>
                 </table>
             </div>
@@ -71,9 +123,79 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="admin-bookings-tbody"></tbody>
+                    <tbody id="admin-bookings-tbody">
+                        @if (!allBookings.Any())
+                        {
+                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No reservation records found in database.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var b in allBookings)
+                            {
+                                var coverImg = !string.IsNullOrEmpty(b.VenueImageUrl) 
+                                    ? b.VenueImageUrl 
+                                    : (b.VenueImageUrls != null && b.VenueImageUrls.Any() 
+                                        ? b.VenueImageUrls.First() 
+                                        : "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&q=80");
+                                <tr>
+                                    <td><strong>@b.UserName</strong><br><small style="color: var(--text-muted);">@b.UserEmail</small></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <img src="@coverImg" alt="@b.VenueName" style="width: 48px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);" onerror="this.src='https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&q=80'" />
+                                            <div>
+                                                <strong>@b.VenueName</strong><br><small style="color: var(--text-muted);">@b.VenueCode - @b.Location</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="font-size: 0.85rem;">@b.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td style="font-size: 0.85rem;">@b.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@b.Purpose</td>
+                                    <td>
+                                        @if (b.Status == "Confirmed")
+                                        {
+                                            <span class="badge badge-success">Confirmed</span>
+                                        }
+                                        else if (b.Status == "Pending")
+                                        {
+                                            <span class="badge badge-warning">Pending</span>
+                                        }
+                                        else if (b.Status == "Rejected" || b.Status == "Cancelled")
+                                        {
+                                            <span class="badge badge-danger">@b.Status</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge">@b.Status</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (b.Status == "Pending")
+                                        {
+                                            <div style="display: flex; gap: 4px; flex-direction: column;">
+                                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="approveBooking('@b.Id')">✅ Approve</button>
+                                                <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="rejectBooking('@b.Id')">❌ Reject</button>
+                                            </div>
+                                        }
+                                        else if (b.Status == "Confirmed")
+                                        {
+                                            <div style="display: flex; gap: 4px; flex-direction: column;">
+                                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-color: var(--accent-primary); color: #60a5fa; justify-content: center;" onclick="openReallocateModal('@b.Id')">🔁 Reallocate</button>
+                                                <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="cancelBookingAdminWithComment('@b.Id')">❌ Cancel</button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
                 </table>
             </div>
+        </div>
+
         <!-- Resource Utilization & Space Optimization Report -->
         <div class="filter-card" style="margin-bottom: 2rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
@@ -88,15 +210,15 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
                 <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
                     <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Avg Campus Room Utilization</div>
-                    <div id="util-avg-rate" style="font-size: 2rem; font-weight: 800; color: #818cf8; margin-top: 4px;">0%</div>
+                    <div id="util-avg-rate" style="font-size: 2rem; font-weight: 800; color: #818cf8; margin-top: 4px;">@(Model?.UtilizationReport != null ? $"{Model.UtilizationReport.OverallAverageUtilizationPercentage:F1}%" : "0%")</div>
                 </div>
                 <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
                     <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Busiest Peak Hour Slot</div>
-                    <div id="util-peak-hour" style="font-size: 1.4rem; font-weight: 800; color: #f59e0b; margin-top: 8px;">09:00 - 10:00</div>
+                    <div id="util-peak-hour" style="font-size: 1.4rem; font-weight: 800; color: #f59e0b; margin-top: 8px;">@(Model?.UtilizationReport?.BusiestPeakHour ?? "09:00 - 10:00")</div>
                 </div>
                 <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
                     <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Cancellation Frequency Rate</div>
-                    <div id="util-cancel-rate" style="font-size: 2rem; font-weight: 800; color: #ef4444; margin-top: 4px;">0%</div>
+                    <div id="util-cancel-rate" style="font-size: 2rem; font-weight: 800; color: #ef4444; margin-top: 4px;">@(Model?.UtilizationReport != null ? $"{Model.UtilizationReport.OverallCancellationRatePercentage:F1}%" : "0%")</div>
                 </div>
             </div>
 
@@ -165,7 +287,25 @@
                             <th>IP Address</th>
                         </tr>
                     </thead>
-                    <tbody id="admin-audit-tbody"></tbody>
+                    <tbody id="admin-audit-tbody">
+                        @if (!auditLogs.Any())
+                        {
+                            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No audit log entries available.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var log in auditLogs)
+                            {
+                                <tr>
+                                    <td style="font-size: 0.82rem; color: var(--text-muted);">@log.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td><strong>@log.Action</strong></td>
+                                    <td>@(string.IsNullOrEmpty(log.UserEmail) ? "System" : log.UserEmail)</td>
+                                    <td style="font-size: 0.85rem;">@log.Details</td>
+                                    <td style="font-size: 0.82rem; color: var(--text-muted);">@(log.IpAddress ?? "127.0.0.1")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
                 </table>
             </div>
         </div>

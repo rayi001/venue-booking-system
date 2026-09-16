@@ -13,6 +13,8 @@ namespace VenueBookingSystem.Application.Common.Models
         public string VenueName { get; set; } = string.Empty;
         public string VenueCode { get; set; } = string.Empty;
         public string Location { get; set; } = string.Empty;
+        public string? VenueImageUrl { get; set; }
+        public List<string> VenueImageUrls { get; set; } = new List<string>();
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
         public string Purpose { get; set; } = string.Empty;
