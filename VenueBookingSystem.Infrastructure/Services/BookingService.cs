@@ -862,6 +862,16 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         private static BookingDto MapToBookingDto(Booking b)
         {
+            var imageUrls = new List<string>();
+            if (b.Venue != null && !string.IsNullOrEmpty(b.Venue.ImageUrls))
+            {
+                try
+                {
+                    imageUrls = System.Text.Json.JsonSerializer.Deserialize<List<string>>(b.Venue.ImageUrls) ?? new List<string>();
+                }
+                catch { }
+            }
+
             return new BookingDto
             {
                 Id = b.Id,
@@ -872,6 +882,8 @@ namespace VenueBookingSystem.Infrastructure.Services
                 VenueName = b.Venue?.Name ?? string.Empty,
                 VenueCode = b.Venue?.Code ?? string.Empty,
                 Location = b.Venue?.Location ?? string.Empty,
+                VenueImageUrl = imageUrls.FirstOrDefault(),
+                VenueImageUrls = imageUrls,
                 StartTime = b.StartTime,
                 EndTime = b.EndTime,
                 Purpose = b.Purpose,

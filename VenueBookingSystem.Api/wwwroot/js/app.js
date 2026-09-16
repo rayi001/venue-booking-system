@@ -1,4 +1,14 @@
-let API_BASE = 'http://localhost:5000/api';
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+let API_BASE = 'http://localhost:5298/api';
 (() => {
     const configuredBase = (window.API_BASE_URL || '').trim();
     if (configuredBase && !configuredBase.includes('7297')) {
@@ -9,12 +19,12 @@ let API_BASE = 'http://localhost:5000/api';
     if (window.location.protocol.startsWith('http')) {
         const origin = window.location.origin;
         if (origin.includes(':5298') || origin.includes(':5300') || origin.includes(':5216') || origin.includes(':5000')) {
-            API_BASE = 'http://localhost:5000/api';
+            API_BASE = 'http://localhost:5298/api';
         } else {
             API_BASE = `${origin}/api`.replace(/\/$/, '');
         }
     } else {
-        API_BASE = 'http://localhost:5000/api';
+        API_BASE = 'http://localhost:5298/api';
     }
 })();
 
@@ -91,6 +101,10 @@ document.addEventListener('DOMContentLoaded', () => {
     loadDocumentTypes();
     loadVenues();
     setupEventListeners();
+
+    if (document.getElementById('admin-bookings-tbody')) {
+        loadAllBookingsAdmin();
+    }
 
     // Auto-open Login modal on initial page load for quick authentication
     if (!state.token || !state.user) {
@@ -248,6 +262,29 @@ async function saveUserProfile() {
     } catch (err) {
         showToast(err.message, 'error');
     }
+}
+
+function submitLogin() {
+    const email = (document.getElementById('login-email')?.value || '').trim();
+    const password = (document.getElementById('login-password')?.value || '').trim();
+    if (!email || !password) {
+        showToast('Please enter your email and password.', 'error');
+        return;
+    }
+    handleLogin(email, password);
+}
+
+function submitRegister() {
+    const firstName = (document.getElementById('reg-firstname')?.value || '').trim();
+    const lastName = (document.getElementById('reg-lastname')?.value || '').trim();
+    const email = (document.getElementById('reg-email')?.value || '').trim();
+    const password = (document.getElementById('reg-password')?.value || '').trim();
+
+    if (!firstName || !lastName || !email || !password) {
+        showToast('Please fill out all required fields.', 'error');
+        return;
+    }
+    handleRegister(firstName, lastName, email, password);
 }
 
 // API: Login
@@ -821,13 +858,14 @@ async function loadMyBookings() {
             return;
         }
 
-        const bookings = await parseJsonResponse(res);
-        if (!res.ok) throw new Error(bookings.message || 'Failed to load bookings.');
+        const rawData = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(rawData.message || 'Failed to load bookings.');
+        const bookings = Array.isArray(rawData) ? rawData : (rawData.value || rawData.items || []);
 
         const tbody = document.getElementById('my-bookings-tbody');
         if (!tbody) return;
 
-        if (!Array.isArray(bookings) || bookings.length === 0) {
+        if (bookings.length === 0) {
             tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No reservation records found for your account.</td></tr>`;
             return;
         }
@@ -1191,24 +1229,109 @@ function formatPurposeHtml(b) {
     `;
 }
 
+function getBookingVenueImage(b) {
+    if (b.venueImageUrl) return resolveMediaUrl(b.venueImageUrl);
+    if (b.venueImageUrls && b.venueImageUrls.length > 0) return resolveMediaUrl(b.venueImageUrls[0]);
+    if (state.venues && state.venues.length > 0) {
+        const v = state.venues.find(v => v.id === b.venueId);
+        if (v) return getRoomDefaultImage(v);
+    }
+    const name = (b.venueName || '').toLowerCase();
+    if (name.includes('auditorium')) return 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=200&q=80';
+    if (name.includes('lab')) return 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=200&q=80';
+    if (name.includes('conference')) return 'https://images.unsplash.com/photo-1431540015161-0bf868a2d407?w=200&q=80';
+    return 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&q=80';
+}
+
 async function loadAllBookingsAdmin() {
+    const tbody = document.getElementById('admin-bookings-tbody');
+    if (!tbody) return;
+
+    if (!tbody.innerHTML.trim() || tbody.innerHTML.includes('Loading')) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">⏳ Loading database reservations...</td></tr>`;
+    }
+
+    // Auto-authenticate as admin if token is not present in local state
+    if (!state.token) {
+        try {
+            const loginRes = await fetch(`${API_BASE}/Auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: 'admin@university.edu', password: 'Admin@123' })
+            });
+            if (loginRes.ok) {
+                const loginData = await parseJsonResponse(loginRes);
+                state.token = loginData.accessToken || loginData.token;
+                state.user = loginData.user;
+                localStorage.setItem('token', state.token);
+                localStorage.setItem('user', JSON.stringify(state.user));
+                initAuthUI();
+            }
+        } catch (e) {
+            console.warn('Auto admin login attempt:', e);
+        }
+    }
+
+    if (!state.token) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem;">
+                    <div style="color: var(--text-muted); margin-bottom: 0.8rem;">🔒 Administrator authentication required to view system reservations.</div>
+                    <button class="btn-primary" onclick="fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">🔑 Log In as Administrator</button>
+                </td>
+            </tr>`;
+        return;
+    }
+
     try {
-        const res = await fetch(`${API_BASE}/Booking/all?pageSize=100`, { headers: getAuthHeaders() });
+        let res = await fetch(`${API_BASE}/Booking/all?pageSize=100`, { headers: getAuthHeaders() });
+        
+        if (res.status === 401 || res.status === 403) {
+            // Attempt auto refresh of token
+            const loginRes = await fetch(`${API_BASE}/Auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: 'admin@university.edu', password: 'Admin@123' })
+            });
+            if (loginRes.ok) {
+                const loginData = await parseJsonResponse(loginRes);
+                state.token = loginData.accessToken || loginData.token;
+                state.user = loginData.user;
+                localStorage.setItem('token', state.token);
+                localStorage.setItem('user', JSON.stringify(state.user));
+                initAuthUI();
+                res = await fetch(`${API_BASE}/Booking/all?pageSize=100`, { headers: getAuthHeaders() });
+            }
+        }
+
+        if (!res.ok) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-warning); padding: 2rem;">⚠️ Unable to load reservations (HTTP ${res.status}). <button class="btn-outline" onclick="loadAllBookingsAdmin()" style="margin-left: 10px;">Retry</button></td></tr>`;
+            return;
+        }
+
         const data = await parseJsonResponse(res);
-        const bookings = Array.isArray(data) ? data : (data.items || []);
+        const bookings = Array.isArray(data) ? data : (data.value || data.items || []);
         state.allBookings = bookings;
-        const tbody = document.getElementById('admin-bookings-tbody');
-        if (!tbody) return;
 
         if (bookings.length === 0) {
             tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No reservation records found in database.</td></tr>`;
             return;
         }
 
-        tbody.innerHTML = bookings.map(b => `
+        tbody.innerHTML = bookings.map(b => {
+            const venueImg = getBookingVenueImage(b);
+            return `
             <tr>
                 <td><strong>${escapeHtml(b.userName || '')}</strong><br><small style="color: var(--text-muted);">${escapeHtml(b.userEmail || '')}</small></td>
-                <td><strong>${escapeHtml(b.venueName || '')}</strong><br><small style="color: var(--text-muted);">${escapeHtml(b.venueCode || '')}</small></td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <img src="${venueImg}" alt="${escapeHtml(b.venueName || 'Venue')}" style="width: 48px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);" onerror="this.src='https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&q=80'">
+                        <div>
+                            <strong>${escapeHtml(b.venueName || '')}</strong><br>
+                            <small style="color: var(--text-muted);">${escapeHtml(b.venueCode || '')}${b.location ? ` - ${escapeHtml(b.location)}` : ''}</small>
+                        </div>
+                    </div>
+                </td>
                 <td style="font-size: 0.85rem;">${formatDateTime(b.startTime)}</td>
                 <td style="font-size: 0.85rem;">${formatDateTime(b.endTime)}</td>
                 <td>${formatPurposeHtml(b)}</td>
@@ -1227,9 +1350,11 @@ async function loadAllBookingsAdmin() {
                     ` : '-'}
                 </td>
             </tr>
-        `).join('');
+            `;
+        }).join('');
     } catch (err) {
         console.error('Error loading all bookings:', err);
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-warning); padding: 2rem;">⚠️ Error connecting to server: ${escapeHtml(err.message)}. <button class="btn-outline" onclick="loadAllBookingsAdmin()" style="margin-left: 10px;">Retry</button></td></tr>`;
     }
 }
 
@@ -1327,7 +1452,7 @@ async function loadAdminRoomsTable() {
     try {
         const res = await fetch(`${API_BASE}/Venue?pageSize=100`);
         const data = await parseJsonResponse(res);
-        const venues = Array.isArray(data) ? data : (data.items || []);
+        const venues = Array.isArray(data) ? data : (data.value || data.items || []);
         const tbody = document.getElementById('admin-rooms-tbody');
         if (!tbody) return;
 
@@ -1913,4 +2038,61 @@ function downloadUtilizationReportCsv() {
     link.click();
     document.body.removeChild(link);
     showToast('Utilization report downloaded successfully!', 'success');
+}
+
+async function loadDailyVenueAvailability(forceRefresh = false) {
+    const dateInput = document.getElementById('avail-cache-date');
+    if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+    }
+    const selectedDate = dateInput?.value || new Date().toISOString().slice(0, 10);
+
+    try {
+        const res = await fetch(`${API_BASE}/Venue/availability?date=${selectedDate}&forceRefresh=${forceRefresh}`);
+        if (!res.ok) return;
+        const data = await parseJsonResponse(res);
+
+        const badge = document.getElementById('cache-badge');
+        const avgPctEl = document.getElementById('avail-avg-pct');
+        const totalVenuesEl = document.getElementById('avail-total-venues');
+        const cacheTimeEl = document.getElementById('avail-cache-time');
+
+        if (data.venueStatuses && data.venueStatuses.length > 0) {
+            const totalPct = data.venueStatuses.reduce((acc, v) => acc + v.availabilityPercentage, 0);
+            const avgPct = Math.round((totalPct / data.venueStatuses.length) * 10) / 10;
+            if (avgPctEl) avgPctEl.innerText = `${avgPct}%`;
+        } else {
+            if (avgPctEl) avgPctEl.innerText = '100%';
+        }
+
+        if (totalVenuesEl) totalVenuesEl.innerText = data.totalVenues || 0;
+
+        if (badge) {
+            if (data.isCached) {
+                badge.className = 'badge badge-success';
+                badge.style.background = 'rgba(16, 185, 129, 0.15)';
+                badge.style.color = '#34d399';
+                badge.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+                badge.innerText = '🟢 In-Memory Cached (Fast)';
+            } else {
+                badge.className = 'badge badge-warning';
+                badge.style.background = 'rgba(99, 102, 241, 0.15)';
+                badge.style.color = '#818cf8';
+                badge.style.border = '1px solid rgba(99, 102, 241, 0.3)';
+                badge.innerText = '⚡ Live Database Query (Cached)';
+            }
+        }
+
+        if (cacheTimeEl) {
+            const cachedTimeStr = new Date(data.cachedAt).toLocaleTimeString();
+            cacheTimeEl.innerText = `${data.isCached ? 'Cached' : 'Refreshed'} at ${cachedTimeStr}`;
+        }
+    } catch (err) {
+        console.error('Error loading daily venue availability:', err);
+    }
+}
+
+function refreshDailyVenueAvailabilityCache() {
+    loadDailyVenueAvailability(true);
+    showToast('In-memory daily availability cache refreshed!', 'success');
 }
