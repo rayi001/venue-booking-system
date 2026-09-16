@@ -9,9 +9,9 @@
         return;
     }
 
-    if (window.location.protocol.startsWith('http')) {
-        window.API_BASE_URL = `${window.location.origin}/api`.replace(/\/$/, '');
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        window.API_BASE_URL = `${window.location.protocol}//${window.location.hostname}:5298/api`;
     } else {
-        window.API_BASE_URL = 'http://localhost:5000/api';
+        window.API_BASE_URL = `${window.location.origin}/api`.replace(/\/$/, '');
     }
 })();

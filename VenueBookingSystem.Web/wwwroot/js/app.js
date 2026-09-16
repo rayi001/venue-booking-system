@@ -250,6 +250,29 @@ async function saveUserProfile() {
     }
 }
 
+function submitLogin() {
+    const email = (document.getElementById('login-email')?.value || '').trim();
+    const password = (document.getElementById('login-password')?.value || '').trim();
+    if (!email || !password) {
+        showToast('Please enter your email and password.', 'error');
+        return;
+    }
+    handleLogin(email, password);
+}
+
+function submitRegister() {
+    const firstName = (document.getElementById('reg-firstname')?.value || '').trim();
+    const lastName = (document.getElementById('reg-lastname')?.value || '').trim();
+    const email = (document.getElementById('reg-email')?.value || '').trim();
+    const password = (document.getElementById('reg-password')?.value || '').trim();
+
+    if (!firstName || !lastName || !email || !password) {
+        showToast('Please fill out all required fields.', 'error');
+        return;
+    }
+    handleRegister(firstName, lastName, email, password);
+}
+
 // API: Login
 async function handleLogin(email, password) {
     try {
