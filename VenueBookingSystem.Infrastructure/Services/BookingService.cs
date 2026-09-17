@@ -15,11 +15,13 @@ namespace VenueBookingSystem.Infrastructure.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly IEmailService _emailService;
+        private readonly IVenueAvailabilityCacheService _cacheService;
 
-        public BookingService(ApplicationDbContext context, IEmailService emailService)
+        public BookingService(ApplicationDbContext context, IEmailService emailService, IVenueAvailabilityCacheService cacheService)
         {
             _context = context;
             _emailService = emailService;
+            _cacheService = cacheService;
         }
 
         public async Task<CheckAvailabilityResponse> CheckAvailabilityAsync(CheckAvailabilityRequest request)
@@ -169,6 +171,7 @@ namespace VenueBookingSystem.Infrastructure.Services
             {
                 await _context.Bookings.AddAsync(booking);
                 await _context.SaveChangesAsync();
+                _cacheService.InvalidateCache(booking.VenueId, booking.StartTime.Date);
             }
             catch (DbUpdateException dbEx)
             {
@@ -248,6 +251,7 @@ namespace VenueBookingSystem.Infrastructure.Services
             booking.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
+            _cacheService.InvalidateCache(booking.VenueId, booking.StartTime.Date);
 
             // Send cancellation email
             try
@@ -862,6 +866,16 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         private static BookingDto MapToBookingDto(Booking b)
         {
+            var imageUrls = new List<string>();
+            if (b.Venue != null && !string.IsNullOrEmpty(b.Venue.ImageUrls))
+            {
+                try
+                {
+                    imageUrls = System.Text.Json.JsonSerializer.Deserialize<List<string>>(b.Venue.ImageUrls) ?? new List<string>();
+                }
+                catch { }
+            }
+
             return new BookingDto
             {
                 Id = b.Id,
@@ -872,6 +886,8 @@ namespace VenueBookingSystem.Infrastructure.Services
                 VenueName = b.Venue?.Name ?? string.Empty,
                 VenueCode = b.Venue?.Code ?? string.Empty,
                 Location = b.Venue?.Location ?? string.Empty,
+                VenueImageUrl = imageUrls.FirstOrDefault(),
+                VenueImageUrls = imageUrls,
                 StartTime = b.StartTime,
                 EndTime = b.EndTime,
                 Purpose = b.Purpose,
