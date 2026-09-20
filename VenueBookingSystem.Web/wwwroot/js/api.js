@@ -1,4 +1,4 @@
-let API = 'http://localhost:5000/api';
+let API = 'http://localhost:5298/api';
 (() => {
   const configuredBase = (window.API_BASE_URL || '').trim();
   if (configuredBase && !configuredBase.includes('7297')) {
@@ -9,12 +9,12 @@ let API = 'http://localhost:5000/api';
   if (window.location.protocol.startsWith('http')) {
     const origin = window.location.origin;
     if (origin.includes(':5298') || origin.includes(':5300') || origin.includes(':5216') || origin.includes(':5000')) {
-      API = 'http://localhost:5000/api';
+      API = 'http://localhost:5298/api';
     } else {
       API = `${origin}/api`.replace(/\/$/, '');
     }
   } else {
-    API = 'http://localhost:5000/api';
+    API = 'http://localhost:5298/api';
   }
 })();
 
