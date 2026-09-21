@@ -440,11 +440,11 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                     <div class="form-group">
                         <label class="form-label">Start Time</label>
-                        <input type="datetime-local" id="booking-start-time" class="form-input" required onchange="checkRoomAvailability()">
+                        <input type="datetime-local" id="booking-start-time" class="form-input" required onchange="onBookingStartDateChange(this, 'booking-end-time'); checkRoomAvailability()">
                     </div>
                     <div class="form-group">
                         <label class="form-label">End Time</label>
-                        <input type="datetime-local" id="booking-end-time" class="form-input" required onchange="checkRoomAvailability()">
+                        <input type="datetime-local" id="booking-end-time" class="form-input" required onchange="onBookingEndDateChange(this, 'booking-start-time'); checkRoomAvailability()">
                     </div>
                 </div>
 
