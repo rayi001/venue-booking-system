@@ -69,6 +69,67 @@ function toLocalInputValue(d) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+// Enforce Min Date Limits (Disables previous / past dates in date pickers)
+function enforceMinDateLimits() {
+    const now = new Date();
+    const minDateTimeStr = toLocalInputValue(now);
+    const minDateOnlyStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+    document.querySelectorAll('input[type="datetime-local"]').forEach(input => {
+        input.setAttribute('min', minDateTimeStr);
+    });
+
+    document.querySelectorAll('input[type="date"]').forEach(input => {
+        input.setAttribute('min', minDateOnlyStr);
+    });
+}
+
+function onBookingStartDateChange(startInput, endInputId) {
+    enforceMinDateLimits();
+    if (!startInput || !startInput.value) return;
+
+    const now = new Date();
+    const selectedStart = new Date(startInput.value);
+
+    // If selected start date/time is in the past (allowing 1 min grace window)
+    if (selectedStart.getTime() < now.getTime() - 60000) {
+        showToast('Cannot select a past date or time for room reservations.', 'warning');
+        startInput.value = toLocalInputValue(now);
+    }
+
+    const targetStart = new Date(startInput.value);
+    const endInput = document.getElementById(endInputId) 
+        || document.getElementById('booking-end-time') 
+        || document.getElementById('booking-end');
+
+    if (endInput) {
+        endInput.min = startInput.value;
+
+        if (!endInput.value || new Date(endInput.value).getTime() <= targetStart.getTime()) {
+            endInput.value = toLocalInputValue(new Date(targetStart.getTime() + 60 * 60 * 1000));
+        }
+    }
+}
+
+function onBookingEndDateChange(endInput, startInputId) {
+    enforceMinDateLimits();
+    if (!endInput || !endInput.value) return;
+
+    const startInput = document.getElementById(startInputId) 
+        || document.getElementById('booking-start-time') 
+        || document.getElementById('booking-start');
+
+    if (startInput && startInput.value) {
+        const startDt = new Date(startInput.value);
+        const endDt = new Date(endInput.value);
+
+        if (endDt.getTime() <= startDt.getTime()) {
+            showToast('End time must be later than start time.', 'warning');
+            endInput.value = toLocalInputValue(new Date(startDt.getTime() + 60 * 60 * 1000));
+        }
+    }
+}
+
 function formatDateTime(d) {
     if (!d) return '';
     const date = typeof d === 'string' ? new Date(d) : d;
@@ -96,6 +157,7 @@ var state = {
 
 // DOM Ready initialization
 document.addEventListener('DOMContentLoaded', () => {
+    enforceMinDateLimits();
     initAuthUI();
     loadFeatures();
     loadDocumentTypes();
@@ -814,11 +876,26 @@ function openBookingModal(venueId) {
     const startTimeStr = toLocalInputValue(now);
     const endTimeStr = toLocalInputValue(new Date(now.getTime() + 60*60*1000));
 
-    document.getElementById('booking-start-time').value = startTimeStr;
-    document.getElementById('booking-end-time').value = endTimeStr;
-    document.getElementById('booking-purpose').value = '';
-    document.getElementById('availability-status-box').style.display = 'none';
-    document.getElementById('confirm-booking-btn').innerText = 'Confirm Booking';
+    const start1 = document.getElementById('booking-start-time');
+    const start2 = document.getElementById('booking-start');
+    const end1 = document.getElementById('booking-end-time');
+    const end2 = document.getElementById('booking-end');
+
+    if (start1) { start1.value = startTimeStr; start1.min = startTimeStr; }
+    if (start2) { start2.value = startTimeStr; start2.min = startTimeStr; }
+    if (end1) { end1.value = endTimeStr; end1.min = startTimeStr; }
+    if (end2) { end2.value = endTimeStr; end2.min = startTimeStr; }
+
+    enforceMinDateLimits();
+
+    const purposeInput = document.getElementById('booking-purpose');
+    if (purposeInput) purposeInput.value = '';
+
+    const statusBox = document.getElementById('availability-status-box');
+    if (statusBox) statusBox.style.display = 'none';
+
+    const confirmBtn = document.getElementById('confirm-booking-btn') || document.getElementById('submit-booking-btn');
+    if (confirmBtn) confirmBtn.innerText = 'Confirm Booking';
 
     openModal('booking-modal');
 }
@@ -826,9 +903,9 @@ function openBookingModal(venueId) {
 async function checkRoomAvailability() {
     if (!currentVenueForBooking) return;
 
-    const start = document.getElementById('booking-start-time').value;
-    const end = document.getElementById('booking-end-time').value;
-    const statusBox = document.getElementById('availability-status-box');
+    const start = document.getElementById('booking-start-time')?.value || document.getElementById('booking-start')?.value;
+    const end = document.getElementById('booking-end-time')?.value || document.getElementById('booking-end')?.value;
+    const statusBox = document.getElementById('availability-status-box') || document.getElementById('conflict-warning-badge');
 
     if (!start || !end) {
         showToast('Please select valid start and end times.', 'warning');
@@ -846,26 +923,30 @@ async function checkRoomAvailability() {
             })
         });
         const data = await parseJsonResponse(res);
-        statusBox.style.display = 'block';
+        if (statusBox) statusBox.style.display = 'block';
 
         if (data.isAvailable) {
-            statusBox.className = 'status-box status-available';
-            statusBox.style.background = 'rgba(16, 185, 129, 0.15)';
-            statusBox.style.border = '1px solid var(--accent-secondary)';
-            statusBox.style.color = '#34d399';
-            statusBox.style.padding = '12px';
-            statusBox.style.borderRadius = '8px';
-            statusBox.style.marginTop = '12px';
-            statusBox.innerHTML = `<strong>✅ Slot Available!</strong><br><small>${data.reason}</small>`;
+            if (statusBox) {
+                statusBox.className = 'status-box status-available';
+                statusBox.style.background = 'rgba(16, 185, 129, 0.15)';
+                statusBox.style.border = '1px solid var(--accent-secondary)';
+                statusBox.style.color = '#34d399';
+                statusBox.style.padding = '12px';
+                statusBox.style.borderRadius = '8px';
+                statusBox.style.marginTop = '12px';
+                statusBox.innerHTML = `<strong>✅ Slot Available!</strong><br><small>${data.reason}</small>`;
+            }
         } else {
-            statusBox.className = 'status-box status-conflict';
-            statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
-            statusBox.style.border = '1px solid var(--accent-danger)';
-            statusBox.style.color = '#f87171';
-            statusBox.style.padding = '12px';
-            statusBox.style.borderRadius = '8px';
-            statusBox.style.marginTop = '12px';
-            statusBox.innerHTML = `<strong>⚠️ Conflict Detected (${data.conflictType})</strong><br><small>${data.reason}</small>`;
+            if (statusBox) {
+                statusBox.className = 'status-box status-conflict';
+                statusBox.style.background = 'rgba(239, 68, 68, 0.15)';
+                statusBox.style.border = '1px solid var(--accent-danger)';
+                statusBox.style.color = '#f87171';
+                statusBox.style.padding = '12px';
+                statusBox.style.borderRadius = '8px';
+                statusBox.style.marginTop = '12px';
+                statusBox.innerHTML = `<strong>⚠️ Conflict Detected (${data.conflictType})</strong><br><small>${data.reason}</small>`;
+            }
         }
     } catch (err) {
         showToast('Availability check failed.', 'error');
@@ -884,12 +965,33 @@ async function confirmBooking() {
 
     const start = document.getElementById('booking-start-time')?.value || document.getElementById('booking-start')?.value;
     const end = document.getElementById('booking-end-time')?.value || document.getElementById('booking-end')?.value;
-    const purpose = document.getElementById('booking-purpose').value.trim();
+    const purposeInput = document.getElementById('booking-purpose');
+    const purpose = purposeInput ? purposeInput.value.trim() : '';
     const docType = document.getElementById('booking-doc-type')?.value || 'Academic Lecture';
     const isRecurring = document.getElementById('booking-is-recurring')?.checked || false;
 
     if (!start || !end) {
         showToast('Please specify valid booking start and end times.', 'warning');
+        return;
+    }
+
+    const now = new Date();
+    const startDt = new Date(start);
+    const endDt = new Date(end);
+
+    if (isNaN(startDt.getTime()) || isNaN(endDt.getTime())) {
+        showToast('Please specify valid booking start and end times.', 'warning');
+        return;
+    }
+
+    if (startDt.getTime() < now.getTime() - 60000) {
+        showToast('Booking start time cannot be in the past. Please select today or a future date.', 'warning');
+        enforceMinDateLimits();
+        return;
+    }
+
+    if (endDt.getTime() <= startDt.getTime()) {
+        showToast('End time must be later than start time.', 'warning');
         return;
     }
 
@@ -2028,6 +2130,7 @@ async function loadExportTabPreview() {
 function openModal(modalId) {
     const m = document.getElementById(modalId);
     if (m) m.classList.add('active');
+    enforceMinDateLimits();
 }
 
 function closeModal(modalId) {
@@ -2224,3 +2327,11 @@ function refreshDailyVenueAvailabilityCache() {
     loadDailyVenueAvailability(true);
     showToast('In-memory daily availability cache refreshed!', 'success');
 }
+
+// Global Window Exports
+window.submitBooking = confirmBooking;
+window.checkBookingAvailabilityState = checkRoomAvailability;
+window.onBookingStartDateChange = onBookingStartDateChange;
+window.onBookingEndDateChange = onBookingEndDateChange;
+window.enforceMinDateLimits = enforceMinDateLimits;
+

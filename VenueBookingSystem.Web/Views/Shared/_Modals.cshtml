@@ -87,11 +87,11 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                 <div class="form-group">
                     <label class="form-label">Start Time</label>
-                    <input type="datetime-local" id="booking-start" class="form-input" required onchange="checkBookingAvailabilityState()">
+                    <input type="datetime-local" id="booking-start" class="form-input" required onchange="onBookingStartDateChange(this, 'booking-end'); checkBookingAvailabilityState()">
                 </div>
                 <div class="form-group">
                     <label class="form-label">End Time</label>
-                    <input type="datetime-local" id="booking-end" class="form-input" required onchange="checkBookingAvailabilityState()">
+                    <input type="datetime-local" id="booking-end" class="form-input" required onchange="onBookingEndDateChange(this, 'booking-start'); checkBookingAvailabilityState()">
                 </div>
             </div>
 
