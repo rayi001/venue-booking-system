@@ -883,7 +883,7 @@ function renderCatalogDirectoryTable() {
     if (!tbody) return;
 
     if (!state.venues || state.venues.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No classroom records match your filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No classroom records match your filter.</td></tr>`;
         return;
     }
 
@@ -894,7 +894,6 @@ function renderCatalogDirectoryTable() {
             <td><strong>${escapeHtml(v.name)}</strong></td>
             <td><code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-primary);">${escapeHtml(v.code)}</code></td>
             <td>${escapeHtml(v.location)}</td>
-            <td><strong>${v.capacity}</strong> seats</td>
             <td><span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px;">${escapeHtml(v.type)}</span></td>
             <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Active</span>'}</td>
             <td>
@@ -1322,6 +1321,56 @@ async function rejectBooking(bookingId) {
     }
 }
 
+async function cancelBookingAdminWithComment(bookingId) {
+    const comment = prompt('Enter reason for cancelling / unconfirming this booking:');
+    if (comment === null) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/Booking/${bookingId}/cancel`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ reason: comment || 'Cancelled by admin' })
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Cancellation failed.');
+
+        showToast('Reservation status updated to Cancelled/Unconfirmed.', 'success');
+        loadAllBookingsAdmin();
+        loadAdminStats();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function loadAdminStats() {
+    try {
+        const res = await fetch(`${API_BASE}/Booking/all?pageSize=500`, { headers: getAuthHeaders() });
+        if (!res.ok) return;
+        const data = await parseJsonResponse(res);
+        const bookings = Array.isArray(data) ? data : (data.value || data.items || []);
+        
+        const total = bookings.length;
+        const pending = bookings.filter(b => b.status === 'Pending').length;
+        const confirmed = bookings.filter(b => b.status === 'Confirmed').length;
+
+        const totalEl = document.getElementById('stat-total-bookings');
+        if (totalEl) totalEl.innerText = total;
+        
+        const pendingEl = document.getElementById('stat-pending-bookings');
+        if (pendingEl) pendingEl.innerText = pending;
+        
+        const confirmedEl = document.getElementById('stat-confirmed-bookings');
+        if (confirmedEl) confirmedEl.innerText = confirmed;
+
+        if (state.venues && state.venues.length > 0) {
+            const activeEl = document.getElementById('stat-active-venues');
+            if (activeEl) activeEl.innerText = state.venues.filter(v => !v.isUnderMaintenance).length;
+        }
+    } catch (e) {
+        console.warn('loadAdminStats error:', e);
+    }
+}
+
 function getBadgeHtml(status) {
     if (status === 'Confirmed') return '<span class="badge badge-success">Confirmed</span>';
     if (status === 'Cancelled') return '<span class="badge badge-danger">Cancelled</span>';
@@ -1676,7 +1725,7 @@ async function openReallocateModal(bookingId) {
     if (availableVenues.length === 0) {
         selectEl.innerHTML = `<option value="">No alternative active classrooms available</option>`;
     } else {
-        selectEl.innerHTML = availableVenues.map(v => `<option value="${v.id}">${v.name} (${v.code}) - Cap: ${v.capacity} [${v.location}]</option>`).join('');
+        selectEl.innerHTML = availableVenues.map(v => `<option value="${v.id}">${v.name} (${v.code}) [${v.location}]</option>`).join('');
     }
 
     openModal('admin-reallocate-modal');
@@ -1749,7 +1798,7 @@ async function loadAdminRoomsTable() {
         if (!tbody) return;
 
         if (venues.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No rooms created in database.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No rooms created in database.</td></tr>`;
             return;
         }
 
@@ -1758,7 +1807,6 @@ async function loadAdminRoomsTable() {
                 <td><strong>${escapeHtml(v.name)}</strong></td>
                 <td><code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-primary);">${escapeHtml(v.code)}</code></td>
                 <td>${escapeHtml(v.location)}</td>
-                <td><strong>${v.capacity}</strong> seats</td>
                 <td><span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px;">${escapeHtml(v.type)}</span></td>
                 <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Active</span>'}</td>
                 <td>
@@ -1943,7 +1991,7 @@ function openGalleryLightbox(venueId) {
         : [getRoomDefaultImage(venue)];
 
     document.getElementById('lightbox-title').innerText = `${venue.name} — Photo Gallery`;
-    document.getElementById('lightbox-subtitle').innerText = `${venue.code} • ${venue.location} • Capacity: ${venue.capacity}`;
+    document.getElementById('lightbox-subtitle').innerText = `${venue.code} • ${venue.location}`;
     
     const mainImg = document.getElementById('lightbox-main-img');
     mainImg.src = images[0];
@@ -2396,4 +2444,28 @@ window.checkBookingAvailabilityState = checkRoomAvailability;
 window.onBookingStartDateChange = onBookingStartDateChange;
 window.onBookingEndDateChange = onBookingEndDateChange;
 window.enforceMinDateLimits = enforceMinDateLimits;
+window.approveBooking = approveBooking;
+window.rejectBooking = rejectBooking;
+window.cancelBookingAdminWithComment = cancelBookingAdminWithComment;
+window.loadAdminStats = loadAdminStats;
+window.loadAllBookingsAdmin = loadAllBookingsAdmin;
+window.loadAdminDashboard = loadAdminDashboard;
+window.openBookingModal = openBookingModal;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.loadVenues = loadVenues;
+window.setVenueViewMode = setVenueViewMode;
+window.showToast = showToast;
+window.getAuthHeaders = getAuthHeaders;
+window.getBadgeHtml = getBadgeHtml;
+window.getBookingVenueImage = getBookingVenueImage;
+window.formatPurposeHtml = formatPurposeHtml;
+window.filterRoomCatalogTable = filterRoomCatalogTable;
+window.openGalleryLightbox = openGalleryLightbox;
+window.openEditRoomModal = openEditRoomModal;
+window.openAddRoomModal = openAddRoomModal;
+window.openReallocateModal = openReallocateModal;
+window.uploadTimetableCsv = uploadTimetableCsv;
+window.applyFilters = applyFilters;
+window.resetFilters = resetFilters;
 
