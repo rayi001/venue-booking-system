@@ -172,7 +172,7 @@
                                         @if (b.Status == "Pending")
                                         {
                                             <div style="display: flex; gap: 4px; flex-direction: column;">
-                                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="approveBooking('@b.Id')">✅ Approve</button>
+                                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; color: #34d399; border-color: #10b981; justify-content: center;" onclick="approveBooking('@b.Id')">✅ Confirm</button>
                                                 <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="rejectBooking('@b.Id')">❌ Reject</button>
                                             </div>
                                         }
@@ -180,12 +180,14 @@
                                         {
                                             <div style="display: flex; gap: 4px; flex-direction: column;">
                                                 <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-color: var(--accent-primary); color: #60a5fa; justify-content: center;" onclick="openReallocateModal('@b.Id')">🔁 Reallocate</button>
-                                                <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="cancelBookingAdminWithComment('@b.Id')">❌ Cancel</button>
+                                                <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="cancelBookingAdminWithComment('@b.Id')">❌ Unconfirm (Cancel)</button>
                                             </div>
                                         }
                                         else
                                         {
-                                            <span>-</span>
+                                            <div style="display: flex; gap: 4px; flex-direction: column;">
+                                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; color: #34d399; border-color: #10b981; justify-content: center;" onclick="approveBooking('@b.Id')">✅ Re-Confirm</button>
+                                            </div>
                                         }
                                     </td>
                                 </tr>

@@ -49,6 +49,67 @@ async function parseJsonResponse(res) {
     }
 }
 
+// Toast Notification Helper
+function showToast(message, type = 'info') {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.style.cssText = 'position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none;';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    const bgColor = type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : type === 'warning' ? '#f59e0b' : '#6366f1';
+    toast.style.cssText = `background: ${bgColor}; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: opacity 0.3s ease; opacity: 1; pointer-events: auto;`;
+    toast.innerText = message;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
+}
+
+// Authorization Headers Helper
+function getAuthHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = state?.token || localStorage.getItem('token');
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    return headers;
+}
+
+// Booking Status Badge Helper
+function getBadgeHtml(status) {
+    if (!status) return '<span class="badge">-</span>';
+    const s = String(status).trim();
+    if (s === 'Confirmed') return '<span class="badge badge-success">Confirmed</span>';
+    if (s === 'Pending') return '<span class="badge badge-warning">Pending</span>';
+    if (s === 'Rejected' || s === 'Cancelled') return `<span class="badge badge-danger">${escapeHtml(s)}</span>`;
+    return `<span class="badge">${escapeHtml(s)}</span>`;
+}
+
+// Booking Venue Image Helper
+function getBookingVenueImage(b) {
+    if (!b) return 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&q=80';
+    if (b.venueImageUrl && b.venueImageUrl.trim()) return resolveMediaUrl(b.venueImageUrl);
+    if (b.venueImageUrls && Array.isArray(b.venueImageUrls) && b.venueImageUrls.length > 0) return resolveMediaUrl(b.venueImageUrls[0]);
+    return 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&q=80';
+}
+
+// Booking Purpose Format Helper
+function formatPurposeHtml(b) {
+    if (!b) return '';
+    let html = escapeHtml(b.purpose || 'Academic Reservation');
+    if (b.documentUrl && b.documentUrl.trim()) {
+        html += `<br><a href="${escapeHtml(b.documentUrl)}" target="_blank" class="btn-outline" style="padding: 2px 6px; font-size: 0.72rem; margin-top: 4px; display: inline-block;">📄 Document</a>`;
+    }
+    return html;
+}
+
 // Safe localStorage JSON Parser Helper
 function getStoredUser() {
     try {
@@ -610,7 +671,7 @@ function toggleFeatureFilter(featureId) {
 async function loadVenues() {
     try {
         const search = document.getElementById('search-query')?.value || '';
-        const minCapacity = document.getElementById('min-capacity')?.value || '';
+        const minCapacity = document.getElementById('min-capacity')?.value || document.getElementById('capacity-filter')?.value || '';
         const roomType = document.getElementById('room-type-filter')?.value || '';
 
         const params = new URLSearchParams();
@@ -704,7 +765,6 @@ function renderVenues() {
                     </div>
                     <div class="room-meta">
                         <span>📍 ${v.location}</span>
-                        <span>👥 Cap: ${v.capacity}</span>
                         <span>🏢 ${v.type}</span>
                     </div>
                     <div class="room-tags" style="margin-top: 0.5rem;">
@@ -747,7 +807,6 @@ function renderVenues() {
                     </div>
                     <div style="display: flex; gap: 14px; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;">
                         <span>📍 ${v.location}</span>
-                        <span>👥 Capacity: <strong>${v.capacity}</strong> seats</span>
                         <span>🏢 ${v.type}</span>
                     </div>
                     <div style="display: flex; flex-wrap: wrap; gap: 6px;">
@@ -784,7 +843,6 @@ function renderVenues() {
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 12px;">
-                    <span style="background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">👥 ${v.capacity} seats</span>
                     ${v.isUnderMaintenance ? '<span class="badge badge-warning" style="font-size:0.75rem;">🛠️ Maintenance</span>' : '<span class="badge badge-success" style="font-size:0.75rem;">✅ Available</span>'}
                     <button class="btn-primary" style="padding: 6px 14px; font-size: 0.82rem;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
                         📅 Book
@@ -1569,15 +1627,19 @@ async function loadAllBookingsAdmin() {
                 <td>
                     ${b.status === 'Pending' ? `
                         <div style="display: flex; gap: 4px; flex-direction: column;">
-                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="approveBooking('${b.id}')">✅ Approve</button>
+                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; color: #34d399; border-color: #10b981; justify-content: center;" onclick="approveBooking('${b.id}')">✅ Confirm</button>
                             <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="rejectBooking('${b.id}')">❌ Reject</button>
                         </div>
                     ` : b.status === 'Confirmed' ? `
                         <div style="display: flex; gap: 4px; flex-direction: column;">
                             <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-color: var(--accent-primary); color: #60a5fa; justify-content: center;" onclick="openReallocateModal('${b.id}')">🔁 Reallocate</button>
-                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="cancelBookingAdminWithComment('${b.id}')">❌ Cancel</button>
+                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="cancelBookingAdminWithComment('${b.id}')">❌ Unconfirm (Cancel)</button>
                         </div>
-                    ` : '-'}
+                    ` : `
+                        <div style="display: flex; gap: 4px; flex-direction: column;">
+                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; color: #34d399; border-color: #10b981; justify-content: center;" onclick="approveBooking('${b.id}')">✅ Re-Confirm</button>
+                        </div>
+                    `}
                 </td>
             </tr>
             `;
