@@ -1,4 +1,4 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -13,6 +13,8 @@ namespace VenueBookingSystem.Infrastructure.Security
 {
     public class JwtTokenService : IJwtTokenService
     {
+        public const string SessionTimeClaim = "session_time_ticks";
+
         private readonly JwtSettings _settings;
 
         public JwtTokenService(
@@ -21,7 +23,9 @@ namespace VenueBookingSystem.Infrastructure.Security
             _settings = settings.Value;
         }
 
-        public AuthenticationResult GenerateToken(User user)
+        public AuthenticationResult GenerateToken(
+            User user,
+            DateTime? issuedAt = null)
         {
             if (user.Role == null)
             {
@@ -29,8 +33,11 @@ namespace VenueBookingSystem.Infrastructure.Security
                     "User role must be loaded before generating JWT.");
             }
 
+            var sessionTime = NormalizeUtcTimestamp(
+                issuedAt ?? DateTime.UtcNow);
+
             var expiresAt =
-                DateTime.UtcNow.AddMinutes(
+                sessionTime.AddMinutes(
                     _settings.ExpiryMinutes);
 
             var claims = new[]
@@ -53,7 +60,11 @@ namespace VenueBookingSystem.Infrastructure.Security
 
                 new Claim(
                     ClaimTypes.Role,
-                    user.Role.Name)
+                    user.Role.Name),
+
+                new Claim(
+                    SessionTimeClaim,
+                    sessionTime.Ticks.ToString())
             };
 
             var key =
@@ -101,6 +112,16 @@ namespace VenueBookingSystem.Infrastructure.Security
             var randomBytes = RandomNumberGenerator.GetBytes(64);
 
             return Convert.ToBase64String(randomBytes);
+        }
+
+        private static DateTime NormalizeUtcTimestamp(DateTime timestamp)
+        {
+            var utc = timestamp.Kind == DateTimeKind.Utc
+                ? timestamp
+                : timestamp.ToUniversalTime();
+
+            var normalizedTicks = utc.Ticks - (utc.Ticks % 10);
+            return new DateTime(normalizedTicks, DateTimeKind.Utc);
         }
     }
 }
