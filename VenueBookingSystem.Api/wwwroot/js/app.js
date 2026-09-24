@@ -8,23 +8,20 @@ function escapeHtml(str) {
         .replace(/'/g, '&#039;');
 }
 
-let API_BASE = 'http://localhost:5298/api';
+let API_BASE = 'https://localhost:7297/api';
 (() => {
     const configuredBase = (window.API_BASE_URL || '').trim();
-    if (configuredBase && !configuredBase.includes('7297')) {
+    if (configuredBase) {
         API_BASE = configuredBase.replace(/\/$/, '');
         return;
     }
 
-    if (window.location.protocol.startsWith('http')) {
-        const origin = window.location.origin;
-        if (origin.includes(':5298') || origin.includes(':5300') || origin.includes(':5216') || origin.includes(':5000')) {
-            API_BASE = 'http://localhost:5298/api';
-        } else {
-            API_BASE = `${origin}/api`.replace(/\/$/, '');
-        }
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        API_BASE = 'https://localhost:7297/api';
+    } else if (window.location.protocol.startsWith('http')) {
+        API_BASE = `${window.location.origin}/api`.replace(/\/$/, '');
     } else {
-        API_BASE = 'http://localhost:5298/api';
+        API_BASE = 'https://localhost:7297/api';
     }
 })();
 
@@ -335,7 +332,13 @@ async function handleRegister(firstName, lastName, email, password) {
         const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Registration failed.');
 
-        state.token = data.accessToken || data.token;
+        showToast(
+            data.message || 'Registration successful. Please check your email to verify your account.',
+            'success'
+        );
+        closeModal('register-modal');
+        openModal('login-modal');
+        /*state.token = data.accessToken || data.token;
         state.user = data.user || {
             id: data.userId || data.id,
             email: data.email,
@@ -350,7 +353,7 @@ async function handleRegister(firstName, lastName, email, password) {
 
         showToast('Registration successful! You are now logged in.', 'success');
         closeModal('register-modal');
-        initAuthUI();
+        initAuthUI();*/
     } catch (err) {
         showToast(err.message, 'error');
     }
@@ -804,21 +807,43 @@ function openBookingModal(venueId) {
     currentVenueForBooking = state.venues.find(v => v.id === venueId);
     if (!currentVenueForBooking) return;
 
-    document.getElementById('booking-id').value = '';
-    document.getElementById('booking-venue-id').value = venueId;
-    document.getElementById('booking-venue-name').innerText = currentVenueForBooking.name;
-    document.getElementById('booking-venue-code').innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
+    const bookingIdInput = document.getElementById('booking-id');
+    if (bookingIdInput) bookingIdInput.value = '';
+
+    const bookingVenueIdInput = document.getElementById('booking-venue-id');
+    if (bookingVenueIdInput) bookingVenueIdInput.value = venueId;
+
+    const bookingVenueName = document.getElementById('booking-venue-name');
+    if (bookingVenueName) bookingVenueName.innerText = currentVenueForBooking.name;
+
+    const bookingVenueCode = document.getElementById('booking-venue-code');
+    if (bookingVenueCode) bookingVenueCode.innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
+
+    const bookingVenueLocation = document.getElementById('booking-venue-location');
+    if (bookingVenueLocation) bookingVenueLocation.innerText = currentVenueForBooking.location;
+
+    const bookingVenueCapacity = document.getElementById('booking-venue-capacity');
+    if (bookingVenueCapacity) bookingVenueCapacity.innerText = currentVenueForBooking.capacity;
 
     // Default dates (exact current local time and +1 hour duration)
     const now = new Date();
     const startTimeStr = toLocalInputValue(now);
     const endTimeStr = toLocalInputValue(new Date(now.getTime() + 60*60*1000));
 
-    document.getElementById('booking-start-time').value = startTimeStr;
-    document.getElementById('booking-end-time').value = endTimeStr;
-    document.getElementById('booking-purpose').value = '';
-    document.getElementById('availability-status-box').style.display = 'none';
-    document.getElementById('confirm-booking-btn').innerText = 'Confirm Booking';
+    const startTimeInput = document.getElementById('booking-start-time');
+    if (startTimeInput) startTimeInput.value = startTimeStr;
+
+    const endTimeInput = document.getElementById('booking-end-time');
+    if (endTimeInput) endTimeInput.value = endTimeStr;
+
+    const bookingPurposeInput = document.getElementById('booking-purpose');
+    if (bookingPurposeInput) bookingPurposeInput.value = '';
+
+    const availabilityStatusBox = document.getElementById('availability-status-box');
+    if (availabilityStatusBox) availabilityStatusBox.style.display = 'none';
+
+    const confirmBtn = document.getElementById('confirm-booking-btn');
+    if (confirmBtn) confirmBtn.innerText = 'Confirm Booking';
 
     openModal('booking-modal');
 }
@@ -1223,7 +1248,24 @@ async function loadDocumentTypes() {
     }
 }
 
+async function verifyUserEmail(userId, email) {
+    if (!confirm(`Verify email for '${email}'?`)) return;
 
+    try {
+        const res = await fetch(`${API_BASE}/admin/users/${userId}/verify-email`, {
+            method: 'POST',
+            headers: getAuthHeaders()
+        });
+
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Email verification failed.');
+
+        showToast(data.message || 'User email verified successfully.', 'success');
+        loadAdminUsers();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
 
 async function loadAdminUsers() {
     try {
@@ -1242,11 +1284,20 @@ async function loadAdminUsers() {
                         <option value="2" ${u.roleId === 2 || u.role?.name === 'Lecturer' ? 'selected' : ''}>Lecturer</option>
                     </select>
                 </td>
-                <td>${u.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Disabled</span>'}</td>
+                <td>${u.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Disabled</span>'}
+                    ${u.isEmailVerified
+                        ? '<span class="badge badge-success" style="margin-left: 6px;">Verified</span>'
+                        : '<span class="badge badge-warning" style="margin-left: 6px;">Unverified</span>'}
+                </td>
                 <td>
                     <button class="${u.isActive ? 'btn-danger' : 'btn-outline'}" style="padding: 4px 10px; font-size: 0.8rem; margin-right: 4px;" onclick="toggleUserStatus('${u.id}', ${u.isActive})">
                         ${u.isActive ? 'Disable' : 'Enable'}
                     </button>
+                        ${!u.isEmailVerified ? `
+                        <button class="btn-outline" style="padding: 4px 10px; font-size: 0.8rem; margin-right: 4px;" onclick="verifyUserEmail('${u.id}', '${u.email}')">
+                            Verify Email
+                        </button>
+                    ` : ''}
                     <button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem; background: #dc2626;" onclick="deleteUserAccount('${u.id}', '${u.email}')">
                         🗑️ Delete
                     </button>

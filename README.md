@@ -5,3 +5,21 @@ AIS Venue Booking System
 
 - Manual API test guide: `docs/manual-api-test-guide.md`
 - Email setup guide: `docs/email-setup.md`
+
+## Configuration
+
+Email verification and SMTP settings should be configured in `appsettings.json` / environment-specific appsettings files rather than hard-coded values. This includes Gmail SMTP settings used for testing email verification.
+
+Recommended settings include:
+- `EmailSettings:VerificationBaseUrl`
+- `EmailSettings:EmailVerifiedRedirectUrl`
+- `EmailSettings:EmailVerificationFailedRedirectUrl`
+- `EmailSettings:SmtpServer`
+- `EmailSettings:SmtpPort`
+- `EmailSettings:SenderEmail`
+- `EmailSettings:SenderName`
+- `EmailSettings:Username`
+- `EmailSettings:Password`
+- `EmailSettings:EnableSsl`
+
+Use environment-specific configuration or user secrets for sensitive credentials.

@@ -37,7 +37,7 @@ namespace VenueBookingSystem.Api.Controllers
         {
             var targetDate = date ?? DateTime.UtcNow.Date;
             var result = await _cacheService.GetDailyAvailabilityAsync(targetDate);
-            Response.Headers.Add("X-Cache-Hit", result.IsCacheHit ? "true" : "false");
+            Response.Headers["X-Cache-Hit"] = result.IsCacheHit ? "true" : "false";
             return Ok(result);
         }
 
