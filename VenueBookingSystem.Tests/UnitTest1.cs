@@ -374,7 +374,8 @@ public class FakeJwtTokenService
     : IJwtTokenService
 {
     public AuthenticationResult GenerateToken(
-        User user)
+        User user,
+        DateTime? issuedAt = null)
     {
         return new AuthenticationResult
         {

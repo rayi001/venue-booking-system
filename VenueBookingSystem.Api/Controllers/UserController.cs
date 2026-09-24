@@ -240,8 +240,8 @@ namespace VenueBookingSystem.Api.Controllers
 
         [Authorize(Roles = "Administrator")]
         [HttpPost("/api/admin/users/{id}/verify-email")]
-        [HttpPost("/api/users/{id}/verify-email")]
-        [HttpPost("{id}/verify-email")]
+        //[HttpPost("/api/users/{id}/verify-email")]
+        //[HttpPost("{id}/verify-email")]
         public async Task<IActionResult> AdminVerifyEmail(Guid id)
         {
             try

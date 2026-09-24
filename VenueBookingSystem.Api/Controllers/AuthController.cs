@@ -40,22 +40,24 @@ namespace VenueBookingSystem.Api.Controllers
                         request.FirstName,
                         request.LastName);
 
-                var loginResult =
+               /* var loginResult =
                     await _authService.LoginAsync(
                         request.Email,
-                        request.Password);
+                        request.Password);*/
 
                 return Ok(new
                 {
-                    accessToken = loginResult.AccessToken,
-                    refreshToken = loginResult.RefreshToken,
+                    //accessToken = loginResult.AccessToken,
+                    //refreshToken = loginResult.RefreshToken,
+                    message = "Registration successful. Please check your email to verify your account before signing in.",
                     user = new
                     {
                         id = user.Id,
                         email = user.Email,
                         firstName = user.FirstName,
                         lastName = user.LastName,
-                        roleName = user.Role?.Name ?? "Lecturer"
+                        roleName = user.Role?.Name ?? "Lecturer",
+                        isEmailVerified = user.IsEmailVerified
                     }
                 });
             }

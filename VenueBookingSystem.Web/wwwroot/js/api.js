@@ -1,9 +1,10 @@
 let API = 'http://localhost:5298/api';
 (() => {
+let API = 'https://localhost:7297/api';
+const API = (() => {
   const configuredBase = (window.API_BASE_URL || '').trim();
-  if (configuredBase && !configuredBase.includes('7297')) {
-    API = configuredBase.replace(/\/$/, '');
-    return;
+  if (configuredBase) {
+    return configuredBase.replace(/\/$/, '');
   }
 
   if (window.location.protocol.startsWith('http')) {
@@ -15,7 +16,13 @@ let API = 'http://localhost:5298/api';
     }
   } else {
     API = 'http://localhost:5298/api';
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'https://localhost:7297/api';
+  } else if (window.location.protocol.startsWith('http')) {
+    return `${window.location.origin}/api`.replace(/\/$/, '');
   }
+
+  return 'https://localhost:7297/api';
 })();
 
 async function apiPost(path, body) {

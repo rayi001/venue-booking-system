@@ -1,21 +1,17 @@
-let API = 'http://localhost:5000/api';
-(() => {
+let API = 'https://localhost:7297/api';
+const API = (() => {
   const configuredBase = (window.API_BASE_URL || '').trim();
-  if (configuredBase && !configuredBase.includes('7297')) {
-    API = configuredBase.replace(/\/$/, '');
-    return;
+  if (configuredBase) {
+    return configuredBase.replace(/\/$/, '');
   }
 
-  if (window.location.protocol.startsWith('http')) {
-    const origin = window.location.origin;
-    if (origin.includes(':5298') || origin.includes(':5300') || origin.includes(':5216') || origin.includes(':5000')) {
-      API = 'http://localhost:5000/api';
-    } else {
-      API = `${origin}/api`.replace(/\/$/, '');
-    }
-  } else {
-    API = 'http://localhost:5000/api';
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'https://localhost:7297/api';
+  } else if (window.location.protocol.startsWith('http')) {
+    return `${window.location.origin}/api`.replace(/\/$/, '');
   }
+
+  return 'https://localhost:7297/api';
 })();
 
 async function apiPost(path, body) {

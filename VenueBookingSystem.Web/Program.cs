@@ -3,25 +3,12 @@ using System.IO;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Application.Interfaces;
-using VenueBookingSystem.Application.Interfaces.Email;
-using VenueBookingSystem.Application.Interfaces.Repositories;
-using VenueBookingSystem.Application.Interfaces.Security;
-using VenueBookingSystem.Application.Services;
-using VenueBookingSystem.Infrastructure.Common.Settings;
-using VenueBookingSystem.Infrastructure.Data;
-using VenueBookingSystem.Infrastructure.Data.Seed;
-using VenueBookingSystem.Infrastructure.Email;
-using VenueBookingSystem.Infrastructure.Repositories;
-using VenueBookingSystem.Infrastructure.Security;
-using VenueBookingSystem.Infrastructure.Services;
+using VenueBookingSystem.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,41 +26,28 @@ builder.Services.AddControllersWithViews()
 
 builder.Services.AddHttpContextAccessor();
 
-// Database
-var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Server=127.0.0.1;Port=3306;Database=vbs01;Uid=root;Pwd=;";
-
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseMySql(connStr, ServerVersion.Parse("10.4.32-MariaDB")));
-
-// Repositories
-builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IRoleRepository, RoleRepository>();
-builder.Services.AddScoped<IEmailVerificationTokenRepository, EmailVerificationTokenRepository>();
-builder.Services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
-builder.Services.AddScoped<IPasswordResetHistoryRepository, PasswordResetHistoryRepository>();
-builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-
-// Security
-builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
-builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
-builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
-builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-
-// Application Services
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
-builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
-builder.Services.AddScoped<IVenueService, VenueService>();
-builder.Services.AddScoped<IBookingService, BookingService>();
-builder.Services.AddScoped<ITimetableService, TimetableService>();
-builder.Services.AddScoped<IAuditLogService, AuditLogService>();
-builder.Services.AddScoped<IDocumentTypeService, DocumentTypeService>();
-
-// Email & Users
-builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
-builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddScoped<IUserService, UserService>();
+// Configure HTTP Client for API Integration
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5298/api/";
+builder.Services.AddHttpClient<IVenueService, ApiVenueService>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+builder.Services.AddHttpClient<IBookingService, ApiBookingService>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+builder.Services.AddHttpClient<IUserService, ApiUserService>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+builder.Services.AddHttpClient<IAuditLogService, ApiAuditLogService>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+builder.Services.AddHttpClient<IDocumentTypeService, ApiDocumentTypeService>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
 
 // Caching
 builder.Services.AddMemoryCache();
@@ -113,25 +87,6 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
-
-// Seed database on startup
-using (var scope = app.Services.CreateScope())
-{
-    try
-    {
-        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-        await context.Database.MigrateAsync();
-        await RoleSeeder.SeedAsync(context);
-        await UserSeeder.SeedAsync(context, passwordHasher);
-        await VenueSeeder.SeedAsync(context);
-    }
-    catch (Exception ex)
-    {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred while initializing or seeding the database.");
-    }
-}
 
 app.UseStaticFiles();
 app.UseRouting();

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 using System.Text;
 using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Application.Interfaces.Repositories;
@@ -40,6 +41,8 @@ builder.Services.AddCors(options =>
         policy.WithOrigins(
                     "http://localhost:5000",
                     "http://localhost:5300",
+                    "http://localhost:5000",
+                    "https://localhost:5000",
                     "https://localhost:7300",
                     "http://localhost:5216",
                     "https://localhost:7067")
@@ -128,6 +131,7 @@ builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<ITimetableService, TimetableService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IDocumentTypeService, DocumentTypeService>();
+builder.Services.AddScoped<IVenueAvailabilityCacheService, VenueAvailabilityCacheService>();
 
 // Email
 builder.Services.Configure<EmailSettings>(
@@ -166,6 +170,39 @@ builder.Services
             ValidAudience = jwtSettings.Audience,
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(jwtSettings.SecretKey))
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var userIdClaim = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                var sessionTicksClaim = context.Principal?.FindFirst(JwtTokenService.SessionTimeClaim)?.Value;
+
+                if (string.IsNullOrWhiteSpace(userIdClaim) ||
+                    string.IsNullOrWhiteSpace(sessionTicksClaim) ||
+                    !Guid.TryParse(userIdClaim, out var userId) ||
+                    !long.TryParse(sessionTicksClaim, out var sessionTicks))
+                {
+                    context.Fail("Invalid session token.");
+                    return;
+                }
+
+                var userRepository = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+                var user = await userRepository.GetByIdAsync(userId);
+
+                if (user == null || !user.LastLoginAt.HasValue)
+                {
+                    context.Fail("Session is no longer valid.");
+                    return;
+                }
+
+                var currentSessionTicks = NormalizeUtcTimestamp(user.LastLoginAt.Value).Ticks;
+                if (currentSessionTicks != sessionTicks)
+                {
+                    context.Fail("Session is no longer valid.");
+                }
+            }
         };
     });
 
@@ -252,3 +289,13 @@ app.MapControllerRoute(
 app.MapFallbackToFile("index.html");
 
 app.Run();
+
+static DateTime NormalizeUtcTimestamp(DateTime timestamp)
+{
+    var utc = timestamp.Kind == DateTimeKind.Utc
+        ? timestamp
+        : timestamp.ToUniversalTime();
+
+    var normalizedTicks = utc.Ticks - (utc.Ticks % 10);
+    return new DateTime(normalizedTicks, DateTimeKind.Utc);
+}

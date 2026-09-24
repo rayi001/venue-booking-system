@@ -82,10 +82,10 @@ namespace VenueBookingSystem.Application.Services
                 LastName = lastName.Trim(),
 
                 RoleId = 2,
-
-                IsEmailVerified = true,
-
-                VerifiedAt = DateTime.UtcNow,
+                //false for all users except admin, which is 1
+                IsEmailVerified = false,
+                //null for all users except admin, which should begit DateTime.UtcNow
+                VerifiedAt = null,
 
                 MustChangePassword = false,
 
@@ -124,6 +124,10 @@ namespace VenueBookingSystem.Application.Services
             string email,
             string password)
         {
+            if (string.IsNullOrWhiteSpace(email))
+                throw new UnauthorizedAccessException("Invalid email or password.");
+
+
             email = email.Trim().ToLower();
 
 
@@ -142,13 +146,12 @@ namespace VenueBookingSystem.Application.Services
                 throw new Exception(
                     "This account has been disabled.");
 
-
-
             if (!user.IsEmailVerified)
             {
-                user.IsEmailVerified = true;
-                user.VerifiedAt = DateTime.UtcNow;
-                await _userRepository.UpdateAsync(user);
+                throw new Exception("Please verify your email address before signing in.");
+                 /*user.IsEmailVerified = true;
+                 user.VerifiedAt = DateTime.UtcNow;
+                 await _userRepository.UpdateAsync(user);*/
             }
 
 
@@ -180,14 +183,9 @@ namespace VenueBookingSystem.Application.Services
                         DateTime.UtcNow.AddMinutes(15);
                 }
 
-
                 user.UpdatedAt =
                     DateTime.UtcNow;
-
-
                 await _userRepository.UpdateAsync(user);
-
-
                 throw new UnauthorizedAccessException(
                     "Invalid email or password.");
             }
@@ -198,7 +196,9 @@ namespace VenueBookingSystem.Application.Services
 
             user.LockoutEnd = null;
 
-            user.LastLoginAt = DateTime.UtcNow;
+            var sessionStartedAt = NormalizeUtcTimestamp(DateTime.UtcNow);
+
+            user.LastLoginAt = sessionStartedAt;
 
             user.UpdatedAt = DateTime.UtcNow;
 
@@ -206,24 +206,23 @@ namespace VenueBookingSystem.Application.Services
 
             await _userRepository.UpdateAsync(user);
 
+            await _refreshTokenService
+                .RevokeAllUserTokensAsync(user.Id);
+
 
 
             var authenticatedUser =
                 await _userRepository.GetByIdAsync(user.Id);
 
 
-
             if (authenticatedUser == null)
                 throw new Exception(
                     "Unable to load authenticated user.");
-
-
-
             var authenticationResult =
                 _jwtTokenService
-                    .GenerateToken(authenticatedUser);
-
-
+                    .GenerateToken(
+                        authenticatedUser,
+                        sessionStartedAt);
 
             var refreshToken =
                 await _refreshTokenService
@@ -231,12 +230,8 @@ namespace VenueBookingSystem.Application.Services
                         authenticatedUser,
                         null);
 
-
-
             authenticationResult.RefreshToken =
                 refreshToken.Token;
-
-
 
             return authenticationResult;
         }
@@ -375,6 +370,16 @@ namespace VenueBookingSystem.Application.Services
             }
 
             return user;
+        }
+
+        private static DateTime NormalizeUtcTimestamp(DateTime timestamp)
+        {
+            var utc = timestamp.Kind == DateTimeKind.Utc
+                ? timestamp
+                : timestamp.ToUniversalTime();
+
+            var normalizedTicks = utc.Ticks - (utc.Ticks % 10);
+            return new DateTime(normalizedTicks, DateTimeKind.Utc);
         }
     }
 }

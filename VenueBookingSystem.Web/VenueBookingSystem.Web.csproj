@@ -7,14 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.2" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.8" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\VenueBookingSystem.Application\VenueBookingSystem.Application.csproj" />
-    <ProjectReference Include="..\VenueBookingSystem.Infrastructure\VenueBookingSystem.Infrastructure.csproj" />
     <ProjectReference Include="..\VenueBookingSystem.Domain\VenueBookingSystem.Domain.csproj" />
   </ItemGroup>
 

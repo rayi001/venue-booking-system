@@ -1,3 +1,6 @@
+@model VenueBookingSystem.Web.Models.HomeViewModel
+@using VenueBookingSystem.Web.Models
+
 @{
     ViewData["Title"] = "AIS Venue Booking System";
 }
@@ -18,3 +21,27 @@
 
 <!-- Dialog Modals -->
 @await Html.PartialAsync("_Modals")
+
+@section Scripts {
+    <script>
+        (() => {
+            const params = new URLSearchParams(window.location.search);
+            const verification = params.get('verification');
+
+            if (!verification || typeof showToast !== 'function') {
+                return;
+            }
+
+            if (verification === 'success') {
+                showToast('Email verified successfully. You can now sign in.', 'success');
+            } else {
+                showToast('Email verification failed. The link may be invalid or expired.', 'error');
+            }
+
+            params.delete('verification');
+            const cleanQuery = params.toString();
+            const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
+            window.history.replaceState({}, document.title, cleanUrl);
+        })();
+    </script>
+}

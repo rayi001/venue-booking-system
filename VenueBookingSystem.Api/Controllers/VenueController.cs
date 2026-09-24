@@ -13,11 +13,16 @@ namespace VenueBookingSystem.Api.Controllers
     {
         private readonly IVenueService _venueService;
         private readonly IAuditLogService _auditLogService;
+        private readonly IVenueAvailabilityCacheService _cacheService;
 
-        public VenueController(IVenueService venueService, IAuditLogService auditLogService)
+        public VenueController(
+            IVenueService venueService,
+            IAuditLogService auditLogService,
+            IVenueAvailabilityCacheService cacheService)
         {
             _venueService = venueService;
             _auditLogService = auditLogService;
+            _cacheService = cacheService;
         }
 
         [HttpGet]
@@ -25,6 +30,15 @@ namespace VenueBookingSystem.Api.Controllers
         {
             var venues = await _venueService.GetVenuesAsync(filter);
             return Ok(venues);
+        }
+
+        [HttpGet("daily-availability")]
+        public async Task<IActionResult> GetDailyAvailability([FromQuery] DateTime? date)
+        {
+            var targetDate = date ?? DateTime.UtcNow.Date;
+            var result = await _cacheService.GetDailyAvailabilityAsync(targetDate);
+            Response.Headers["X-Cache-Hit"] = result.IsCacheHit ? "true" : "false";
+            return Ok(result);
         }
 
         [HttpGet("{id}")]

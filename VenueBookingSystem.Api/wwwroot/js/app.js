@@ -8,23 +8,20 @@ function escapeHtml(str) {
         .replace(/'/g, '&#039;');
 }
 
-let API_BASE = 'http://localhost:5298/api';
+let API_BASE = 'https://localhost:7297/api';
 (() => {
     const configuredBase = (window.API_BASE_URL || '').trim();
-    if (configuredBase && !configuredBase.includes('7297')) {
+    if (configuredBase) {
         API_BASE = configuredBase.replace(/\/$/, '');
         return;
     }
 
-    if (window.location.protocol.startsWith('http')) {
-        const origin = window.location.origin;
-        if (origin.includes(':5298') || origin.includes(':5300') || origin.includes(':5216') || origin.includes(':5000')) {
-            API_BASE = 'http://localhost:5298/api';
-        } else {
-            API_BASE = `${origin}/api`.replace(/\/$/, '');
-        }
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        API_BASE = 'https://localhost:7297/api';
+    } else if (window.location.protocol.startsWith('http')) {
+        API_BASE = `${window.location.origin}/api`.replace(/\/$/, '');
     } else {
-        API_BASE = 'http://localhost:5298/api';
+        API_BASE = 'https://localhost:7297/api';
     }
 })();
 
@@ -100,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadFeatures();
     loadDocumentTypes();
     loadVenues();
+    loadDailyAvailabilityCache();
     setupEventListeners();
 
     if (document.getElementById('admin-bookings-tbody')) {
@@ -334,7 +332,13 @@ async function handleRegister(firstName, lastName, email, password) {
         const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Registration failed.');
 
-        state.token = data.accessToken || data.token;
+        showToast(
+            data.message || 'Registration successful. Please check your email to verify your account.',
+            'success'
+        );
+        closeModal('register-modal');
+        openModal('login-modal');
+        /*state.token = data.accessToken || data.token;
         state.user = data.user || {
             id: data.userId || data.id,
             email: data.email,
@@ -349,7 +353,7 @@ async function handleRegister(firstName, lastName, email, password) {
 
         showToast('Registration successful! You are now logged in.', 'success');
         closeModal('register-modal');
-        initAuthUI();
+        initAuthUI();*/
     } catch (err) {
         showToast(err.message, 'error');
     }
@@ -565,6 +569,21 @@ async function loadVenues() {
     }
 }
 
+// Venue View Mode Variation State ('grid', 'list', 'compact')
+state.venueViewMode = localStorage.getItem('venueViewMode') || 'grid';
+
+function setVenueViewMode(mode) {
+    if (!['grid', 'list', 'compact'].includes(mode)) mode = 'grid';
+    state.venueViewMode = mode;
+    localStorage.setItem('venueViewMode', mode);
+
+    document.querySelectorAll('.view-mode-toggle button').forEach(btn => btn.classList.remove('active'));
+    const activeBtn = document.getElementById(`btn-view-${mode}`);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    renderVenues();
+}
+
 function getRoomDefaultImage(venue) {
     if (venue.imageUrls && venue.imageUrls.length > 0) {
         return resolveMediaUrl(venue.imageUrls[0]);
@@ -578,56 +597,168 @@ function getRoomDefaultImage(venue) {
 }
 
 function renderVenues() {
-    const grid = document.getElementById('venues-grid') || document.getElementById('room-grid');
-    if (grid) {
-        if (!state.venues || state.venues.length === 0) {
-            grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">No rooms match your filter criteria. Try adjusting your search filters.</div>`;
-        } else {
-            grid.innerHTML = state.venues.map(v => {
-                const coverImg = getRoomDefaultImage(v);
-                const imgCount = v.imageUrls ? v.imageUrls.length : 0;
+    const container = document.getElementById('venues-grid') || document.getElementById('room-grid');
+    if (!container) return;
 
-                return `
-                <div class="room-card">
-                    <div style="position: relative; height: 160px; margin: -1.2rem -1.2rem 1rem -1.2rem; border-radius: 12px 12px 0 0; overflow: hidden; background: #000;">
-                        <img src="${coverImg}" alt="${v.name}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                        
-                        <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;">
-                            ${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Available</span>'}
-                        </div>
+    const mode = state.venueViewMode || 'grid';
 
-                        ${imgCount > 0 ? `
-                        <button onclick="openGalleryLightbox('${v.id}')" style="position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); color: #fff; border: 1px solid var(--border-color); border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
-                            📷 ${imgCount} Photo${imgCount > 1 ? 's' : ''}
-                        </button>` : ''}
+    // Update active button state UI
+    document.querySelectorAll('.view-mode-toggle button').forEach(btn => btn.classList.remove('active'));
+    const activeBtn = document.getElementById(`btn-view-${mode}`);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    if (!state.venues || state.venues.length === 0) {
+        container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">No rooms match your filter criteria. Try adjusting your search filters.</div>`;
+        renderCatalogDirectoryTable();
+        return;
+    }
+
+    if (mode === 'grid') {
+        container.className = 'venues-grid';
+        container.style.display = 'grid';
+        container.style.gridTemplateColumns = 'repeat(auto-fill, minmax(300px, 1fr))';
+        container.style.gap = '1.5rem';
+
+        container.innerHTML = state.venues.map(v => {
+            const coverImg = getRoomDefaultImage(v);
+            const imgCount = v.imageUrls ? v.imageUrls.length : 0;
+
+            return `
+            <div class="room-card">
+                <div style="position: relative; height: 160px; margin: -1.2rem -1.2rem 1rem -1.2rem; border-radius: 12px 12px 0 0; overflow: hidden; background: #000;">
+                    <img src="${coverImg}" alt="${v.name}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    
+                    <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;">
+                        ${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Available</span>'}
                     </div>
 
-                    <div>
-                        <div class="room-header">
-                            <div class="room-name">${v.name}</div>
-                            <div class="room-code">${v.code}</div>
-                        </div>
-                        <div class="room-meta">
-                            <span>📍 ${v.location}</span>
-                            <span>👥 Cap: ${v.capacity}</span>
-                            <span>🏢 ${v.type}</span>
-                        </div>
-                        <div class="room-tags" style="margin-top: 0.5rem;">
-                            ${v.features ? v.features.map(f => `<span class="feature-pill">⚙️ ${f.name}</span>`).join('') : ''}
-                        </div>
+                    ${imgCount > 0 ? `
+                    <button onclick="openGalleryLightbox('${v.id}')" style="position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); color: #fff; border: 1px solid var(--border-color); border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                        📷 ${imgCount} Photo${imgCount > 1 ? 's' : ''}
+                    </button>` : ''}
+                </div>
+
+                <div>
+                    <div class="room-header">
+                        <div class="room-name">${v.name}</div>
+                        <div class="room-code">${v.code}</div>
                     </div>
-                    <div style="margin-top: 1rem; display: flex; gap: 8px;">
-                        ${imgCount > 0 ? `<button class="btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openGalleryLightbox('${v.id}')">📷 Gallery</button>` : ''}
-                        <button class="btn-primary" style="flex: 1;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
-                            📅 Book Room
-                        </button>
+                    <div class="room-meta">
+                        <span>📍 ${v.location}</span>
+                        <span>👥 Cap: ${v.capacity}</span>
+                        <span>🏢 ${v.type}</span>
+                    </div>
+                    <div class="room-tags" style="margin-top: 0.5rem;">
+                        ${v.features ? v.features.map(f => `<span class="feature-pill">⚙️ ${f.name}</span>`).join('') : ''}
                     </div>
                 </div>
-            `}).join('');
-        }
+                <div style="margin-top: 1rem; display: flex; gap: 8px;">
+                    ${imgCount > 0 ? `<button class="btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openGalleryLightbox('${v.id}')">📷 Gallery</button>` : ''}
+                    <button class="btn-primary" style="flex: 1;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+                        📅 Book Room
+                    </button>
+                </div>
+            </div>
+        `;
+        }).join('');
+    } else if (mode === 'list') {
+        container.className = '';
+        container.style.display = 'flex';
+        container.style.flexDirection = 'column';
+        container.style.gap = '1rem';
+
+        container.innerHTML = state.venues.map(v => {
+            const coverImg = getRoomDefaultImage(v);
+            const imgCount = v.imageUrls ? v.imageUrls.length : 0;
+
+            return `
+            <div style="display: grid; grid-template-columns: 200px 1fr auto; gap: 1.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.2rem; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                <div style="position: relative; height: 130px; border-radius: 8px; overflow: hidden; background: #000;">
+                    <img src="${coverImg}" alt="${v.name}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.88;">
+                    <div style="position: absolute; top: 6px; left: 6px;">
+                        ${v.isUnderMaintenance ? '<span class="badge badge-warning" style="font-size:0.7rem;">🛠️ Maintenance</span>' : '<span class="badge badge-success" style="font-size:0.7rem;">✅ Available</span>'}
+                    </div>
+                    ${imgCount > 0 ? `<button onclick="openGalleryLightbox('${v.id}')" style="position: absolute; bottom: 6px; right: 6px; background: rgba(15, 23, 42, 0.85); color: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 2px 8px; font-size: 0.7rem; cursor: pointer;">📷 ${imgCount}</button>` : ''}
+                </div>
+
+                <div>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                        <h3 style="margin: 0; font-size: 1.15rem; color: var(--text-main);">${v.name}</h3>
+                        <code style="background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 4px; color: var(--accent-primary); font-weight: 700; font-size: 0.85rem;">${v.code}</code>
+                    </div>
+                    <div style="display: flex; gap: 14px; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;">
+                        <span>📍 ${v.location}</span>
+                        <span>👥 Capacity: <strong>${v.capacity}</strong> seats</span>
+                        <span>🏢 ${v.type}</span>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        ${v.features ? v.features.map(f => `<span class="feature-pill" style="font-size: 0.75rem;">⚙️ ${f.name}</span>`).join('') : '<span style="color:var(--text-muted); font-size:0.8rem;">Standard classroom features</span>'}
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px; min-width: 140px; text-align: right;">
+                    <button class="btn-primary" style="padding: 10px 16px; font-weight: 600;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+                        📅 Book Room
+                    </button>
+                    ${imgCount > 0 ? `<button class="btn-outline" style="padding: 5px 12px; font-size: 0.8rem;" onclick="openGalleryLightbox('${v.id}')">📷 View Photos</button>` : ''}
+                </div>
+            </div>
+            `;
+        }).join('');
+    } else if (mode === 'compact') {
+        container.className = '';
+        container.style.display = 'flex';
+        container.style.flexDirection = 'column';
+        container.style.gap = '8px';
+
+        container.innerHTML = state.venues.map(v => {
+            const coverImg = getRoomDefaultImage(v);
+            return `
+            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 16px; gap: 1rem; transition: background 0.2s ease;" onmouseover="this.style.background='rgba(30, 41, 59, 0.8)'" onmouseout="this.style.background='rgba(15, 23, 42, 0.6)'">
+                <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;">
+                    <img src="${coverImg}" alt="${v.name}" style="width: 44px; height: 34px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);" onerror="this.src='https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=200&q=80'">
+                    <div style="min-width: 0;">
+                        <strong style="color: var(--text-main); font-size: 0.95rem;">${v.name}</strong>
+                        <span style="color: var(--accent-primary); font-weight: 700; font-size: 0.82rem; margin-left: 6px;">[${v.code}]</span>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">📍 ${v.location} &bull; 🏢 ${v.type}</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">👥 ${v.capacity} seats</span>
+                    ${v.isUnderMaintenance ? '<span class="badge badge-warning" style="font-size:0.75rem;">🛠️ Maintenance</span>' : '<span class="badge badge-success" style="font-size:0.75rem;">✅ Available</span>'}
+                    <button class="btn-primary" style="padding: 6px 14px; font-size: 0.82rem;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
+                        📅 Book
+                    </button>
+                </div>
+            </div>
+            `;
+        }).join('');
     }
 
     renderCatalogDirectoryTable();
+}
+
+// Cached Daily Availability Matrix Loader
+async function loadDailyAvailabilityCache() {
+    try {
+        const todayStr = new Date().toISOString().split('T')[0];
+        const res = await fetch(`${API_BASE}/Venue/daily-availability?date=${todayStr}`);
+        if (!res.ok) return;
+
+        const isHitHeader = res.headers.get('X-Cache-Hit') === 'true';
+        const data = await parseJsonResponse(res);
+
+        const statusPill = document.getElementById('cache-status-pill');
+        if (statusPill && data) {
+            const totalVenues = data.venues ? data.venues.length : 0;
+            const hitText = isHitHeader || data.isCacheHit ? '⚡ Cache Hit' : '🔄 Cache Rebuilt';
+            statusPill.innerHTML = `${hitText} &bull; ${totalVenues} Venues Matrix Cached`;
+            statusPill.title = `Daily schedule availability matrix cached at ${new Date(data.cachedAt || Date.now()).toLocaleTimeString()}`;
+        }
+    } catch (e) {
+        console.warn('loadDailyAvailabilityCache error:', e);
+    }
 }
 
 function renderCatalogDirectoryTable() {
@@ -676,21 +807,43 @@ function openBookingModal(venueId) {
     currentVenueForBooking = state.venues.find(v => v.id === venueId);
     if (!currentVenueForBooking) return;
 
-    document.getElementById('booking-id').value = '';
-    document.getElementById('booking-venue-id').value = venueId;
-    document.getElementById('booking-venue-name').innerText = currentVenueForBooking.name;
-    document.getElementById('booking-venue-code').innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
+    const bookingIdInput = document.getElementById('booking-id');
+    if (bookingIdInput) bookingIdInput.value = '';
+
+    const bookingVenueIdInput = document.getElementById('booking-venue-id');
+    if (bookingVenueIdInput) bookingVenueIdInput.value = venueId;
+
+    const bookingVenueName = document.getElementById('booking-venue-name');
+    if (bookingVenueName) bookingVenueName.innerText = currentVenueForBooking.name;
+
+    const bookingVenueCode = document.getElementById('booking-venue-code');
+    if (bookingVenueCode) bookingVenueCode.innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
+
+    const bookingVenueLocation = document.getElementById('booking-venue-location');
+    if (bookingVenueLocation) bookingVenueLocation.innerText = currentVenueForBooking.location;
+
+    const bookingVenueCapacity = document.getElementById('booking-venue-capacity');
+    if (bookingVenueCapacity) bookingVenueCapacity.innerText = currentVenueForBooking.capacity;
 
     // Default dates (exact current local time and +1 hour duration)
     const now = new Date();
     const startTimeStr = toLocalInputValue(now);
     const endTimeStr = toLocalInputValue(new Date(now.getTime() + 60*60*1000));
 
-    document.getElementById('booking-start-time').value = startTimeStr;
-    document.getElementById('booking-end-time').value = endTimeStr;
-    document.getElementById('booking-purpose').value = '';
-    document.getElementById('availability-status-box').style.display = 'none';
-    document.getElementById('confirm-booking-btn').innerText = 'Confirm Booking';
+    const startTimeInput = document.getElementById('booking-start-time');
+    if (startTimeInput) startTimeInput.value = startTimeStr;
+
+    const endTimeInput = document.getElementById('booking-end-time');
+    if (endTimeInput) endTimeInput.value = endTimeStr;
+
+    const bookingPurposeInput = document.getElementById('booking-purpose');
+    if (bookingPurposeInput) bookingPurposeInput.value = '';
+
+    const availabilityStatusBox = document.getElementById('availability-status-box');
+    if (availabilityStatusBox) availabilityStatusBox.style.display = 'none';
+
+    const confirmBtn = document.getElementById('confirm-booking-btn');
+    if (confirmBtn) confirmBtn.innerText = 'Confirm Booking';
 
     openModal('booking-modal');
 }
@@ -1095,7 +1248,24 @@ async function loadDocumentTypes() {
     }
 }
 
+async function verifyUserEmail(userId, email) {
+    if (!confirm(`Verify email for '${email}'?`)) return;
 
+    try {
+        const res = await fetch(`${API_BASE}/admin/users/${userId}/verify-email`, {
+            method: 'POST',
+            headers: getAuthHeaders()
+        });
+
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Email verification failed.');
+
+        showToast(data.message || 'User email verified successfully.', 'success');
+        loadAdminUsers();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
 
 async function loadAdminUsers() {
     try {
@@ -1114,11 +1284,20 @@ async function loadAdminUsers() {
                         <option value="2" ${u.roleId === 2 || u.role?.name === 'Lecturer' ? 'selected' : ''}>Lecturer</option>
                     </select>
                 </td>
-                <td>${u.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Disabled</span>'}</td>
+                <td>${u.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Disabled</span>'}
+                    ${u.isEmailVerified
+                        ? '<span class="badge badge-success" style="margin-left: 6px;">Verified</span>'
+                        : '<span class="badge badge-warning" style="margin-left: 6px;">Unverified</span>'}
+                </td>
                 <td>
                     <button class="${u.isActive ? 'btn-danger' : 'btn-outline'}" style="padding: 4px 10px; font-size: 0.8rem; margin-right: 4px;" onclick="toggleUserStatus('${u.id}', ${u.isActive})">
                         ${u.isActive ? 'Disable' : 'Enable'}
                     </button>
+                        ${!u.isEmailVerified ? `
+                        <button class="btn-outline" style="padding: 4px 10px; font-size: 0.8rem; margin-right: 4px;" onclick="verifyUserEmail('${u.id}', '${u.email}')">
+                            Verify Email
+                        </button>
+                    ` : ''}
                     <button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem; background: #dc2626;" onclick="deleteUserAccount('${u.id}', '${u.email}')">
                         🗑️ Delete
                     </button>

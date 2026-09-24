@@ -22,10 +22,6 @@
                     <option value="Sports Hall">Sports Hall</option>
                 </select>
             </div>
-            <div class="form-group">
-                <label class="form-label">Min Capacity</label>
-                <input type="number" id="capacity-filter" class="form-input" placeholder="e.g. 30" min="1">
-            </div>
         </div>
 
         <!-- Equipment Features Pills -->
@@ -42,9 +38,24 @@
 
     <!-- Active Venues Cards Grid Section -->
     <div style="margin-bottom: 2.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h2>Available Academic Venues</h2>
-            <span id="venue-count-badge" style="color: var(--text-muted); font-size: 0.9rem;">Showing 0 venues</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <h2 style="margin: 0;">Available Academic Venues</h2>
+                <span id="cache-status-pill" style="font-size: 0.76rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); display: inline-flex; align-items: center; gap: 4px;">
+                    ⚡ Cached Availability Active
+                </span>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <!-- View Mode Variation Switcher Pill Group -->
+                <div class="view-mode-toggle" style="display: flex; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 8px; padding: 3px; gap: 4px;">
+                    <button type="button" class="btn-outline view-btn active" id="btn-view-grid" style="padding: 4px 10px; font-size: 0.8rem; border: none; border-radius: 6px;" onclick="setVenueViewMode('grid')">🖼️ Grid</button>
+                    <button type="button" class="btn-outline view-btn" id="btn-view-list" style="padding: 4px 10px; font-size: 0.8rem; border: none; border-radius: 6px;" onclick="setVenueViewMode('list')">📜 List</button>
+                    <button type="button" class="btn-outline view-btn" id="btn-view-compact" style="padding: 4px 10px; font-size: 0.8rem; border: none; border-radius: 6px;" onclick="setVenueViewMode('compact')">📋 Compact</button>
+                </div>
+
+                <span id="venue-count-badge" style="color: var(--text-muted); font-size: 0.9rem;">Showing 0 venues</span>
+            </div>
         </div>
 
         <div id="venues-grid" class="venues-grid">
@@ -88,7 +99,6 @@
                             <th>Room Name</th>
                             <th>Code</th>
                             <th>Location / Building</th>
-                            <th>Capacity</th>
                             <th>Type</th>
                             <th>Maintenance Status</th>
                             <th>Actions</th>
@@ -96,7 +106,7 @@
                     </thead>
                     <tbody id="catalog-table-body">
                         <tr>
-                            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Loading directory table...</td>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Loading directory table...</td>
                         </tr>
                     </tbody>
                 </table>
