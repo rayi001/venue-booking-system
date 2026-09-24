@@ -13,5 +13,17 @@ namespace VenueBookingSystem.Web.Controllers
             };
             return View(model);
         }
+
+        public IActionResult EmailVerified()
+        {
+            ViewData["Title"] = "Email Verified - AIS Venue Booking System";
+            return View();
+        }
+
+        public IActionResult EmailVerificationFailed()
+        {
+            ViewData["Title"] = "Email Verification Failed - AIS Venue Booking System";
+            return View();
+        }
     }
 }

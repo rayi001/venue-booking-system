@@ -1,9 +1,10 @@
+@inject IConfiguration Configuration
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="api-base-url" content="/api">
+    <meta name="api-base-url" content="@(Configuration["FrontendSettings:ApiBaseUrl"] ?? "https://localhost:7297/api")">
     <title>AIS - Venue Booking System (MVC)</title>
     <link rel="icon" type="image/png" sizes="32x32" href="~/favicon.png?v=10">
     <link rel="icon" type="image/png" sizes="16x16" href="~/favicon.png?v=10">
