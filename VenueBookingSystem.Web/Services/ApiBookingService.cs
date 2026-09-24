@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Text.Json;
 using System.Threading.Tasks;
 using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces;
@@ -12,10 +11,6 @@ namespace VenueBookingSystem.Web.Services
     public class ApiBookingService : IBookingService
     {
         private readonly HttpClient _httpClient;
-        private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        };
 
         public ApiBookingService(HttpClient httpClient)
         {
@@ -24,30 +19,34 @@ namespace VenueBookingSystem.Web.Services
 
         public async Task<CheckAvailabilityResponse> CheckAvailabilityAsync(CheckAvailabilityRequest request)
         {
-            var response = await _httpClient.PostAsJsonAsync("Booking/check-availability", request);
-            response.EnsureSuccessStatusCode();
-            return (await response.Content.ReadFromJsonAsync<CheckAvailabilityResponse>(_jsonOptions)) ?? new CheckAvailabilityResponse();
+            var response = await _httpClient.PostAsJsonAsync("api/Booking/check-availability", request);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<CheckAvailabilityResponse>();
+                return result ?? new CheckAvailabilityResponse { IsAvailable = false, Reason = "Invalid response format" };
+            }
+            return new CheckAvailabilityResponse { IsAvailable = false, Reason = "API error" };
         }
 
         public async Task<BookingDto> CreateBookingAsync(Guid userId, CreateBookingRequest request)
         {
-            var response = await _httpClient.PostAsJsonAsync("Booking", request);
+            var response = await _httpClient.PostAsJsonAsync("api/Booking", request);
             response.EnsureSuccessStatusCode();
-            return (await response.Content.ReadFromJsonAsync<BookingDto>(_jsonOptions)) ?? throw new InvalidOperationException("Failed to create booking.");
+            return (await response.Content.ReadFromJsonAsync<BookingDto>())!;
         }
 
         public async Task<BookingDto> UpdateBookingAsync(Guid userId, Guid bookingId, UpdateBookingRequest request, bool isAdmin = false)
         {
-            var response = await _httpClient.PutAsJsonAsync($"Booking/{bookingId}", request);
+            var response = await _httpClient.PutAsJsonAsync($"api/Booking/{bookingId}", request);
             response.EnsureSuccessStatusCode();
-            return (await response.Content.ReadFromJsonAsync<BookingDto>(_jsonOptions)) ?? throw new InvalidOperationException("Failed to update booking.");
+            return (await response.Content.ReadFromJsonAsync<BookingDto>())!;
         }
 
         public async Task<List<BookingDto>> GetUserBookingsAsync(Guid userId)
         {
             try
             {
-                var result = await _httpClient.GetFromJsonAsync<List<BookingDto>>("Booking/my-bookings", _jsonOptions);
+                var result = await _httpClient.GetFromJsonAsync<List<BookingDto>>($"api/Booking/my-bookings?userId={userId}");
                 return result ?? new List<BookingDto>();
             }
             catch
@@ -60,7 +59,7 @@ namespace VenueBookingSystem.Web.Services
         {
             try
             {
-                var result = await _httpClient.GetFromJsonAsync<List<BookingDto>>("Booking/all", _jsonOptions);
+                var result = await _httpClient.GetFromJsonAsync<List<BookingDto>>("api/Booking/all?pageSize=500");
                 return result ?? new List<BookingDto>();
             }
             catch
@@ -73,7 +72,7 @@ namespace VenueBookingSystem.Web.Services
         {
             try
             {
-                var result = await _httpClient.GetFromJsonAsync<List<BookingDto>>("Booking/pending", _jsonOptions);
+                var result = await _httpClient.GetFromJsonAsync<List<BookingDto>>("api/Booking/pending");
                 return result ?? new List<BookingDto>();
             }
             catch
@@ -86,7 +85,7 @@ namespace VenueBookingSystem.Web.Services
         {
             try
             {
-                return await _httpClient.GetFromJsonAsync<BookingDto>($"Booking/{bookingId}", _jsonOptions);
+                return await _httpClient.GetFromJsonAsync<BookingDto>($"api/Booking/{bookingId}");
             }
             catch
             {
@@ -96,50 +95,50 @@ namespace VenueBookingSystem.Web.Services
 
         public async Task<bool> CancelBookingAsync(Guid userId, Guid bookingId, bool isAdmin = false)
         {
-            var response = await _httpClient.PostAsync($"Booking/{bookingId}/cancel", null);
+            var response = await _httpClient.PostAsync($"api/Booking/{bookingId}/cancel", null);
             return response.IsSuccessStatusCode;
         }
 
         public async Task<BookingDto> ApproveBookingAsync(Guid bookingId, Guid approvedBy, ApproveBookingRequest? request = null)
         {
-            var response = await _httpClient.PostAsJsonAsync($"Booking/{bookingId}/approve", request ?? new ApproveBookingRequest());
+            var response = await _httpClient.PostAsJsonAsync($"api/Booking/{bookingId}/approve", request ?? new ApproveBookingRequest());
             response.EnsureSuccessStatusCode();
-            return (await response.Content.ReadFromJsonAsync<BookingDto>(_jsonOptions)) ?? throw new InvalidOperationException("Failed to approve booking.");
+            return (await response.Content.ReadFromJsonAsync<BookingDto>())!;
         }
 
         public async Task<BookingDto> RejectBookingAsync(Guid bookingId, Guid rejectedBy, RejectBookingRequest request)
         {
-            var response = await _httpClient.PostAsJsonAsync($"Booking/{bookingId}/reject", request);
+            var response = await _httpClient.PostAsJsonAsync($"api/Booking/{bookingId}/reject", request);
             response.EnsureSuccessStatusCode();
-            return (await response.Content.ReadFromJsonAsync<BookingDto>(_jsonOptions)) ?? throw new InvalidOperationException("Failed to reject booking.");
+            return (await response.Content.ReadFromJsonAsync<BookingDto>())!;
         }
 
         public async Task<BookingDto> ReallocateBookingAsync(Guid bookingId, Guid newVenueId, string? adminComment, Guid adminUserId)
         {
-            var response = await _httpClient.PostAsJsonAsync($"Booking/{bookingId}/reallocate", new { NewVenueId = newVenueId, Comment = adminComment });
+            var response = await _httpClient.PostAsJsonAsync($"api/Booking/{bookingId}/reallocate", new { newVenueId, adminComment });
             response.EnsureSuccessStatusCode();
-            return (await response.Content.ReadFromJsonAsync<BookingDto>(_jsonOptions)) ?? throw new InvalidOperationException("Failed to reallocate booking.");
+            return (await response.Content.ReadFromJsonAsync<BookingDto>())!;
         }
 
         public async Task<bool> CancelBookingWithCommentAsync(Guid bookingId, string adminComment, Guid adminUserId)
         {
-            var response = await _httpClient.PostAsJsonAsync($"Booking/{bookingId}/cancel-with-comment", new { Comment = adminComment });
+            var response = await _httpClient.PostAsJsonAsync($"api/Booking/{bookingId}/cancel", new { reason = adminComment });
             return response.IsSuccessStatusCode;
         }
 
         public async Task<RecurringBookingResultDto> CreateRecurringBookingAsync(Guid userId, CreateRecurringBookingRequest request)
         {
-            var response = await _httpClient.PostAsJsonAsync("Booking/recurring", request);
+            var response = await _httpClient.PostAsJsonAsync("api/Booking/recurring", request);
             response.EnsureSuccessStatusCode();
-            return (await response.Content.ReadFromJsonAsync<RecurringBookingResultDto>(_jsonOptions)) ?? new RecurringBookingResultDto();
+            return (await response.Content.ReadFromJsonAsync<RecurringBookingResultDto>())!;
         }
 
         public async Task<BookingStatisticsDto> GetStatisticsAsync()
         {
             try
             {
-                var stats = await _httpClient.GetFromJsonAsync<BookingStatisticsDto>("Booking/statistics", _jsonOptions);
-                return stats ?? new BookingStatisticsDto();
+                var result = await _httpClient.GetFromJsonAsync<BookingStatisticsDto>("api/Booking/stats");
+                return result ?? new BookingStatisticsDto();
             }
             catch
             {
@@ -151,8 +150,8 @@ namespace VenueBookingSystem.Web.Services
         {
             try
             {
-                var report = await _httpClient.GetFromJsonAsync<UtilizationReportDto>("Booking/utilization-report", _jsonOptions);
-                return report ?? new UtilizationReportDto();
+                var result = await _httpClient.GetFromJsonAsync<UtilizationReportDto>("api/Booking/utilization-report");
+                return result ?? new UtilizationReportDto();
             }
             catch
             {
@@ -164,28 +163,21 @@ namespace VenueBookingSystem.Web.Services
         {
             try
             {
-                var response = await _httpClient.PostAsync("Booking/trigger-reminders", null);
-                if (!response.IsSuccessStatusCode) return 0;
-                var res = await response.Content.ReadFromJsonAsync<JsonElement>(_jsonOptions);
-                return res.TryGetProperty("count", out var c) ? c.GetInt32() : 0;
+                var response = await _httpClient.PostAsync("api/Booking/send-reminders", null);
+                if (response.IsSuccessStatusCode)
+                {
+                    var count = await response.Content.ReadFromJsonAsync<int>();
+                    return count;
+                }
             }
-            catch
-            {
-                return 0;
-            }
+            catch { }
+            return 0;
         }
 
         public async Task<bool> SendBookingReminderAsync(Guid bookingId)
         {
-            try
-            {
-                var response = await _httpClient.PostAsync($"Booking/{bookingId}/send-reminder", null);
-                return response.IsSuccessStatusCode;
-            }
-            catch
-            {
-                return false;
-            }
+            var response = await _httpClient.PostAsync($"api/Booking/{bookingId}/send-reminder", null);
+            return response.IsSuccessStatusCode;
         }
     }
 }

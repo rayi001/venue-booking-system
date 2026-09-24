@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Text.Json;
 using System.Threading.Tasks;
 using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces;
@@ -12,10 +11,6 @@ namespace VenueBookingSystem.Web.Services
     public class ApiDocumentTypeService : IDocumentTypeService
     {
         private readonly HttpClient _httpClient;
-        private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        };
 
         public ApiDocumentTypeService(HttpClient httpClient)
         {
@@ -26,7 +21,7 @@ namespace VenueBookingSystem.Web.Services
         {
             try
             {
-                var result = await _httpClient.GetFromJsonAsync<List<DocumentTypeDto>>("DocumentType", _jsonOptions);
+                var result = await _httpClient.GetFromJsonAsync<List<DocumentTypeDto>>("api/DocumentType");
                 return result ?? new List<DocumentTypeDto>();
             }
             catch
@@ -39,7 +34,7 @@ namespace VenueBookingSystem.Web.Services
         {
             try
             {
-                return await _httpClient.GetFromJsonAsync<DocumentTypeDto>($"DocumentType/{id}", _jsonOptions);
+                return await _httpClient.GetFromJsonAsync<DocumentTypeDto>($"api/DocumentType/{id}");
             }
             catch
             {
@@ -49,21 +44,21 @@ namespace VenueBookingSystem.Web.Services
 
         public async Task<DocumentTypeDto> CreateDocumentTypeAsync(CreateDocumentTypeRequest request)
         {
-            var response = await _httpClient.PostAsJsonAsync("DocumentType", request);
+            var response = await _httpClient.PostAsJsonAsync("api/DocumentType", request);
             response.EnsureSuccessStatusCode();
-            return (await response.Content.ReadFromJsonAsync<DocumentTypeDto>(_jsonOptions)) ?? throw new InvalidOperationException("Failed to create document type.");
+            return (await response.Content.ReadFromJsonAsync<DocumentTypeDto>())!;
         }
 
         public async Task<DocumentTypeDto> UpdateDocumentTypeAsync(Guid id, UpdateDocumentTypeRequest request)
         {
-            var response = await _httpClient.PutAsJsonAsync($"DocumentType/{id}", request);
+            var response = await _httpClient.PutAsJsonAsync($"api/DocumentType/{id}", request);
             response.EnsureSuccessStatusCode();
-            return (await response.Content.ReadFromJsonAsync<DocumentTypeDto>(_jsonOptions)) ?? throw new InvalidOperationException("Failed to update document type.");
+            return (await response.Content.ReadFromJsonAsync<DocumentTypeDto>())!;
         }
 
         public async Task<bool> DeleteDocumentTypeAsync(Guid id)
         {
-            var response = await _httpClient.DeleteAsync($"DocumentType/{id}");
+            var response = await _httpClient.DeleteAsync($"api/DocumentType/{id}");
             return response.IsSuccessStatusCode;
         }
     }
