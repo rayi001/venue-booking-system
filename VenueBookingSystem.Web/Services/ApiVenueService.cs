@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Text.Json;
 using System.Threading.Tasks;
 using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces;
@@ -12,10 +11,6 @@ namespace VenueBookingSystem.Web.Services
     public class ApiVenueService : IVenueService
     {
         private readonly HttpClient _httpClient;
-        private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        };
 
         public ApiVenueService(HttpClient httpClient)
         {
@@ -24,27 +19,30 @@ namespace VenueBookingSystem.Web.Services
 
         public async Task<List<VenueDto>> GetVenuesAsync(VenueFilterRequest? filter = null)
         {
-            var query = new List<string>();
-            if (filter != null)
+            try
             {
-                if (!string.IsNullOrWhiteSpace(filter.SearchQuery)) query.Add($"search={Uri.EscapeDataString(filter.SearchQuery)}");
-                if (filter.MinCapacity.HasValue) query.Add($"minCapacity={filter.MinCapacity.Value}");
-                if (!string.IsNullOrWhiteSpace(filter.Type)) query.Add($"roomType={Uri.EscapeDataString(filter.Type)}");
-                if (filter.Date.HasValue) query.Add($"date={filter.Date.Value:yyyy-MM-dd}");
-                if (filter.StartTime.HasValue) query.Add($"startTime={filter.StartTime.Value}");
-                if (filter.EndTime.HasValue) query.Add($"endTime={filter.EndTime.Value}");
+                var queryParams = new List<string>();
+                if (filter != null)
+                {
+                    if (!string.IsNullOrEmpty(filter.SearchQuery)) queryParams.Add($"SearchQuery={Uri.EscapeDataString(filter.SearchQuery)}");
+                    if (filter.MinCapacity.HasValue) queryParams.Add($"MinCapacity={filter.MinCapacity.Value}");
+                    if (!string.IsNullOrEmpty(filter.Type)) queryParams.Add($"Type={Uri.EscapeDataString(filter.Type)}");
+                }
+                var url = "api/Venue" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
+                var result = await _httpClient.GetFromJsonAsync<List<VenueDto>>(url);
+                return result ?? new List<VenueDto>();
             }
-
-            var url = "Venue" + (query.Count > 0 ? "?" + string.Join("&", query) : "");
-            var result = await _httpClient.GetFromJsonAsync<List<VenueDto>>(url, _jsonOptions);
-            return result ?? new List<VenueDto>();
+            catch
+            {
+                return new List<VenueDto>();
+            }
         }
 
         public async Task<VenueDto?> GetVenueByIdAsync(Guid id)
         {
             try
             {
-                return await _httpClient.GetFromJsonAsync<VenueDto>($"Venue/{id}", _jsonOptions);
+                return await _httpClient.GetFromJsonAsync<VenueDto>($"api/Venue/{id}");
             }
             catch
             {
@@ -54,46 +52,49 @@ namespace VenueBookingSystem.Web.Services
 
         public async Task<VenueDto> CreateVenueAsync(CreateVenueRequest request)
         {
-            var response = await _httpClient.PostAsJsonAsync("Venue", request);
+            var response = await _httpClient.PostAsJsonAsync("api/Venue", request);
             response.EnsureSuccessStatusCode();
-            var venue = await response.Content.ReadFromJsonAsync<VenueDto>(_jsonOptions);
-            return venue ?? throw new InvalidOperationException("Failed to deserialize created venue.");
+            return (await response.Content.ReadFromJsonAsync<VenueDto>())!;
         }
 
         public async Task<VenueDto> UpdateVenueAsync(Guid id, UpdateVenueRequest request)
         {
-            var response = await _httpClient.PutAsJsonAsync($"Venue/{id}", request);
+            var response = await _httpClient.PutAsJsonAsync($"api/Venue/{id}", request);
             response.EnsureSuccessStatusCode();
-            var venue = await response.Content.ReadFromJsonAsync<VenueDto>(_jsonOptions);
-            return venue ?? throw new InvalidOperationException("Failed to deserialize updated venue.");
+            return (await response.Content.ReadFromJsonAsync<VenueDto>())!;
         }
 
         public async Task<VenueDto> ToggleMaintenanceAsync(Guid id)
         {
-            var response = await _httpClient.PutAsync($"Venue/{id}/toggle-maintenance", null);
+            var response = await _httpClient.PostAsync($"api/Venue/{id}/toggle-maintenance", null);
             response.EnsureSuccessStatusCode();
-            var venue = await response.Content.ReadFromJsonAsync<VenueDto>(_jsonOptions);
-            return venue ?? throw new InvalidOperationException("Failed to deserialize toggled venue.");
+            return (await response.Content.ReadFromJsonAsync<VenueDto>())!;
         }
 
         public async Task<bool> DeleteVenueAsync(Guid id)
         {
-            var response = await _httpClient.DeleteAsync($"Venue/{id}");
+            var response = await _httpClient.DeleteAsync($"api/Venue/{id}");
             return response.IsSuccessStatusCode;
         }
 
         public async Task<List<FeatureDto>> GetAllFeaturesAsync()
         {
-            var result = await _httpClient.GetFromJsonAsync<List<FeatureDto>>("Feature", _jsonOptions);
-            return result ?? new List<FeatureDto>();
+            try
+            {
+                var result = await _httpClient.GetFromJsonAsync<List<FeatureDto>>("api/Venue/features");
+                return result ?? new List<FeatureDto>();
+            }
+            catch
+            {
+                return new List<FeatureDto>();
+            }
         }
 
         public async Task<FeatureDto> CreateFeatureAsync(string name, string description)
         {
-            var response = await _httpClient.PostAsJsonAsync("Feature", new { Name = name, Description = description });
+            var response = await _httpClient.PostAsJsonAsync("api/Venue/features", new { name, description });
             response.EnsureSuccessStatusCode();
-            var feature = await response.Content.ReadFromJsonAsync<FeatureDto>(_jsonOptions);
-            return feature ?? throw new InvalidOperationException("Failed to deserialize created feature.");
+            return (await response.Content.ReadFromJsonAsync<FeatureDto>())!;
         }
     }
 }
