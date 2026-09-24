@@ -36,7 +36,8 @@ namespace VenueBookingSystem.Api.Controllers
 
             if (string.IsNullOrWhiteSpace(token))
             {
-                return Redirect(failedUrl);
+                //return Redirect(failedUrl);
+                return Redirect(AppendQueryString(failedUrl, "verification", "failed"));
             }
 
 
@@ -47,11 +48,13 @@ namespace VenueBookingSystem.Api.Controllers
 
             if (result)
             {
-                return Redirect(successUrl);
+                //return Redirect(successUrl);
+                return Redirect(AppendQueryString(successUrl, "verification", "success"));
             }
 
 
-            return Redirect(failedUrl);
+            //return Redirect(failedUrl);
+            return Redirect(AppendQueryString(failedUrl, "verification", "failed"));
         }
 
         [HttpPost("resend")]
@@ -97,6 +100,14 @@ namespace VenueBookingSystem.Api.Controllers
             {
                 message = "Verification email has been resent."
             });
+        }
+        private static string AppendQueryString(
+            string url,
+            string key,
+            string value)
+        {
+            var separator = url.Contains('?') ? '&' : '?';
+            return $"{url}{separator}{Uri.EscapeDataString(key)}={Uri.EscapeDataString(value)}";
         }
 
     }
