@@ -81,7 +81,7 @@ namespace VenueBookingSystem.Api.Controllers
 
         [Authorize]
         [HttpGet("my-bookings")]
-        public async Task<IActionResult> GetMyBookings()
+        public async Task<IActionResult> GetMyBookings([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
@@ -90,14 +90,34 @@ namespace VenueBookingSystem.Api.Controllers
             }
 
             var bookings = await _bookingService.GetUserBookingsAsync(userId);
+            var totalCount = bookings.Count;
+            var totalPages = pageSize > 0 ? (int)Math.Ceiling(totalCount / (double)pageSize) : 0;
+
+            Response.Headers.Append("X-Pagination", System.Text.Json.JsonSerializer.Serialize(new {
+                pageNumber,
+                pageSize,
+                totalCount,
+                totalPages
+            }));
+
             return Ok(bookings);
         }
 
         [Authorize(Policy = "AdministratorOnly")]
         [HttpGet("all")]
-        public async Task<IActionResult> GetAllBookings()
+        public async Task<IActionResult> GetAllBookings([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 100)
         {
             var bookings = await _bookingService.GetAllBookingsAsync();
+            var totalCount = bookings.Count;
+            var totalPages = pageSize > 0 ? (int)Math.Ceiling(totalCount / (double)pageSize) : 0;
+
+            Response.Headers.Append("X-Pagination", System.Text.Json.JsonSerializer.Serialize(new {
+                pageNumber,
+                pageSize,
+                totalCount,
+                totalPages
+            }));
+
             return Ok(bookings);
         }
 

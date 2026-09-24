@@ -20,6 +20,10 @@ using VenueBookingSystem.Api.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using VenueBookingSystem.Api.HealthChecks;
 
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Http;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -35,14 +39,29 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowWebFrontend", policy =>
     {
         policy.WithOrigins(
+                    "http://localhost:5000",
                     "http://localhost:5300",
                     "http://localhost:5000",
                     "https://localhost:5000",
                     "https://localhost:7300",
                     "http://localhost:5216",
                     "https://localhost:7067")
+              .SetIsOriginAllowed(_ => true)
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter(policyName: "FixedWindowPolicy", limiterOptions =>
+    {
+        limiterOptions.PermitLimit = 100;
+        limiterOptions.Window = TimeSpan.FromMinutes(1);
+        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        limiterOptions.QueueLimit = 10;
     });
 });
 
@@ -238,6 +257,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowWebFrontend");
+app.UseRateLimiter();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -262,7 +282,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = r => r.Tags.Contains("ready")
 });
 
-app.MapControllers();
+app.MapControllers().RequireRateLimiting("FixedWindowPolicy");
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
