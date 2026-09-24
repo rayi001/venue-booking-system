@@ -13,7 +13,7 @@
     @await Html.PartialAsync("_VenuesTab")
     @await Html.PartialAsync("_ExportTimetableTab")
     @await Html.PartialAsync("_MyBookingsTab")
-    @await Html.PartialAsync("_AdminTab")
+    @await Html.PartialAsync("_AdminTab", new VenueBookingSystem.Web.Models.AdminDashboardViewModel())
 </main>
 
 <!-- Dialog Modals -->

@@ -55,5 +55,7 @@ namespace VenueBookingSystem.Application.Common.Models
         public string? Type { get; set; }
         public List<Guid>? RequiredFeatureIds { get; set; }
         public string? SearchQuery { get; set; }
+        public int PageNumber { get; set; } = 1;
+        public int PageSize { get; set; } = 10;
     }
 }
