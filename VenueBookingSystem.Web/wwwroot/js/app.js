@@ -8,20 +8,16 @@
             .replace(/'/g, '&#039;');
     }
 
-    let API_BASE = 'https://localhost:7297/api';
+    let API_BASE = 'http://localhost:5298/api';
     (() => {
         const configuredBase = (window.API_BASE_URL || '').trim();
-        if (configuredBase) {
+        if (configuredBase && !configuredBase.includes('7297')) {
             API_BASE = configuredBase.replace(/\/$/, '');
-            return;
-        }
-
-        if (window.location.protocol.startsWith('http')) {
-            API_BASE = `${window.location.origin}/api`.replace(/\/$/, '');
         } else {
-            API_BASE = 'https://localhost:7297/api';
+            API_BASE = 'http://localhost:5298/api';
         }
     })();
+
 
     function resolveMediaUrl(url) {
         if (!url) return url;
