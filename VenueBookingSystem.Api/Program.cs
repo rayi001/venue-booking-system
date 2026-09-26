@@ -19,12 +19,18 @@ using VenueBookingSystem.Infrastructure.Services;
 using VenueBookingSystem.Api.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using VenueBookingSystem.Api.HealthChecks;
+using Serilog;
 
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Http;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, services, loggerConfiguration) => loggerConfiguration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
 
 // Add services to the container.
 builder.Services.AddControllersWithViews()
@@ -216,6 +222,10 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 
+app.Logger.LogInformation(
+    "Starting VenueBookingSystem API in {Environment} environment.",
+    app.Environment.EnvironmentName);
+
 // Seed database
 using (var scope = app.Services.CreateScope())
 {
@@ -244,6 +254,11 @@ app.UseExceptionHandler(errorApp =>
         var exceptionHandlerPathFeature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerPathFeature>();
         var ex = exceptionHandlerPathFeature?.Error;
         var message = ex != null ? ex.Message : "An unexpected server error occurred.";
+
+        if (ex != null)
+        {
+            app.Logger.LogError(ex, "Unhandled exception for {Method} {Path}.", context.Request.Method, context.Request.Path);
+        }
         
         var result = System.Text.Json.JsonSerializer.Serialize(new { message = message });
         await context.Response.WriteAsync(result);
@@ -257,6 +272,16 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowWebFrontend");
+
+app.UseSerilogRequestLogging(options =>
+{
+    options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
+    options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+    {
+        diagnosticContext.Set("RemoteIpAddress", httpContext.Connection.RemoteIpAddress?.ToString());
+        diagnosticContext.Set("UserAgent", httpContext.Request.Headers.UserAgent.ToString());
+    };
+});
 app.UseRateLimiter();
 
 app.UseDefaultFiles();
