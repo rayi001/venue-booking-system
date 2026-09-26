@@ -34,7 +34,7 @@ namespace VenueBookingSystem.Infrastructure.Security
             }
 
             var sessionTime = NormalizeUtcTimestamp(
-                issuedAt ?? DateTime.UtcNow);
+                issuedAt ?? user.LastLoginAt ?? DateTime.UtcNow);
 
             var expiresAt =
                 sessionTime.AddMinutes(

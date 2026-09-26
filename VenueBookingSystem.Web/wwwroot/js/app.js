@@ -160,11 +160,6 @@
             loadAllBookingsAdmin();
         }
 
-        // Auto-open Login modal on initial page load for quick authentication
-        if (!state.token || !state.user) {
-            fillCredentials('admin@university.edu', 'Admin@123');
-            openModal('login-modal');
-        }
     });
 
     function fillCredentials(email, password) {
@@ -184,7 +179,14 @@
         if (type === 'success') icon = '✅';
         if (type === 'error') icon = '⚠️';
 
-        toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+    const iconSpan = document.createElement('span');
+    iconSpan.textContent = icon;
+    const messageSpan = document.createElement('span');
+    messageSpan.textContent = message == null ? '' : String(message);
+
+    toast.appendChild(iconSpan);
+    toast.appendChild(document.createTextNode(' '));
+    toast.appendChild(messageSpan);
         container.appendChild(toast);
         setTimeout(() => {
             toast.style.opacity = '0';
@@ -237,6 +239,12 @@
             if (adminTabBtn) adminTabBtn.style.display = 'none';
             stopSessionTimer();
         }
+    }
+
+    function verifyUserEmailFromButton(button) {
+        const userId = button?.dataset?.userId || '';
+        const email = button?.dataset?.userEmail || '';
+        verifyUserEmail(userId, email);
     }
 
     // User Profile Management Functions
@@ -1377,7 +1385,7 @@ function getBadgeHtml(status) {
                         ${u.isActive ? 'Disable' : 'Enable'}
                     </button>
                         ${!u.isEmailVerified ? `
-                        <button class="btn-outline" style="padding: 4px 10px; font-size: 0.8rem; margin-right: 4px;" onclick="verifyUserEmail('${u.id}', '${u.email}')">
+                        <button type="button" class="btn-outline" style="padding: 4px 10px; font-size: 0.8rem; margin-right: 4px;" data-user-id="${escapeHtml(u.id)}" data-user-email="${escapeHtml(u.email)}" onclick="verifyUserEmailFromButton(this)">
                             Verify Email
                         </button>
                     ` : ''}

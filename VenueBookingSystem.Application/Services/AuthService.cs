@@ -294,7 +294,9 @@ namespace VenueBookingSystem.Application.Services
 
             var authenticationResult =
                 _jwtTokenService
-                    .GenerateToken(user);
+                    .GenerateToken(
+                        user,
+                        user.LastLoginAt);
 
 
 

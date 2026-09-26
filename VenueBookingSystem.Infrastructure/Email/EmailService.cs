@@ -256,7 +256,6 @@ namespace VenueBookingSystem.Infrastructure.Email
                     "SMTP is not configured. Email to {ToEmail} was not sent. Subject: {Subject}",
                     toEmail,
                     subject);
-                _logger.LogInformation("Email body: {BodyHtml}", bodyHtml);
                 return;
             }
 

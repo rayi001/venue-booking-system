@@ -1,7 +1,12 @@
 .vs/
 bin/
 obj/
+TestResults/
+**/Logs/
+**/*.log
+*.log
 *.user
 *.suo
 *packages.txt
 *.props
+*.json
