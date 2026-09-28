@@ -5,6 +5,7 @@ AIS Venue Booking System
 
 - Manual API test guide: `docs/manual-api-test-guide.md`
 - Email setup guide: `docs/email-setup.md`
+- Logging setup guide: `docs/logging-setup.md`
 
 ## Configuration
 

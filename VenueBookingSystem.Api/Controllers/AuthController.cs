@@ -13,12 +13,73 @@ namespace VenueBookingSystem.Api.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+        private readonly Microsoft.Extensions.Configuration.IConfiguration _configuration;
 
 
         public AuthController(
-            IAuthService authService)
+            IAuthService authService,
+            Microsoft.Extensions.Configuration.IConfiguration configuration)
         {
             _authService = authService;
+            _configuration = configuration;
+        }
+
+        [AllowAnonymous]
+        [HttpGet("sso-config")]
+        public IActionResult GetSsoConfig()
+        {
+            var ssoEnabled = _configuration.GetValue<bool>("SsoSettings:Enabled", true);
+            var msEnabled = _configuration.GetValue<bool>("SsoSettings:Microsoft:Enabled", true);
+            var msClientId = _configuration.GetValue<string>("SsoSettings:Microsoft:ClientId") ?? "00000000-0000-0000-0000-000000000000";
+            var googleEnabled = _configuration.GetValue<bool>("SsoSettings:Google:Enabled", true);
+            var googleClientId = _configuration.GetValue<string>("SsoSettings:Google:ClientId") ?? "enterprise-google-client-id";
+
+            return Ok(new
+            {
+                enabled = ssoEnabled,
+                providers = new[]
+                {
+                    new { id = "Microsoft", name = "Microsoft Entra ID", enabled = msEnabled, clientId = msClientId, icon = "🌐" },
+                    new { id = "Google", name = "Google Workspace", enabled = googleEnabled, clientId = googleClientId, icon = "🔍" }
+                }
+            });
+        }
+
+        [AllowAnonymous]
+        [HttpPost("sso-login")]
+        [Consumes("application/json")]
+        public async Task<IActionResult> SsoLogin([FromBody] SsoLoginRequest request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.Email))
+                return BadRequest(new { message = "Email is required for enterprise SSO login." });
+
+            try
+            {
+                var result = await _authService.SsoLoginAsync(
+                    request.Provider ?? "Microsoft",
+                    request.Email,
+                    request.FirstName,
+                    request.LastName,
+                    request.IdToken);
+
+                return Ok(new
+                {
+                    accessToken = result.AccessToken,
+                    refreshToken = result.RefreshToken,
+                    user = new
+                    {
+                        id = result.UserId,
+                        email = result.Email,
+                        firstName = result.FirstName,
+                        lastName = result.LastName,
+                        roleName = result.Role
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
 

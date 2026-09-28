@@ -16,6 +16,13 @@ namespace VenueBookingSystem.Application.Interfaces
             string email,
             string password);
 
+        Task<AuthenticationResult> SsoLoginAsync(
+            string provider,
+            string email,
+            string? firstName = null,
+            string? lastName = null,
+            string? idToken = null);
+
 
         Task<AuthenticationResult> RefreshTokenAsync(
             string refreshToken,
