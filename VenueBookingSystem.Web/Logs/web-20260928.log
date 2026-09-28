@@ -58,3 +58,6 @@ System.IO.IOException: Failed to bind to address http://127.0.0.1:5000: address 
 [2026-09-28 17:31:25.442 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
 [2026-09-28 17:31:36.983 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 131.5903 ms
 [2026-09-28 17:31:55.279 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 16.2405 ms
+[2026-09-28 17:35:52.306 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 149.6513 ms
+[2026-09-28 18:02:23.286 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-09-28 18:14:56.959 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 2851.0958 ms
