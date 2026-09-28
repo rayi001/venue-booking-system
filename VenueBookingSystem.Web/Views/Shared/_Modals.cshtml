@@ -2,29 +2,25 @@
 <div id="login-modal" class="modal-overlay">
     <div class="modal-card">
         <div class="modal-header">
-            <h3 class="modal-title">🔐 Sign In to Venue Booking System</h3>
+            <h3 class="modal-title">Sign In</h3>
             <button class="close-btn" onclick="closeModal('login-modal')">&times;</button>
         </div>
         <form onsubmit="event.preventDefault(); submitLogin();">
-            <div class="form-group" style="margin-bottom: 1rem;">
+            <div class="form-group" style="margin-bottom: 1.2rem;">
                 <label class="form-label">Email Address</label>
-                <input type="email" id="login-email" class="form-input" placeholder="e.g. admin@university.edu" required>
+                <input type="email" id="login-email" class="form-input" placeholder="admin@university.edu" required>
             </div>
-            <div class="form-group" style="margin-bottom: 1.5rem;">
+            <div class="form-group" style="margin-bottom: 1.2rem;">
                 <label class="form-label">Password</label>
                 <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
             </div>
-
-            <!-- Quick Credentials Helper -->
-            <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); padding: 10px; border-radius: 8px; margin-bottom: 1.2rem; font-size: 0.82rem; color: var(--text-muted);">
-                <div style="font-weight: 600; color: var(--text-main); margin-bottom: 4px;">Demo Accounts:</div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button type="button" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;" onclick="fillCredentials('admin@university.edu', 'Admin@123')">🔑 Administrator</button>
-                    <button type="button" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;" onclick="fillCredentials('lecturer1@university.edu', 'Admin@123')">🎓 Lecturer</button>
-                </div>
+            
+            <div style="display: flex; gap: 8px; margin-bottom: 1.2rem;">
+                <button type="button" class="btn-outline" style="flex: 1; font-size: 0.8rem; padding: 6px;" onclick="fillCredentials('admin@university.edu', 'Admin@123')">🔑 Demo Admin</button>
+                <button type="button" class="btn-outline" style="flex: 1; font-size: 0.8rem; padding: 6px;" onclick="fillCredentials('lecturer1@university.edu', 'Admin@123')">🔑 Demo Lecturer</button>
             </div>
 
-            <button type="submit" class="btn-primary" style="width: 100%;">Sign In</button>
+            <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
         </form>
 
         <!-- Enterprise Single Sign-On (SSO) -->
