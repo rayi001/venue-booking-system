@@ -276,3 +276,89 @@
 [2026-09-28 17:31:57.864 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 99.2258 ms
 [2026-09-28 17:31:57.942 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 177.2952 ms
 [2026-09-28 17:32:01.965 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 176.0260 ms
+[2026-09-28 17:35:53.758 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 222.0458 ms
+[2026-09-28 17:35:53.796 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 260.2838 ms
+[2026-09-28 17:35:53.882 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 346.0727 ms
+[2026-09-28 17:35:54.042 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 506.5332 ms
+[2026-09-28 17:35:58.957 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 612.8260 ms
+[2026-09-28 17:35:58.957 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 5358.2778 ms
+[2026-09-28 17:35:58.957 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 2933.6253 ms
+[2026-09-28 17:35:59.187 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 62.5980 ms
+[2026-09-28 17:36:04.733 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 44.7011 ms
+[2026-09-28 17:36:04.859 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 5.8166 ms
+[2026-09-28 17:36:04.867 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 2.5202 ms
+[2026-09-28 17:36:04.867 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 6.3452 ms
+[2026-09-28 17:36:04.896 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 32.7096 ms
+[2026-09-28 17:36:05.041 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 189.0230 ms
+[2026-09-28 17:36:05.521 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 41.4279 ms
+[2026-09-28 17:36:09.663 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 115.3148 ms
+[2026-09-28 17:36:15.789 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 243.3505 ms
+[2026-09-28 17:36:19.535 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 95.3398 ms
+[2026-09-28 17:52:33.649 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 3627.3468 ms
+[2026-09-28 17:52:33.649 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 1112.9869 ms
+[2026-09-28 17:52:34.220 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 260.9584 ms
+[2026-09-28 18:02:04.176 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-09-28 18:02:05.926 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-09-28 18:02:38.180 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Sending password reset email to lecturer1@university.edu
+[2026-09-28 18:02:38.187 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Password reset request
+[2026-09-28 18:02:38.187 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">Password reset request</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>You requested a password reset. Use the link below to continue:</p>
+    <p><a href="http://localhost:5000/reset-password?token=xG_TYDvekzQ63CNp3zBwaiUch4epPwecZTLOCcmPe3TuQwAC7V7G3qYjM1ILtioWjxewnXewK-UVdXF-MB-ePw" style="display: inline-block; background: #4f46e5; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 6px;">Reset Password</a></p>
+    <p>If the button does not work, copy and paste this URL into your browser:</p>
+    <p><a href="http://localhost:5000/reset-password?token=xG_TYDvekzQ63CNp3zBwaiUch4epPwecZTLOCcmPe3TuQwAC7V7G3qYjM1ILtioWjxewnXewK-UVdXF-MB-ePw">http://localhost:5000/reset-password?token=xG_TYDvekzQ63CNp3zBwaiUch4epPwecZTLOCcmPe3TuQwAC7V7G3qYjM1ILtioWjxewnXewK-UVdXF-MB-ePw</a></p>
+    <p style="color: #64748b; font-size: 12px;">This link expires in 1 hour.</p>
+</div>
+[2026-09-28 18:02:38.244 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/password-reset/request responded 200 in 471.3914 ms
+[2026-09-28 18:02:55.047 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/password-reset/reset responded 200 in 182.5858 ms
+[2026-09-28 18:03:11.731 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 153.4241 ms
+[2026-09-28 18:03:36.783 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Sending password reset email to lecturer1@university.edu
+[2026-09-28 18:03:36.784 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Password reset request
+[2026-09-28 18:03:36.784 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">Password reset request</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>You requested a password reset. Use the link below to continue:</p>
+    <p><a href="http://localhost:5000/reset-password?token=1J9aE2rsF-hxsD025WSal5qefK2I-24FIDwE3INvAbdnZBV0yHkBkzNsFugrAUghNiaHk56tkK2I2I1oDp9G3w" style="display: inline-block; background: #4f46e5; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 6px;">Reset Password</a></p>
+    <p>If the button does not work, copy and paste this URL into your browser:</p>
+    <p><a href="http://localhost:5000/reset-password?token=1J9aE2rsF-hxsD025WSal5qefK2I-24FIDwE3INvAbdnZBV0yHkBkzNsFugrAUghNiaHk56tkK2I2I1oDp9G3w">http://localhost:5000/reset-password?token=1J9aE2rsF-hxsD025WSal5qefK2I-24FIDwE3INvAbdnZBV0yHkBkzNsFugrAUghNiaHk56tkK2I2I1oDp9G3w</a></p>
+    <p style="color: #64748b; font-size: 12px;">This link expires in 1 hour.</p>
+</div>
+[2026-09-28 18:03:36.786 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/password-reset/request responded 200 in 20.2215 ms
+[2026-09-28 18:03:36.963 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/password-reset/reset responded 200 in 81.1196 ms
+[2026-09-28 18:03:54.149 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 37.6639 ms
+[2026-09-28 18:03:54.293 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/change-password responded 200 in 89.5609 ms
+[2026-09-28 18:10:20.166 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 921.0063 ms
+[2026-09-28 18:10:20.165 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 422.5227 ms
+[2026-09-28 18:10:22.251 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 118.0810 ms
+[2026-09-28 18:10:23.033 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 2759.0453 ms
+[2026-09-28 18:10:23.033 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 803.0303 ms
+[2026-09-28 18:10:29.287 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 586.1545 ms
+[2026-09-28 18:10:32.353 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 34.0744 ms
+[2026-09-28 18:10:32.514 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 85.2522 ms
+[2026-09-28 18:10:32.540 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 118.9504 ms
+[2026-09-28 18:10:32.558 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 135.2534 ms
+[2026-09-28 18:10:32.584 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 157.3526 ms
+[2026-09-28 18:10:32.848 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 418.3411 ms
+[2026-09-28 18:10:32.851 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 34.7292 ms
+[2026-09-28 18:11:01.367 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 128.6227 ms
+[2026-09-28 18:11:24.203 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 1.4978 ms
+[2026-09-28 18:11:24.306 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 11.6756 ms
+[2026-09-28 18:11:24.314 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 7.9024 ms
+[2026-09-28 18:11:24.392 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 85.2659 ms
+[2026-09-28 18:11:24.404 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 98.4872 ms
+[2026-09-28 18:11:24.533 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 238.0785 ms
+[2026-09-28 18:11:24.699 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 40.2451 ms
+[2026-09-28 18:13:10.915 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 790.6415 ms
+[2026-09-28 18:13:11.230 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 304 in 148.5860 ms
+[2026-09-28 18:13:11.806 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 108.6184 ms
+[2026-09-28 18:13:11.949 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 255.6408 ms
+[2026-09-28 18:13:11.954 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 259.5697 ms
+[2026-09-28 18:13:12.045 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 350.2984 ms
+[2026-09-28 18:13:12.410 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 714.1006 ms
+[2026-09-28 18:13:15.044 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 522.0949 ms
+[2026-09-28 18:14:58.367 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 7.7261 ms
+[2026-09-28 18:14:58.370 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 12.9009 ms
+[2026-09-28 18:14:58.371 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 13.9170 ms
+[2026-09-28 18:14:58.416 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 58.7658 ms
+[2026-09-28 18:14:58.447 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 86.5884 ms
