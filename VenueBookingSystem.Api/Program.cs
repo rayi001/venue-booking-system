@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using VenueBookingSystem.Application.Interfaces;
@@ -180,16 +181,19 @@ builder.Services
 
         options.Events = new JwtBearerEvents
         {
+            OnAuthenticationFailed = context =>
+            {
+                Console.WriteLine($"[JWT DIAGNOSTIC] OnAuthenticationFailed: {context.Exception.Message}");
+                return Task.CompletedTask;
+            },
             OnTokenValidated = async context =>
             {
-                var userIdClaim = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                var sessionTicksClaim = context.Principal?.FindFirst(JwtTokenService.SessionTimeClaim)?.Value;
+                var userIdClaim = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
 
-                if (string.IsNullOrWhiteSpace(userIdClaim) ||
-                    string.IsNullOrWhiteSpace(sessionTicksClaim) ||
-                    !Guid.TryParse(userIdClaim, out var userId) ||
-                    !long.TryParse(sessionTicksClaim, out var sessionTicks))
+                if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
                 {
+                    Console.WriteLine($"[JWT DIAGNOSTIC] Failed: userIdClaim is missing or invalid. Found claims: {string.Join(", ", context.Principal?.Claims.Select(c => $"{c.Type}={c.Value}") ?? Array.Empty<string>())}");
                     context.Fail("Invalid session token.");
                     return;
                 }
@@ -197,16 +201,27 @@ builder.Services
                 var userRepository = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
                 var user = await userRepository.GetByIdAsync(userId);
 
-                if (user == null || !user.LastLoginAt.HasValue)
+                if (user == null || !user.IsActive)
                 {
-                    context.Fail("Session is no longer valid.");
+                    Console.WriteLine($"[JWT DIAGNOSTIC] Failed: User null or inactive for ID {userId}");
+                    context.Fail("User account is inactive or no longer exists.");
                     return;
                 }
 
-                var currentSessionTicks = NormalizeUtcTimestamp(user.LastLoginAt.Value).Ticks;
-                if (currentSessionTicks != sessionTicks)
+                var sessionTicksClaim = context.Principal?.FindFirst(JwtTokenService.SessionTimeClaim)?.Value;
+                if (!string.IsNullOrWhiteSpace(sessionTicksClaim) && long.TryParse(sessionTicksClaim, out var sessionTicks) && user.LastLoginAt.HasValue)
                 {
-                    context.Fail("Session is no longer valid.");
+                    var tokenTime = new DateTime(sessionTicks, DateTimeKind.Utc);
+                    var dbTime = user.LastLoginAt.Value.Kind == DateTimeKind.Unspecified
+                        ? DateTime.SpecifyKind(user.LastLoginAt.Value, DateTimeKind.Utc)
+                        : user.LastLoginAt.Value.ToUniversalTime();
+
+                    var diffSeconds = Math.Abs((dbTime - tokenTime).TotalSeconds);
+                    if (diffSeconds > 120)
+                    {
+                        Console.WriteLine($"[JWT DIAGNOSTIC] Failed: Session timestamp diff too large ({diffSeconds}s). dbTime={dbTime:o}, tokenTime={tokenTime:o}");
+                        context.Fail("Session has been invalidated by a newer login.");
+                    }
                 }
             }
         };
