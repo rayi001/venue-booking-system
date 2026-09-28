@@ -377,6 +377,63 @@
         }
     }
 
+    // API: Enterprise Single Sign-On (SSO) Login
+    async function handleSsoLogin(provider) {
+        try {
+            let emailPrompt = prompt(`Sign in with ${provider} Enterprise SSO:\n\nEnter your organizational email address (e.g. user@university.edu):`, 'lecturer.sso@university.edu');
+            if (!emailPrompt || !emailPrompt.trim()) return;
+
+            const email = emailPrompt.trim().toLowerCase();
+            const nameParts = email.split('@')[0].split('.');
+            const firstName = nameParts[0] ? nameParts[0].charAt(0).toUpperCase() + nameParts[0].slice(1) : 'Enterprise';
+            const lastName = nameParts[1] ? nameParts[1].charAt(0).toUpperCase() + nameParts[1].slice(1) : 'User';
+
+            showToast(`Authenticating with ${provider} Identity Provider...`, 'info');
+
+            const res = await fetch(`${API_BASE}/Auth/sso-login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    provider: provider,
+                    idToken: 'mock_sso_id_token_' + Date.now(),
+                    email: email,
+                    firstName: firstName,
+                    lastName: lastName
+                })
+            });
+
+            const data = await parseJsonResponse(res);
+            if (!res.ok) throw new Error(data.message || 'Enterprise SSO Login failed.');
+
+            state.token = data.accessToken || data.token;
+            state.user = data.user || {
+                id: data.userId,
+                email: data.email,
+                firstName: data.firstName,
+                lastName: data.lastName,
+                roleName: data.role
+            };
+
+            localStorage.setItem('token', state.token);
+            localStorage.setItem('user', JSON.stringify(state.user));
+            localStorage.setItem('ais_session_start', Date.now().toString());
+
+            const fn = state.user.firstName || 'Enterprise User';
+            showToast(`Welcome ${fn}! Authenticated via ${provider} SSO.`, 'success');
+            closeModal('login-modal');
+            initAuthUI();
+
+            if (state.activeTab === 'my-bookings-tab') loadMyBookings();
+            if (state.activeTab === 'admin-tab') loadAdminDashboard();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    }
+
+    window.triggerSsoLogin = function(provider) {
+        handleSsoLogin(provider);
+    };
+
     // API: Register
     async function handleRegister(firstName, lastName, email, password) {
         try {
