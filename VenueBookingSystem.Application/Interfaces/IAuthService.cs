@@ -34,5 +34,10 @@ namespace VenueBookingSystem.Application.Interfaces
 
         Task<User> GetCurrentUserAsync(
            Guid userId);
+
+        Task ChangePasswordAsync(
+            Guid userId,
+            string currentPassword,
+            string newPassword);
     }
 }

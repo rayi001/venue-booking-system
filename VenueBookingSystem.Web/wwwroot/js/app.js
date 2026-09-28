@@ -235,6 +235,7 @@
             <img src="${avatar}" alt="${fn}" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--accent-primary);">
             <span><strong>${fn} ${ln}</strong> <span class="brand-badge" style="font-size: 0.7rem; padding: 2px 6px;">${role}</span></span>
             <button onclick="openEditProfileModal()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; margin-left: 4px;">✏️ Edit Profile</button>
+            <button onclick="openModal('change-password-modal')" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;">🔑 Change Password</button>
             <button onclick="logout()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;">Logout</button>
         `;
             authBtns.style.display = 'none';
@@ -491,6 +492,114 @@
             showToast(err.message, 'error');
         }
     }
+
+    // API: Request Password Reset Token (Forgot Password)
+    async function submitForgotPassword() {
+        const email = (document.getElementById('forgot-email')?.value || '').trim();
+        if (!email) {
+            showToast('Please enter your registered email address.', 'warning');
+            return;
+        }
+
+        try {
+            showToast('Requesting password reset token...', 'info');
+            const res = await fetch(`${API_BASE}/password-reset/request`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email })
+            });
+
+            const data = await parseJsonResponse(res);
+            if (!res.ok) throw new Error(data.message || 'Failed to generate password reset token.');
+
+            showToast(data.message || 'Reset token generated successfully.', 'success');
+            const step2 = document.getElementById('forgot-step-2');
+            const tokenInput = document.getElementById('reset-token');
+
+            if (step2) step2.style.display = 'block';
+            if (tokenInput && data.token) tokenInput.value = data.token;
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    }
+
+    // API: Reset Password
+    async function submitResetPassword() {
+        const token = (document.getElementById('reset-token')?.value || '').trim();
+        const newPassword = (document.getElementById('reset-new-password')?.value || '').trim();
+        const confirmPassword = (document.getElementById('reset-confirm-password')?.value || '').trim();
+
+        if (!token || !newPassword) {
+            showToast('Reset token and new password are required.', 'warning');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            showToast('New password and confirm password do not match.', 'error');
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/password-reset/reset`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: token, newPassword: newPassword })
+            });
+
+            const data = await parseJsonResponse(res);
+            if (!res.ok) throw new Error(data.message || 'Password reset failed.');
+
+            showToast(data.message || 'Password reset successfully! Please log in.', 'success');
+            closeModal('forgot-password-modal');
+            fillCredentials(document.getElementById('forgot-email')?.value || '', newPassword);
+            openModal('login-modal');
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    }
+
+    // API: Change Password (Logged-In User)
+    async function submitChangePassword() {
+        const currentPassword = (document.getElementById('change-current-pw')?.value || '').trim();
+        const newPassword = (document.getElementById('change-new-pw')?.value || '').trim();
+        const confirmPassword = (document.getElementById('change-confirm-pw')?.value || '').trim();
+
+        if (!currentPassword || !newPassword) {
+            showToast('Current password and new password are required.', 'warning');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            showToast('New password and confirm password do not match.', 'error');
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/Auth/change-password`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword })
+            });
+
+            const data = await parseJsonResponse(res);
+            if (!res.ok) throw new Error(data.message || 'Change password failed.');
+
+            showToast(data.message || 'Password updated successfully!', 'success');
+            closeModal('change-password-modal');
+            const currentPwInput = document.getElementById('change-current-pw');
+            const newPwInput = document.getElementById('change-new-pw');
+            const confirmPwInput = document.getElementById('change-confirm-pw');
+            if (currentPwInput) currentPwInput.value = '';
+            if (newPwInput) newPwInput.value = '';
+            if (confirmPwInput) confirmPwInput.value = '';
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    }
+
+    window.submitForgotPassword = submitForgotPassword;
+    window.submitResetPassword = submitResetPassword;
+    window.submitChangePassword = submitChangePassword;
 
     var sessionTimerInterval = null;
     var sessionWarned = false;

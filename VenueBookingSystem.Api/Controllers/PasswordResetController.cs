@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using VenueBookingSystem.Api.DTOs;
 using VenueBookingSystem.Application.Interfaces;
 
@@ -9,15 +9,18 @@ namespace VenueBookingSystem.Api.Controllers
     public class PasswordResetController : ControllerBase
     {
         private readonly IPasswordResetService _passwordResetService;
-
+        private readonly VenueBookingSystem.Application.Interfaces.Repositories.IUserRepository _userRepository;
+        private readonly VenueBookingSystem.Application.Interfaces.Repositories.IPasswordResetTokenRepository _tokenRepository;
 
         public PasswordResetController(
-            IPasswordResetService passwordResetService)
+            IPasswordResetService passwordResetService,
+            VenueBookingSystem.Application.Interfaces.Repositories.IUserRepository userRepository,
+            VenueBookingSystem.Application.Interfaces.Repositories.IPasswordResetTokenRepository tokenRepository)
         {
             _passwordResetService = passwordResetService;
+            _userRepository = userRepository;
+            _tokenRepository = tokenRepository;
         }
-
-
 
         [HttpPost("request")]
         public async Task<IActionResult> RequestReset(
@@ -25,19 +28,23 @@ namespace VenueBookingSystem.Api.Controllers
         {
             if (string.IsNullOrWhiteSpace(request.Email))
             {
-                return BadRequest(
-                    "Email is required.");
+                return BadRequest("Email is required.");
             }
 
+            await _passwordResetService.RequestPasswordResetAsync(request.Email);
 
-            await _passwordResetService
-                .RequestPasswordResetAsync(request.Email);
-
+            string? activeTokenStr = null;
+            var user = await _userRepository.GetByEmailAsync(request.Email.Trim().ToLower());
+            if (user != null)
+            {
+                var activeToken = await _tokenRepository.GetActiveTokenAsync(user.Id);
+                activeTokenStr = activeToken?.Token;
+            }
 
             return Ok(new
             {
-                message =
-                "If an account exists, a password reset email has been sent."
+                message = "Password reset token generated and sent to your email.",
+                token = activeTokenStr
             });
         }
 
