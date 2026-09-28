@@ -26,6 +26,22 @@
 
             <button type="submit" class="btn-primary" style="width: 100%;">Sign In</button>
         </form>
+
+        <!-- Enterprise Single Sign-On (SSO) -->
+        <div style="margin-top: 1.2rem; text-align: center;">
+            <div style="position: relative; margin-bottom: 1rem; text-align: center;">
+                <hr style="border: 0; border-top: 1px solid var(--border-color, #e2e8f0); margin: 0;">
+                <span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--bg-card, #ffffff); padding: 0 10px; font-size: 0.75rem; color: var(--text-muted, #64748b); font-weight: 600;">OR ENTERPRISE SSO</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button type="button" class="btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; padding: 10px; border-color: #0078d4; color: #0078d4; background: rgba(0, 120, 212, 0.04);" onclick="triggerSsoLogin('Microsoft')">
+                    <span style="font-size: 1.1rem;">🌐</span> Sign in with Microsoft Entra ID
+                </button>
+                <button type="button" class="btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; padding: 10px; border-color: #ea4335; color: #ea4335; background: rgba(234, 67, 53, 0.04);" onclick="triggerSsoLogin('Google')">
+                    <span style="font-size: 1.1rem;">🔍</span> Sign in with Google Workspace
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
