@@ -8,7 +8,7 @@
             .replace(/'/g, '&#039;');
     }
 
-    let API_BASE = 'http://localhost:5298/api';
+    var API_BASE = 'http://localhost:5298/api';
     (() => {
         const configuredBase = (window.API_BASE_URL || '').trim();
         if (configuredBase && !configuredBase.includes('7297')) {
@@ -186,6 +186,8 @@
         if (emailEl) emailEl.value = email;
         if (pwEl) pwEl.value = password;
     }
+    window.fillCredentials = fillCredentials;
+    window.fillCredentialsReal = fillCredentials;
 
     // Toast Helper
     function showToast(message, type = 'info') {
@@ -391,23 +393,24 @@
     }
 
     // API: Enterprise Single Sign-On (SSO) Login
-    async function handleSsoLogin(provider) {
+    async function handleSsoLogin(provider, targetEmail) {
         try {
-            let emailPrompt = prompt(`Sign in with ${provider} Enterprise SSO:\n\nEnter your organizational email address (e.g. user@university.edu):`, 'lecturer.sso@university.edu');
-            if (!emailPrompt || !emailPrompt.trim()) return;
-
-            const email = emailPrompt.trim().toLowerCase();
+            let email = targetEmail;
+            if (!email || typeof email !== 'string' || !email.trim()) {
+                email = 'lecturer.sso@university.edu';
+            }
+            email = email.trim().toLowerCase();
             const nameParts = email.split('@')[0].split('.');
             const firstName = nameParts[0] ? nameParts[0].charAt(0).toUpperCase() + nameParts[0].slice(1) : 'Enterprise';
             const lastName = nameParts[1] ? nameParts[1].charAt(0).toUpperCase() + nameParts[1].slice(1) : 'User';
 
-            showToast(`Authenticating with ${provider} Identity Provider...`, 'info');
+            showToast(`Authenticating with ${provider || 'Enterprise SSO'} Identity Provider...`, 'info');
 
             const res = await fetch(`${API_BASE}/Auth/sso-login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    provider: provider,
+                    provider: provider || 'Microsoft Entra ID',
                     idToken: 'mock_sso_id_token_' + Date.now(),
                     email: email,
                     firstName: firstName,
@@ -420,11 +423,11 @@
 
             state.token = data.accessToken || data.token;
             state.user = data.user || {
-                id: data.userId,
+                id: data.userId || data.id,
                 email: data.email,
                 firstName: data.firstName,
                 lastName: data.lastName,
-                roleName: data.role
+                roleName: data.role || data.roleName
             };
 
             localStorage.setItem('token', state.token);
@@ -432,7 +435,7 @@
             localStorage.setItem('ais_session_start', Date.now().toString());
 
             const fn = state.user.firstName || 'Enterprise User';
-            showToast(`Welcome ${fn}! Authenticated via ${provider} SSO.`, 'success');
+            showToast(`Welcome ${fn}! Authenticated via ${provider || 'Enterprise'} Single Sign-On.`, 'success');
             closeModal('login-modal');
             initAuthUI();
 
@@ -443,10 +446,13 @@
         }
     }
 
-    function triggerSsoLogin(provider) {
-        handleSsoLogin(provider);
+    function triggerSsoLogin(provider, email) {
+        handleSsoLogin(provider, email);
     }
     window.triggerSsoLogin = triggerSsoLogin;
+    window.triggerSsoLoginReal = triggerSsoLogin;
+    window.handleSsoLogin = handleSsoLogin;
+    window.handleSsoLoginReal = handleSsoLogin;
 
     // API: Register
     async function handleRegister(firstName, lastName, email, password) {
@@ -593,6 +599,12 @@
     }
 
     window.switchTab = switchTab;
+    window.switchTabReal = switchTab;
+    if (window.pendingTab) {
+        const queuedTab = window.pendingTab;
+        delete window.pendingTab;
+        switchTab(queuedTab);
+    }
 
     // System Health Monitoring Functions (DevOps)
     function openSystemHealthModal() {
@@ -2285,11 +2297,15 @@ function getBadgeHtml(status) {
         if (m) m.classList.add('active');
         enforceMinDateLimits();
     }
+    window.openModal = openModal;
+    window.openModalReal = openModal;
 
     function closeModal(modalId) {
         const m = document.getElementById(modalId);
         if (m) m.classList.remove('active');
     }
+    window.closeModal = closeModal;
+    window.closeModalReal = closeModal;
 
     function setupEventListeners() {
         // Event handlers for filters
