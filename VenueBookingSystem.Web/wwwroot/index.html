@@ -383,6 +383,19 @@
                 </div>
 
                 <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
+
+                <!-- Enterprise SSO Divider & Buttons -->
+                <div style="margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--border-color); text-align: center;">
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.5px;">OR ENTERPRISE SSO</span>
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 0.8rem;">
+                        <button type="button" class="btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-color: #3b82f6; color: #60a5fa;" onclick="triggerSsoLogin('Microsoft Entra ID')">
+                            🌐 Sign in with Microsoft Entra ID
+                        </button>
+                        <button type="button" class="btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-color: #ef4444; color: #f87171;" onclick="triggerSsoLogin('Google Workspace')">
+                            🔍 Sign in with Google Workspace
+                        </button>
+                    </div>
+                </div>
             </form>
         </div>
     </div>

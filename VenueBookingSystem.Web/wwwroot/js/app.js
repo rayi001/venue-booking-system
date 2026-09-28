@@ -157,7 +157,20 @@
         setupEventListeners();
 
         if (document.getElementById('admin-bookings-tbody')) {
-            loadAllBookingsAdmin();
+            if (state.token && state.user && (state.user.roleName === 'Administrator' || state.user.role === 'Administrator' || state.user.RoleName === 'Administrator')) {
+                loadAllBookingsAdmin();
+            } else {
+                const tbody = document.getElementById('admin-bookings-tbody');
+                if (tbody) {
+                    tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem;">
+                            <div style="color: var(--text-muted); margin-bottom: 0.8rem;">🔒 Administrator authentication required to view system reservations.</div>
+                            <button class="btn-primary" onclick="fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">🔑 Log In as Administrator</button>
+                        </td>
+                    </tr>`;
+                }
+            }
         }
 
         // Auto-open Login modal on initial page load for quick authentication
@@ -430,9 +443,10 @@
         }
     }
 
-    window.triggerSsoLogin = function(provider) {
+    function triggerSsoLogin(provider) {
         handleSsoLogin(provider);
-    };
+    }
+    window.triggerSsoLogin = triggerSsoLogin;
 
     // API: Register
     async function handleRegister(firstName, lastName, email, password) {
@@ -539,6 +553,46 @@
         showToast('Logged out successfully.', 'info');
         switchTab('venues-tab');
     }
+
+    function switchTab(tabId) {
+        state.activeTab = tabId;
+
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+            tab.style.display = 'none';
+        });
+
+        // Deactivate all nav buttons
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        // Show selected tab content
+        const targetTab = document.getElementById(tabId);
+        if (targetTab) {
+            targetTab.classList.add('active');
+            targetTab.style.display = 'block';
+        }
+
+        // Highlight corresponding nav button
+        document.querySelectorAll(`.nav-btn[onclick*="${tabId}"]`).forEach(btn => {
+            btn.classList.add('active');
+        });
+
+        // Trigger tab-specific data loading
+        if (tabId === 'venues-tab') {
+            loadVenues();
+        } else if (tabId === 'my-bookings-tab') {
+            loadMyBookings();
+        } else if (tabId === 'admin-tab') {
+            loadAdminDashboard();
+        } else if (tabId === 'timetable-export-tab') {
+            if (typeof loadExportTabPreview === 'function') loadExportTabPreview();
+        }
+    }
+
+    window.switchTab = switchTab;
 
     // System Health Monitoring Functions (DevOps)
     function openSystemHealthModal() {
@@ -675,10 +729,12 @@ async function loadVenues() {
 
             const res = await fetch(`${API_BASE}/Venue?${params.toString()}`);
             const data = await parseJsonResponse(res);
-            state.venues = data;
+            state.venues = Array.isArray(data) ? data : (data.value || data.items || data.data || []);
             renderVenues();
         } catch (err) {
             console.error('Error loading rooms:', err);
+            state.venues = [];
+            renderVenues();
         }
     }
 
@@ -1408,16 +1464,32 @@ function getBadgeHtml(status) {
     }
 
     async function loadAdminUsers() {
+        const tbody = document.getElementById('admin-users-tbody');
+        if (!tbody) return;
+
+        if (!state.token) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">🔒 Administrator login required to view user accounts.</td></tr>`;
+            return;
+        }
+
         try {
             const res = await fetch(`${API_BASE}/user`, { headers: getAuthHeaders() });
-            const users = await parseJsonResponse(res);
-            const tbody = document.getElementById('admin-users-tbody');
-            if (!tbody) return;
+            if (!res.ok) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Unable to load user accounts (HTTP ${res.status}).</td></tr>`;
+                return;
+            }
+            const rawData = await parseJsonResponse(res);
+            const users = Array.isArray(rawData) ? rawData : (rawData.items || rawData.data || rawData.value || []);
+
+            if (!Array.isArray(users) || users.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No user accounts found.</td></tr>`;
+                return;
+            }
 
             tbody.innerHTML = users.map(u => `
             <tr>
-                <td><strong>${u.firstName} ${u.lastName}</strong></td>
-                <td>${u.email}</td>
+                <td><strong>${escapeHtml(u.firstName || '')} ${escapeHtml(u.lastName || '')}</strong></td>
+                <td>${escapeHtml(u.email || '')}</td>
                 <td>
                     <select onchange="changeUserRole('${u.id}', this.value)" style="background: rgba(15,23,42,0.6); color: #fff; border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 4px;">
                         <option value="1" ${u.roleId === 1 || u.role?.name === 'Administrator' ? 'selected' : ''}>Administrator</option>
@@ -1446,6 +1518,7 @@ function getBadgeHtml(status) {
         `).join('');
         } catch (err) {
             console.error('Error loading admin users:', err);
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Error loading user accounts.</td></tr>`;
         }
     }
 
@@ -1606,21 +1679,14 @@ function getBadgeHtml(status) {
             let res = await fetch(`${API_BASE}/Booking/all?pageSize=100`, { headers: getAuthHeaders() });
 
             if (res.status === 401 || res.status === 403) {
-                // Attempt auto refresh of token
-                const loginRes = await fetch(`${API_BASE}/Auth/login`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: 'admin@university.edu', password: 'Admin@123' })
-                });
-                if (loginRes.ok) {
-                    const loginData = await parseJsonResponse(loginRes);
-                    state.token = loginData.accessToken || loginData.token;
-                    state.user = loginData.user;
-                    localStorage.setItem('token', state.token);
-                    localStorage.setItem('user', JSON.stringify(state.user));
-                    initAuthUI();
-                    res = await fetch(`${API_BASE}/Booking/all?pageSize=100`, { headers: getAuthHeaders() });
-                }
+                tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem;">
+                        <div style="color: var(--text-muted); margin-bottom: 0.8rem;">🔒 Session expired or administrator authorization required.</div>
+                        <button class="btn-primary" onclick="fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">🔑 Log In as Administrator</button>
+                    </td>
+                </tr>`;
+                return;
             }
 
             if (!res.ok) {
@@ -1831,22 +1897,40 @@ function getBadgeHtml(status) {
     }
 
     async function loadAuditLogs() {
+        const tbody = document.getElementById('admin-audit-tbody');
+        if (!tbody) return;
+
+        if (!state.token) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">🔒 Administrator login required to view audit trail.</td></tr>`;
+            return;
+        }
+
         try {
             const res = await fetch(`${API_BASE}/AuditLog`, { headers: getAuthHeaders() });
-            const logs = await parseJsonResponse(res);
-            const tbody = document.getElementById('admin-audit-tbody');
-            if (!tbody) return;
+            if (!res.ok) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Unable to load audit logs (HTTP ${res.status}).</td></tr>`;
+                return;
+            }
+            const rawData = await parseJsonResponse(res);
+            const logs = Array.isArray(rawData) ? rawData : (rawData.items || rawData.data || rawData.value || []);
+
+            if (!Array.isArray(logs) || logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No audit log records found.</td></tr>`;
+                return;
+            }
 
             tbody.innerHTML = logs.map(l => `
             <tr>
                 <td>${new Date(l.timestamp).toLocaleString()}</td>
-                <td><strong>${l.action}</strong></td>
-                <td>${l.userEmail}</td>
-                <td><code>${l.ipAddress}</code></td>
+                <td><strong>${escapeHtml(l.action || '')}</strong></td>
+                <td>${escapeHtml(l.userEmail || '')}</td>
+                <td>${escapeHtml(l.details || '-')}</td>
+                <td><code>${escapeHtml(l.ipAddress || '')}</code></td>
             </tr>
         `).join('');
         } catch (err) {
             console.error('Error loading audit logs:', err);
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Error loading audit logs.</td></tr>`;
         }
     }
 
@@ -2403,4 +2487,17 @@ window.checkBookingAvailabilityState = checkRoomAvailability;
 window.onBookingStartDateChange = onBookingStartDateChange;
 window.onBookingEndDateChange = onBookingEndDateChange;
 window.enforceMinDateLimits = enforceMinDateLimits;
+window.triggerSsoLogin = triggerSsoLogin;
+window.handleSsoLogin = handleSsoLogin;
+window.handleLogin = handleLogin;
+window.submitLogin = submitLogin;
+window.handleRegister = handleRegister;
+window.submitRegister = submitRegister;
+window.fillCredentials = fillCredentials;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.switchTab = switchTab;
+window.loadMyBookings = loadMyBookings;
+window.loadAdminDashboard = loadAdminDashboard;
+window.loadAllBookingsAdmin = loadAllBookingsAdmin;
 
