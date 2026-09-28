@@ -44,3 +44,17 @@ System.IO.IOException: Failed to bind to address http://127.0.0.1:5000: address 
 [2026-09-28 16:59:55.862 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
 [2026-09-28 17:00:04.561 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 133.5024 ms
 [2026-09-28 17:00:19.727 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 38.9849 ms
+[2026-09-28 17:09:15.313 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 114.9049 ms
+[2026-09-28 17:09:26.301 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /.well-known/appspecific/com.chrome.devtools.json responded 404 in 45.2915 ms
+[2026-09-28 17:09:38.159 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 3.2293 ms
+[2026-09-28 17:09:38.542 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /.well-known/appspecific/com.chrome.devtools.json responded 404 in 10.8764 ms
+[2026-09-28 17:15:34.723 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-09-28 17:15:45.797 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 141.7931 ms
+[2026-09-28 17:16:06.761 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 23.9673 ms
+[2026-09-28 17:16:49.266 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 32.3599 ms
+[2026-09-28 17:27:09.022 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-09-28 17:27:19.766 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 177.3771 ms
+[2026-09-28 17:28:59.051 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 114.6727 ms
+[2026-09-28 17:31:25.442 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-09-28 17:31:36.983 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 131.5903 ms
+[2026-09-28 17:31:55.279 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 16.2405 ms
