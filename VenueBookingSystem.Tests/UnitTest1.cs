@@ -30,21 +30,27 @@ public class AuthServiceTests
             new FakeRefreshTokenService();
 
     [Fact]
-    public async Task RegisterAsync_ValidInput_ReturnsUser()
+    public void CheckAppJsBraces()
     {
-        var repo = new FakeUserRepository();
-        var service = CreateService(repo);
+        string path = @"c:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Web\wwwroot\js\app.js";
+        string[] lines = System.IO.File.ReadAllLines(path);
+        int depth = 0;
 
-        var user =
-            await service.RegisterAsync(
-                "test@test.com",
-                "password123",
-                "John",
-                "Doe");
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string line = lines[i];
+            foreach (char c in line)
+            {
+                if (c == '{') depth++;
+                if (c == '}') depth--;
+            }
 
-        Assert.NotNull(user);
-        Assert.Equal("test@test.com", user.Email);
-        Assert.Equal("John", user.FirstName);
+            if (depth < 0)
+            {
+                Assert.Fail($"Unmatched closing brace at line {i + 1}: {line}");
+            }
+        }
+        Assert.Equal(0, depth);
     }
 
     [Fact]

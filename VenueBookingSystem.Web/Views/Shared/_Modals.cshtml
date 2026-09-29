@@ -400,3 +400,34 @@
         </form>
     </div>
 </div>
+
+<!-- MODAL: Lecturer Timetable Document Import -->
+<div id="import-timetable-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 550px;">
+        <div class="modal-header">
+            <h3 class="modal-title">📥 Lecturer Timetable Document Import</h3>
+            <button class="close-btn" onclick="closeModal('import-timetable-modal')">&times;</button>
+        </div>
+        
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem; line-height: 1.5;">
+            Upload your lecture schedule document (PDF, DOCX, DOC, CSV, TXT) or import the complete <strong>Semester 3 2026 Timetable</strong>. The system will automatically detect class times, room numbers, create missing venues, and book your room reservations for the entire semester.
+        </p>
+
+        <form onsubmit="event.preventDefault(); window.importTimetableDocument();">
+            <div class="form-group" style="margin-bottom: 1.2rem;">
+                <label class="form-label">Select Timetable File (.pdf, .docx, .doc, .csv, .txt)</label>
+                <input type="file" id="lecturer-timetable-file-input" class="form-input" accept=".pdf,.docx,.doc,.csv,.txt" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 1.2rem;">
+                📤 Upload & Auto-Generate Room Bookings
+            </button>
+        </form>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1.2rem; text-align: center;">
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.8rem;">Or import the original 45-class ITP Semester 3 Timetable document with 1 click:</p>
+            <button type="button" class="btn-secondary" style="width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none; font-weight: 600; padding: 10px;" onclick="closeModal('import-timetable-modal'); window.importOriginalSemesterTimetable();">
+                ⚡ One-Click Import Semester 3 2026 Timetable
+            </button>
+        </div>
+    </div>
+</div>
