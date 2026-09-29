@@ -135,6 +135,19 @@
         });
     }
 
+    function formatLocationClean(loc, venueCode, venueName) {
+        if (!loc) {
+            if (venueCode) return `Classroom ${venueCode}`;
+            return venueName || 'Classroom';
+        }
+        let clean = loc.split(',')[0].replace(/\s*-\s*(Main Campus|Room Complex|Building.*)$/i, '').trim();
+        if (!clean.toLowerCase().startsWith('classroom')) {
+            const codeMatch = clean.replace(/^(room|venue|classroom)\s*/i, '').trim();
+            clean = `Classroom ${codeMatch || venueCode || ''}`.trim();
+        }
+        return clean;
+    }
+
     // Application State (using var to prevent temporal dead zone initialization errors)
     var state = {
         token: localStorage.getItem('token') || null,
@@ -1349,7 +1362,7 @@ async function loadVenues() {
                 return `
             <tr ${isUpcoming24h ? 'style="background-color: rgba(79, 70, 229, 0.06);"' : ''}>
                 <td><strong>${b.venueName}</strong> (${b.venueCode})</td>
-                <td>${b.location}</td>
+                <td>${formatLocationClean(b.location, b.venueCode, b.venueName)}</td>
                 <td>
                     ${formatDateTime(b.startTime)}
                     ${isUpcoming24h ? `<br><span style="background: #e0e7ff; color: #3730a3; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">⏰ Starts in ${Math.round(hoursUntil)}h</span>` : ''}
@@ -1730,14 +1743,11 @@ function getBadgeHtml(status) {
             noteHtml = `<div style="margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; font-size: 0.78rem; font-weight: 500;">💬 ${note}</div>`;
         }
 
-        const docLink = b.documentUrl ? `<div style="margin-top: 4px;"><a href="${b.documentUrl}" target="_blank" style="color: var(--accent-primary); font-size: 0.78rem; font-weight: 600; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">📄 View Attached Document</a></div>` : '';
-
         return `
         <div>
             <div>${docBadge}${recurringBadge}</div>
             <div style="color: var(--text-main); font-weight: 500; font-size: 0.88rem;">${mainPurpose || 'General Room Reservation'}</div>
             ${noteHtml}
-            ${docLink}
         </div>
     `;
     }
@@ -2606,6 +2616,92 @@ function refreshDailyVenueAvailabilityCache() {
     showToast('In-memory daily availability cache refreshed!', 'success');
 }
 
+async function importTimetableDocument() {
+    if (!state.token) {
+        showToast('Please sign in as a lecturer to import timetable documents.', 'warning');
+        openModal('login-modal');
+        return;
+    }
+
+    const fileInput = document.getElementById('lecturer-timetable-file-input') || document.getElementById('timetable-file-input');
+    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        showToast('Please select a timetable document file (.pdf, .docx, .doc, .csv, .txt).', 'warning');
+        return;
+    }
+
+    const file = fileInput.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        showToast('Uploading and parsing timetable document...', 'info');
+        const res = await fetch(`${API_BASE}/Timetable/import-document`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${state.token}`
+            },
+            body: formData
+        });
+
+        const data = await parseJsonResponse(res);
+        if (!res.ok) {
+            throw new Error(data.message || 'Failed to import timetable document.');
+        }
+
+        closeModal('import-timetable-modal');
+        fileInput.value = '';
+        showToast(`✅ Successfully imported ${data.importedRows} class entries and created ${data.generatedBookings} weekly room reservations for Semester 3 2026!`, 'success', 6000);
+
+        if (typeof loadMyBookings === 'function') {
+            await loadMyBookings();
+        }
+        if (typeof loadExportTabPreview === 'function') {
+            await loadExportTabPreview();
+        }
+    } catch (err) {
+        console.error('Error importing timetable document:', err);
+        showToast(err.message || 'Error uploading timetable document.', 'error');
+    }
+}
+window.importTimetableDocument = importTimetableDocument;
+
+async function importOriginalSemesterTimetable() {
+    if (!state.token) {
+        showToast('Please sign in as a lecturer to import the original semester timetable.', 'warning');
+        openModal('login-modal');
+        return;
+    }
+
+    try {
+        showToast('Importing original Semester 3 2026 Timetable & generating room bookings...', 'info');
+        const res = await fetch(`${API_BASE}/Timetable/import-original-semester`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${state.token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const data = await parseJsonResponse(res);
+        if (!res.ok) {
+            throw new Error(data.message || 'Failed to import original semester timetable.');
+        }
+
+        showToast(`🎉 Imported original ITP Semester 3 Timetable! Parsed ${data.importedRows} classes and auto-generated ${data.generatedBookings} weekly venue bookings under your account.`, 'success', 7000);
+
+        if (typeof loadMyBookings === 'function') {
+            await loadMyBookings();
+        }
+        if (typeof loadExportTabPreview === 'function') {
+            await loadExportTabPreview();
+        }
+    } catch (err) {
+        console.error('Error importing original semester timetable:', err);
+        showToast(err.message || 'Error importing semester timetable.', 'error');
+    }
+}
+window.importOriginalSemesterTimetable = importOriginalSemesterTimetable;
+
 // Global Window Exports
 window.submitBooking = confirmBooking;
 window.checkBookingAvailabilityState = checkRoomAvailability;
@@ -2625,4 +2721,7 @@ window.switchTab = switchTab;
 window.loadMyBookings = loadMyBookings;
 window.loadAdminDashboard = loadAdminDashboard;
 window.loadAllBookingsAdmin = loadAllBookingsAdmin;
+window.importTimetableDocument = importTimetableDocument;
+window.importOriginalSemesterTimetable = importOriginalSemesterTimetable;
+
 

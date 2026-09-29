@@ -70,5 +70,61 @@ namespace VenueBookingSystem.Api.Controllers
                 export.ContentType,
                 export.FileName);
         }
+
+        [Authorize]
+        [HttpPost("import-document")]
+        public async Task<IActionResult> ImportLecturerTimetableDocument(IFormFile file)
+        {
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                return Unauthorized(new { message = "Invalid user claims." });
+            }
+
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest(new { message = "Please select a valid timetable document file (.pdf, .docx, .doc, .csv, .txt)." });
+            }
+
+            try
+            {
+                using var stream = file.OpenReadStream();
+                var result = await _timetableService.ImportLecturerTimetableDocumentAsync(stream, file.FileName, userId);
+
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+                await _auditLogService.LogAsync(userId, "Lecturer Timetable Uploaded", ip, $"Imported {result.ImportedRows} timetable entries and created {result.GeneratedBookings} room reservations from '{file.FileName}'");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [Authorize]
+        [HttpPost("import-original-semester")]
+        public async Task<IActionResult> ImportOriginalSemesterTimetable()
+        {
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                return Unauthorized(new { message = "Invalid user claims." });
+            }
+
+            try
+            {
+                var result = await _timetableService.ImportOriginalSemesterTimetableAsync(userId);
+
+                var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
+                await _auditLogService.LogAsync(userId, "Original Timetable Imported", ip, $"Imported {result.ImportedRows} timetable entries and generated {result.GeneratedBookings} weekly room reservations for Semester 3 2026");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
     }
 }
