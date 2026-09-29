@@ -362,3 +362,11 @@
 [2026-09-28 18:14:58.371 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 13.9170 ms
 [2026-09-28 18:14:58.416 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 58.7658 ms
 [2026-09-28 18:14:58.447 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 86.5884 ms
+[2026-09-28 18:18:07.613 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 505.0946 ms
+[2026-09-28 18:18:11.271 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 118.3109 ms
+[2026-09-28 18:18:11.573 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 420.3057 ms
+[2026-09-28 18:18:11.598 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 405.9726 ms
+[2026-09-28 18:18:11.846 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 654.2997 ms
+[2026-09-28 18:18:12.014 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/AuditLog responded 200 in 862.0158 ms
+[2026-09-28 18:18:12.015 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/utilization-report responded 200 in 689.4028 ms
+[2026-09-28 18:18:12.616 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/statistics responded 200 in 1417.9236 ms
