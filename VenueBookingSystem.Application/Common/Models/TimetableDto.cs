@@ -19,6 +19,7 @@ namespace VenueBookingSystem.Application.Common.Models
     {
         public int TotalRows { get; set; }
         public int ImportedRows { get; set; }
+        public int GeneratedBookings { get; set; }
         public List<string> Errors { get; set; } = new List<string>();
     }
 
