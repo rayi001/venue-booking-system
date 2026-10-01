@@ -38,6 +38,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         public async Task<List<AuditLogDto>> GetLogsAsync(int limit = 100)
         {
             var logs = await _context.AuditLogs
+                .AsNoTracking()
                 .Include(a => a.User)
                 .OrderByDescending(a => a.CreatedAt)
                 .Take(limit)

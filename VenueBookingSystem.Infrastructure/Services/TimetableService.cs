@@ -117,6 +117,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         public async Task<List<TimetableEntryDto>> GetTimetableForVenueAsync(Guid venueId)
         {
             var entries = await _context.TimetableEntries
+                .AsNoTracking()
                 .Include(t => t.Venue)
                 .Where(t => t.VenueId == venueId)
                 .OrderBy(t => t.DayOfWeek)
@@ -129,6 +130,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         public async Task<List<TimetableEntryDto>> GetAllTimetableEntriesAsync()
         {
             var entries = await _context.TimetableEntries
+                .AsNoTracking()
                 .Include(t => t.Venue)
                 .OrderBy(t => t.Venue.Name)
                 .ThenBy(t => t.DayOfWeek)
@@ -163,6 +165,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         private async Task<List<TimetableEntry>> GetOrderedEntriesAsync(Guid? venueId)
         {
             var query = _context.TimetableEntries
+                .AsNoTracking()
                 .Include(t => t.Venue)
                 .AsQueryable();
 
