@@ -74,10 +74,12 @@ namespace VenueBookingSystem.Infrastructure.Services
             var endOfDay = targetDate.Date.AddDays(1);
 
             var venues = await _context.Venues
+                .AsNoTracking()
                 .OrderBy(v => v.Name)
                 .ToListAsync();
 
             var bookings = await _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.User)
                 .Where(b => b.Status == "Confirmed" 
                     && b.StartTime < endOfDay 
@@ -85,6 +87,7 @@ namespace VenueBookingSystem.Infrastructure.Services
                 .ToListAsync();
 
             var timetables = await _context.TimetableEntries
+                .AsNoTracking()
                 .Where(t => t.DayOfWeek == dayOfWeek)
                 .ToListAsync();
 

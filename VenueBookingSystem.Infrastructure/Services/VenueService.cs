@@ -24,6 +24,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         public async Task<List<VenueDto>> GetVenuesAsync(VenueFilterRequest? filter = null)
         {
             var query = _context.Venues
+                .AsNoTracking()
                 .Include(v => v.VenueFeatures)
                 .ThenInclude(vf => vf.Feature)
                 .AsQueryable();
@@ -63,6 +64,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         public async Task<VenueDto?> GetVenueByIdAsync(Guid id)
         {
             var venue = await _context.Venues
+                .AsNoTracking()
                 .Include(v => v.VenueFeatures)
                 .ThenInclude(vf => vf.Feature)
                 .FirstOrDefaultAsync(v => v.Id == id);

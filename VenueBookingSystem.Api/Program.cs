@@ -106,11 +106,23 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // Database
+var defaultConnStr = builder.Configuration.GetConnectionString("DefaultConnection");
+ServerVersion serverVersion;
+try
+{
+    serverVersion = ServerVersion.AutoDetect(defaultConnStr);
+}
+catch
+{
+    serverVersion = new MariaDbServerVersion(new Version(10, 4, 32));
+}
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseMySql(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        ServerVersion.AutoDetect(
-            builder.Configuration.GetConnectionString("DefaultConnection"))));
+    options.UseMySql(defaultConnStr, serverVersion, mySqlOptions =>
+        mySqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(5),
+            errorNumbersToAdd: null)));
 
 // Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
