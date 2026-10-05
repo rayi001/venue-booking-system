@@ -38,4 +38,16 @@
             return window.triggerSsoLoginReal(provider);
         }
     };
+
+    window.filterMyBookings = window.filterMyBookings || function() {
+        if (typeof window.filterMyBookingsReal === 'function') {
+            return window.filterMyBookingsReal();
+        }
+    };
+
+    window.renderMyBookings = window.renderMyBookings || function() {
+        if (typeof window.renderMyBookingsReal === 'function') {
+            return window.renderMyBookingsReal();
+        }
+    };
 })();

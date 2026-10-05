@@ -156,7 +156,8 @@
         features: [],
         selectedFeatures: new Set(),
         documentTypes: [],
-        activeTab: 'venues-tab'
+        activeTab: 'venues-tab',
+        myBookings: []
     };
 
     // DOM Ready initialization
@@ -634,18 +635,18 @@
             }
 
             const elapsedSec = Math.floor((Date.now() - sessionStart) / 1000);
-            const remainingSec = Math.max(0, 300 - elapsedSec); // 5 minutes = 300s
+            const remainingSec = Math.max(0, 600 - elapsedSec); // 10 minutes = 600s
 
             if (remainingSec <= 60 && remainingSec > 0) {
                 if (!sessionWarned) {
                     sessionWarned = true;
-                    showToast('⚠️ Auto-logout warning: Your 5-minute session will expire in 60 seconds.', 'error');
+                    showToast('⚠️ Auto-logout warning: Your 10-minute session will expire in 60 seconds.', 'error');
                 }
             }
 
             if (remainingSec <= 0) {
                 stopSessionTimer();
-                handleAutoLogout('Your 5-minute login session has expired.');
+                handleAutoLogout('Your 10-minute login session has expired.');
             }
         }, 1000);
     }
@@ -1345,54 +1346,102 @@ async function loadVenues() {
             if (!res.ok) throw new Error(rawData.message || 'Failed to load bookings.');
             const bookings = Array.isArray(rawData) ? rawData : (rawData.value || rawData.items || []);
 
-            const tbody = document.getElementById('my-bookings-tbody');
-            if (!tbody) return;
-
-            if (bookings.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No reservation records found for your account.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = bookings.map(b => {
-                const now = new Date();
-                const start = new Date(b.startTime);
-                const hoursUntil = (start - now) / (1000 * 60 * 60);
-                const isUpcoming24h = b.status === 'Confirmed' && hoursUntil > 0 && hoursUntil <= 24;
-
-                return `
-            <tr ${isUpcoming24h ? 'style="background-color: rgba(79, 70, 229, 0.06);"' : ''}>
-                <td><strong>${b.venueName}</strong> (${b.venueCode})</td>
-                <td>${formatLocationClean(b.location, b.venueCode, b.venueName)}</td>
-                <td>
-                    ${formatDateTime(b.startTime)}
-                    ${isUpcoming24h ? `<br><span style="background: #e0e7ff; color: #3730a3; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">⏰ Starts in ${Math.round(hoursUntil)}h</span>` : ''}
-                </td>
-                <td>${formatDateTime(b.endTime)}</td>
-                <td>${formatPurposeHtml(b)}</td>
-                <td>
-                    ${getBadgeHtml(b.status)}
-                    ${b.isReminderSent ? `<br><span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">✅ Reminder Sent</span>` : ''}
-                </td>
-                <td>
-                    ${(b.status === 'Confirmed' || b.status === 'Pending') ? `
-                        <div style="display: flex; flex-direction: column; gap: 4px;">
-                            <div style="display: flex; gap: 4px;">
-                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">✏️ Edit</button>
-                                <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="cancelBooking('${b.id}')">❌ Cancel</button>
-                            </div>
-                            ${b.status === 'Confirmed' ? `
-                                <button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; background: #4f46e5; display: flex; align-items: center; justify-content: center; gap: 4px;" onclick="triggerBookingReminder('${b.id}')">📩 Send 24h Reminder</button>
-                            ` : ''}
-                        </div>
-                    ` : '-'}
-                </td>
-            </tr>
-            `;
-            }).join('');
+            state.myBookings = bookings;
+            renderMyBookings();
         } catch (err) {
             console.error('Error loading bookings:', err);
             showToast(err.message || 'Failed to load your bookings.', 'error');
         }
+    }
+
+    function filterMyBookings() {
+        renderMyBookings();
+    }
+
+    function renderMyBookings() {
+        const tbody = document.getElementById('my-bookings-tbody');
+        if (!tbody) return;
+
+        const isAdmin = state.user && (state.user.roleName === 'Administrator' || state.user.role === 'Administrator' || state.user.RoleName === 'Administrator');
+        const actionTh = document.getElementById('my-bookings-action-th');
+        if (actionTh) {
+            actionTh.style.display = isAdmin ? '' : 'none';
+        }
+
+        const searchInput = document.getElementById('my-bookings-search-input');
+        const query = (searchInput?.value || '').trim().toLowerCase();
+
+        const bookings = state.myBookings || [];
+        const filtered = bookings.filter(b => {
+            if (!query) return true;
+            const venueName = (b.venueName || '').toLowerCase();
+            const venueCode = (b.venueCode || '').toLowerCase();
+            const location = (b.location || '').toLowerCase();
+            const purpose = (b.purpose || '').toLowerCase();
+            const docType = (b.documentType || '').toLowerCase();
+            const status = (b.status || '').toLowerCase();
+            const userName = (b.userName || '').toLowerCase();
+            const startStr = formatDateTime(b.startTime).toLowerCase();
+            const endStr = formatDateTime(b.endTime).toLowerCase();
+
+            return venueName.includes(query) ||
+                   venueCode.includes(query) ||
+                   location.includes(query) ||
+                   purpose.includes(query) ||
+                   docType.includes(query) ||
+                   status.includes(query) ||
+                   userName.includes(query) ||
+                   startStr.includes(query) ||
+                   endStr.includes(query);
+        });
+
+        if (filtered.length === 0) {
+            const emptyMsg = query
+                ? `No reservation records match "${escapeHtml(query)}".`
+                : 'No reservation records found for your account.';
+            tbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 6}" style="text-align: center; color: var(--text-muted); padding: 2rem;">${emptyMsg}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(b => {
+            const now = new Date();
+            const start = new Date(b.startTime);
+            const hoursUntil = (start - now) / (1000 * 60 * 60);
+            const isUpcoming24h = b.status === 'Confirmed' && hoursUntil > 0 && hoursUntil <= 24;
+
+            const actionTdHtml = isAdmin ? `
+            <td>
+                ${(b.status === 'Confirmed' || b.status === 'Pending') ? `
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <div style="display: flex; gap: 4px;">
+                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">✏️ Edit</button>
+                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="cancelBooking('${b.id}')">❌ Cancel</button>
+                        </div>
+                        ${b.status === 'Confirmed' ? `
+                            <button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; background: #4f46e5; display: flex; align-items: center; justify-content: center; gap: 4px;" onclick="triggerBookingReminder('${b.id}')">📩 Send 24h Reminder</button>
+                        ` : ''}
+                    </div>
+                ` : '-'}
+            </td>` : '';
+
+            return `
+        <tr ${isUpcoming24h ? 'style="background-color: rgba(79, 70, 229, 0.06);"' : ''}>
+            <td><strong>${escapeHtml(b.venueName)}</strong> (${escapeHtml(b.venueCode)})</td>
+            <td>${formatLocationClean(b.location, b.venueCode, b.venueName)}</td>
+            <td>
+                ${formatDateTime(b.startTime)}
+                ${isUpcoming24h ? `<br><span style="background: #e0e7ff; color: #3730a3; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">⏰ Starts in ${Math.round(hoursUntil)}h</span>` : ''}
+            </td>
+            <td>${formatDateTime(b.endTime)}</td>
+            <td>${formatPurposeHtml(b)}</td>
+            <td>
+                ${getBadgeHtml(b.status)}
+                ${b.isReminderSent ? `<br><span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">✅ Reminder Sent</span>` : ''}
+            </td>
+            ${actionTdHtml}
+        </tr>
+        `;
+        }).join('');
     }
 
     async function cancelBooking(bookingId) {
@@ -2719,6 +2768,8 @@ window.openModal = openModal;
 window.closeModal = closeModal;
 window.switchTab = switchTab;
 window.loadMyBookings = loadMyBookings;
+window.filterMyBookings = filterMyBookings;
+window.renderMyBookings = renderMyBookings;
 window.loadAdminDashboard = loadAdminDashboard;
 window.loadAllBookingsAdmin = loadAllBookingsAdmin;
 window.importTimetableDocument = importTimetableDocument;
