@@ -39,27 +39,15 @@
         }
     };
 
-    window.adminImportTimetableDocument = window.adminImportTimetableDocument || function() {
-        if (typeof window.adminImportTimetableDocumentReal === 'function') {
-            return window.adminImportTimetableDocumentReal();
+    window.filterMyBookings = window.filterMyBookings || function() {
+        if (typeof window.filterMyBookingsReal === 'function') {
+            return window.filterMyBookingsReal();
         }
     };
 
-    window.adminUploadTimetableDocument = window.adminUploadTimetableDocument || function() {
-        if (typeof window.adminUploadTimetableDocumentReal === 'function') {
-            return window.adminUploadTimetableDocumentReal();
-        }
-    };
-
-    window.adminImportOriginalTimetable = window.adminImportOriginalTimetable || function() {
-        if (typeof window.adminImportOriginalTimetableReal === 'function') {
-            return window.adminImportOriginalTimetableReal();
-        }
-    };
-
-    window.populateAdminLecturersDropdown = window.populateAdminLecturersDropdown || function() {
-        if (typeof window.populateAdminLecturersDropdownReal === 'function') {
-            return window.populateAdminLecturersDropdownReal();
+    window.renderMyBookings = window.renderMyBookings || function() {
+        if (typeof window.renderMyBookingsReal === 'function') {
+            return window.renderMyBookingsReal();
         }
     };
 })();
