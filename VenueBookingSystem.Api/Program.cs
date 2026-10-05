@@ -261,6 +261,38 @@ using (var scope = app.Services.CreateScope())
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
         await context.Database.MigrateAsync();
+
+        try
+        {
+            await context.Database.ExecuteSqlRawAsync(@"
+                CREATE TABLE IF NOT EXISTS `TimetableImportRequests` (
+                    `Id` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+                    `LecturerId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+                    `LecturerName` longtext CHARACTER SET utf8mb4 NULL,
+                    `LecturerEmail` longtext CHARACTER SET utf8mb4 NULL,
+                    `RequestType` varchar(50) CHARACTER SET utf8mb4 NOT NULL,
+                    `FileName` varchar(255) CHARACTER SET utf8mb4 NOT NULL,
+                    `RawDocumentData` longtext CHARACTER SET utf8mb4 NULL,
+                    `Status` varchar(50) CHARACTER SET utf8mb4 NOT NULL,
+                    `RequestedAt` datetime(6) NOT NULL,
+                    `ProcessedAt` datetime(6) NULL,
+                    `ProcessedByAdminId` char(36) CHARACTER SET ascii COLLATE ascii_general_ci NULL,
+                    `ProcessedByAdminName` longtext CHARACTER SET utf8mb4 NULL,
+                    `AdminNotes` longtext CHARACTER SET utf8mb4 NULL,
+                    `ImportedRows` int NOT NULL,
+                    `GeneratedBookings` int NOT NULL,
+                    PRIMARY KEY (`Id`),
+                    KEY `IX_TimetableImportRequests_LecturerId` (`LecturerId`),
+                    CONSTRAINT `FK_TimetableImportRequests_Users_LecturerId` FOREIGN KEY (`LecturerId`) REFERENCES `Users` (`Id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            ");
+        }
+        catch (Exception ex)
+        {
+            var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+            logger.LogWarning(ex, "Note: TimetableImportRequests table creation check handled.");
+        }
+
         await RoleSeeder.SeedAsync(context);
         await UserSeeder.SeedAsync(context, passwordHasher);
         await VenueSeeder.SeedAsync(context);

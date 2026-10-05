@@ -8181,3 +8181,285 @@ System.InvalidOperationException: An exception has been raised that is likely du
 [2026-10-01 14:34:52.833 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 80.5205 ms
 [2026-10-01 14:35:16.790 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Booking/check-availability responded 200 in 292.7765 ms
 [2026-10-01 14:35:36.863 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 96.9332 ms
+[2026-10-01 14:43:27.343 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 101.7395 ms
+[2026-10-01 14:43:28.236 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 338.3580 ms
+[2026-10-01 14:43:28.237 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 337.7274 ms
+[2026-10-01 14:43:28.328 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 409.5404 ms
+[2026-10-01 14:43:29.827 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1876.0472 ms
+[2026-10-01 14:43:36.753 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 334.2294 ms
+[2026-10-01 14:49:09.056 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 22.1793 ms
+[2026-10-01 15:04:06.108 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 283.9139 ms
+[2026-10-01 15:04:10.427 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 86.0719 ms
+[2026-10-01 15:30:01.204 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 1514.9352 ms
+[2026-10-01 15:30:03.900 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 349.2064 ms
+[2026-10-01 15:35:09.215 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 105.6434 ms
+[2026-10-01 15:39:15.026 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 397.1734 ms
+[2026-10-01 15:39:17.381 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 66.8594 ms
+[2026-10-01 15:39:21.344 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 223.8079 ms
+[2026-10-01 15:39:23.439 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 36.0099 ms
+[2026-10-01 15:39:23.719 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 11.5779 ms
+[2026-10-01 15:39:23.737 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 20.0353 ms
+[2026-10-01 15:39:23.767 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 38.6457 ms
+[2026-10-01 15:39:23.781 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 55.2984 ms
+[2026-10-01 15:39:30.200 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 111.0554 ms
+[2026-10-01 15:39:32.596 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 94.3643 ms
+[2026-10-01 15:39:38.302 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 879.7626 ms
+[2026-10-01 15:39:38.644 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 78.8343 ms
+[2026-10-01 15:39:47.987 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 0.5189 ms
+[2026-10-01 15:39:48.098 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 0.8692 ms
+[2026-10-01 15:39:48.100 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 10.2798 ms
+[2026-10-01 15:39:48.101 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 4.1753 ms
+[2026-10-01 15:39:48.120 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 23.6520 ms
+[2026-10-01 15:39:54.103 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 862.6872 ms
+[2026-10-01 15:39:55.064 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 80.7406 ms
+[2026-10-01 15:40:27.818 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 305.3196 ms
+[2026-10-01 15:40:29.312 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 151.1157 ms
+[2026-10-01 15:40:31.295 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 87.6046 ms
+[2026-10-01 15:40:36.312 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 133.6363 ms
+[2026-10-01 15:40:41.586 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 102.9486 ms
+[2026-10-01 15:40:43.784 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 66.1845 ms
+[2026-10-01 15:46:09.050 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 23.9686 ms
+[2026-10-01 15:51:39.630 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 1688.7223 ms
+[2026-10-01 15:51:40.406 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 472.4452 ms
+[2026-10-01 15:51:42.432 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 61.6703 ms
+[2026-10-01 15:52:28.552 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/import-document responded 200 in 22685.4472 ms
+[2026-10-01 15:52:29.010 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 416.0338 ms
+[2026-10-01 15:52:31.347 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 444.3707 ms
+[2026-10-01 15:52:32.020 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Command Failed executing DbCommand (94ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (DbType = Int32), @p2='?' (Size = 50), @p3='?' (DbType = DateTime), @p4='?' (Size = 4000), @p5='?' (DbType = Boolean), @p6='?' (Size = 150), @p7='?' (Size = 150), @p8='?' (Size = 50), @p9='?' (DbType = DateTime), @p10='?' (DbType = Guid), @p11='?' (DbType = Int32), @p12='?' (Size = 50), @p13='?' (DbType = DateTime), @p14='?' (Size = 4000), @p15='?' (DbType = Boolean), @p16='?' (Size = 150), @p17='?' (Size = 150), @p18='?' (Size = 50), @p19='?' (DbType = DateTime), @p20='?' (DbType = Guid), @p21='?' (DbType = Int32), @p22='?' (Size = 50), @p23='?' (DbType = DateTime), @p24='?' (Size = 4000), @p25='?' (DbType = Boolean), @p26='?' (Size = 150), @p27='?' (Size = 150), @p28='?' (Size = 50), @p29='?' (DbType = DateTime), @p30='?' (DbType = Guid), @p31='?' (DbType = Int32), @p32='?' (Size = 50), @p33='?' (DbType = DateTime), @p34='?' (Size = 4000), @p35='?' (DbType = Boolean), @p36='?' (Size = 150), @p37='?' (Size = 150), @p38='?' (Size = 50), @p39='?' (DbType = DateTime), @p40='?' (DbType = Guid), @p41='?' (DbType = Int32), @p42='?' (Size = 50), @p43='?' (DbType = DateTime), @p44='?' (Size = 4000), @p45='?' (DbType = Boolean), @p46='?' (Size = 150), @p47='?' (Size = 150), @p48='?' (Size = 50), @p49='?' (DbType = DateTime), @p50='?' (DbType = Guid), @p51='?' (DbType = Int32), @p52='?' (Size = 50), @p53='?' (DbType = DateTime), @p54='?' (Size = 4000), @p55='?' (DbType = Boolean), @p56='?' (Size = 150), @p57='?' (Size = 150), @p58='?' (Size = 50), @p59='?' (DbType = DateTime), @p60='?' (DbType = Guid), @p61='?' (DbType = Int32), @p62='?' (Size = 50), @p63='?' (DbType = DateTime), @p64='?' (Size = 4000), @p65='?' (DbType = Boolean), @p66='?' (Size = 150), @p67='?' (Size = 150), @p68='?' (Size = 50), @p69='?' (DbType = DateTime), @p70='?' (DbType = Guid), @p71='?' (DbType = Int32), @p72='?' (Size = 50), @p73='?' (DbType = DateTime), @p74='?' (Size = 4000), @p75='?' (DbType = Boolean), @p76='?' (Size = 150), @p77='?' (Size = 150), @p78='?' (Size = 50), @p79='?' (DbType = DateTime), @p80='?' (DbType = Guid), @p81='?' (DbType = Int32), @p82='?' (Size = 50), @p83='?' (DbType = DateTime), @p84='?' (Size = 4000), @p85='?' (DbType = Boolean), @p86='?' (Size = 150), @p87='?' (Size = 150), @p88='?' (Size = 50), @p89='?' (DbType = DateTime), @p90='?' (DbType = Guid), @p91='?' (DbType = Int32), @p92='?' (Size = 50), @p93='?' (DbType = DateTime), @p94='?' (Size = 4000), @p95='?' (DbType = Boolean), @p96='?' (Size = 150), @p97='?' (Size = 150), @p98='?' (Size = 50), @p99='?' (DbType = DateTime), @p100='?' (DbType = Guid), @p101='?' (DbType = Int32), @p102='?' (Size = 50), @p103='?' (DbType = DateTime), @p104='?' (Size = 4000), @p105='?' (DbType = Boolean), @p106='?' (Size = 150), @p107='?' (Size = 150), @p108='?' (Size = 50), @p109='?' (DbType = DateTime), @p110='?' (DbType = Guid), @p111='?' (DbType = DateTime), @p112='?' (Size = 4000), @p113='?' (Size = 4000), @p114='?' (DbType = DateTime), @p115='?' (DbType = Boolean), @p116='?' (DbType = Boolean), @p117='?' (Size = 255), @p118='?' (Size = 4000), @p119='?' (Size = 4000), @p120='?' (DbType = DateTime), @p121='?' (Size = 50), @p122='?' (DbType = DateTime), @p123='?' (DbType = Guid), @p124='?' (DbType = Guid), @p125='?' (DbType = Guid), @p126='?' (DbType = DateTime), @p127='?' (Size = 4000), @p128='?' (Size = 4000), @p129='?' (DbType = DateTime), @p130='?' (DbType = Boolean), @p131='?' (DbType = Boolean), @p132='?' (Size = 255), @p133='?' (Size = 4000), @p134='?' (Size = 4000), @p135='?' (DbType = DateTime), @p136='?' (Size = 50), @p137='?' (DbType = DateTime), @p138='?' (DbType = Guid), @p139='?' (DbType = Guid), @p140='?' (DbType = Guid), @p141='?' (DbType = DateTime), @p142='?' (Size = 4000), @p143='?' (Size = 4000), @p144='?' (DbType = DateTime), @p145='?' (DbType = Boolean), @p146='?' (DbType = Boolean), @p147='?' (Size = 255), @p148='?' (Size = 4000), @p149='?' (Size = 4000), @p150='?' (DbType = DateTime), @p151='?' (Size = 50), @p152='?' (DbType = DateTime), @p153='?' (DbType = Guid), @p154='?' (DbType = Guid), @p155='?' (DbType = Guid), @p156='?' (DbType = DateTime), @p157='?' (Size = 4000), @p158='?' (Size = 4000), @p159='?' (DbType = DateTime), @p160='?' (DbType = Boolean), @p161='?' (DbType = Boolean), @p162='?' (Size = 255), @p163='?' (Size = 4000), @p164='?' (Size = 4000), @p165='?' (DbType = DateTime), @p166='?' (Size = 50), @p167='?' (DbType = DateTime), @p168='?' (DbType = Guid), @p169='?' (DbType = Guid), @p170='?' (DbType = Guid), @p171='?' (DbType = DateTime), @p172='?' (Size = 4000), @p173='?' (Size = 4000), @p174='?' (DbType = DateTime), @p175='?' (DbType = Boolean), @p176='?' (DbType = Boolean), @p177='?' (Size = 255), @p178='?' (Size = 4000), @p179='?' (Size = 4000), @p180='?' (DbType = DateTime), @p181='?' (Size = 50), @p182='?' (DbType = DateTime), @p183='?' (DbType = Guid), @p184='?' (DbType = Guid), @p185='?' (DbType = Guid), @p186='?' (DbType = DateTime), @p187='?' (Size = 4000), @p188='?' (Size = 4000), @p189='?' (DbType = DateTime), @p190='?' (DbType = Boolean), @p191='?' (DbType = Boolean), @p192='?' (Size = 255), @p193='?' (Size = 4000), @p194='?' (Size = 4000), @p195='?' (DbType = DateTime), @p196='?' (Size = 50), @p197='?' (DbType = DateTime), @p198='?' (DbType = Guid), @p199='?' (DbType = Guid), @p200='?' (DbType = Guid), @p201='?' (DbType = DateTime), @p202='?' (Size = 4000), @p203='?' (Size = 4000), @p204='?' (DbType = DateTime), @p205='?' (DbType = Boolean), @p206='?' (DbType = Boolean), @p207='?' (Size = 255), @p208='?' (Size = 4000), @p209='?' (Size = 4000), @p210='?' (DbType = DateTime), @p211='?' (Size = 50), @p212='?' (DbType = DateTime), @p213='?' (DbType = Guid), @p214='?' (DbType = Guid), @p215='?' (DbType = Guid), @p216='?' (DbType = DateTime), @p217='?' (Size = 4000), @p218='?' (Size = 4000), @p219='?' (DbType = DateTime), @p220='?' (DbType = Boolean), @p221='?' (DbType = Boolean), @p222='?' (Size = 255), @p223='?' (Size = 4000), @p224='?' (Size = 4000), @p225='?' (DbType = DateTime), @p226='?' (Size = 50), @p227='?' (DbType = DateTime), @p228='?' (DbType = Guid), @p229='?' (DbType = Guid), @p230='?' (DbType = Guid), @p231='?' (DbType = DateTime), @p232='?' (Size = 4000), @p233='?' (Size = 4000), @p234='?' (DbType = DateTime), @p235='?' (DbType = Boolean), @p236='?' (DbType = Boolean), @p237='?' (Size = 255), @p238='?' (Size = 4000), @p239='?' (Size = 4000), @p240='?' (DbType = DateTime), @p241='?' (Size = 50), @p242='?' (DbType = DateTime), @p243='?' (DbType = Guid), @p244='?' (DbType = Guid), @p245='?' (DbType = Guid), @p246='?' (DbType = DateTime), @p247='?' (Size = 4000), @p248='?' (Size = 4000), @p249='?' (DbType = DateTime), @p250='?' (DbType = Boolean), @p251='?' (DbType = Boolean), @p252='?' (Size = 255), @p253='?' (Size = 4000), @p254='?' (Size = 4000), @p255='?' (DbType = DateTime), @p256='?' (Size = 50), @p257='?' (DbType = DateTime), @p258='?' (DbType = Guid), @p259='?' (DbType = Guid), @p260='?' (DbType = Guid), @p261='?' (DbType = DateTime), @p262='?' (Size = 4000), @p263='?' (Size = 4000), @p264='?' (DbType = DateTime), @p265='?' (DbType = Boolean), @p266='?' (DbType = Boolean), @p267='?' (Size = 255), @p268='?' (Size = 4000), @p269='?' (Size = 4000), @p270='?' (DbType = DateTime), @p271='?' (Size = 50), @p272='?' (DbType = DateTime), @p273='?' (DbType = Guid), @p274='?' (DbType = Guid), @p275='?' (DbType = Guid), @p276='?' (DbType = DateTime), @p277='?' (Size = 4000), @p278='?' (Size = 4000), @p279='?' (DbType = DateTime), @p280='?' (DbType = Boolean), @p281='?' (DbType = Boolean), @p282='?' (Size = 255), @p283='?' (Size = 4000), @p284='?' (Size = 4000), @p285='?' (DbType = DateTime), @p286='?' (Size = 50), @p287='?' (DbType = DateTime), @p288='?' (DbType = Guid), @p289='?' (DbType = Guid), @p290='?' (DbType = Guid), @p291='?' (DbType = DateTime), @p292='?' (Size = 4000), @p293='?' (Size = 4000), @p294='?' (DbType = DateTime), @p295='?' (DbType = Boolean), @p296='?' (DbType = Boolean), @p297='?' (Size = 255), @p298='?' (Size = 4000), @p299='?' (Size = 4000), @p300='?' (DbType = DateTime), @p301='?' (Size = 50), @p302='?' (DbType = DateTime), @p303='?' (DbType = Guid), @p304='?' (DbType = Guid), @p305='?' (DbType = Guid), @p306='?' (DbType = DateTime), @p307='?' (Size = 4000), @p308='?' (Size = 4000), @p309='?' (DbType = DateTime), @p310='?' (DbType = Boolean), @p311='?' (DbType = Boolean), @p312='?' (Size = 255), @p313='?' (Size = 4000), @p314='?' (Size = 4000), @p315='?' (DbType = DateTime), @p316='?' (Size = 50), @p317='?' (DbType = DateTime), @p318='?' (DbType = Guid), @p319='?' (DbType = Guid), @p320='?' (DbType = Guid), @p321='?' (DbType = DateTime), @p322='?' (Size = 4000), @p323='?' (Size = 4000), @p324='?' (DbType = DateTime), @p325='?' (DbType = Boolean), @p326='?' (DbType = Boolean), @p327='?' (Size = 255), @p328='?' (Size = 4000), @p329='?' (Size = 4000), @p330='?' (DbType = DateTime), @p331='?' (Size = 50), @p332='?' (DbType = DateTime), @p333='?' (DbType = Guid), @p334='?' (DbType = Guid), @p335='?' (DbType = Guid), @p336='?' (DbType = DateTime), @p337='?' (Size = 4000), @p338='?' (Size = 4000), @p339='?' (DbType = DateTime), @p340='?' (DbType = Boolean), @p341='?' (DbType = Boolean), @p342='?' (Size = 255), @p343='?' (Size = 4000), @p344='?' (Size = 4000), @p345='?' (DbType = DateTime), @p346='?' (Size = 50), @p347='?' (DbType = DateTime), @p348='?' (DbType = Guid), @p349='?' (DbType = Guid), @p350='?' (DbType = Guid), @p351='?' (DbType = DateTime), @p352='?' (Size = 4000), @p353='?' (Size = 4000), @p354='?' (DbType = DateTime), @p355='?' (DbType = Boolean), @p356='?' (DbType = Boolean), @p357='?' (Size = 255), @p358='?' (Size = 4000), @p359='?' (Size = 4000), @p360='?' (DbType = DateTime), @p361='?' (Size = 50), @p362='?' (DbType = DateTime), @p363='?' (DbType = Guid), @p364='?' (DbType = Guid), @p365='?' (DbType = Guid), @p366='?' (DbType = DateTime), @p367='?' (Size = 4000), @p368='?' (Size = 4000), @p369='?' (DbType = DateTime), @p370='?' (DbType = Boolean), @p371='?' (DbType = Boolean), @p372='?' (Size = 255), @p373='?' (Size = 4000), @p374='?' (Size = 4000), @p375='?' (DbType = DateTime), @p376='?' (Size = 50), @p377='?' (DbType = DateTime), @p378='?' (DbType = Guid), @p379='?' (DbType = Guid), @p380='?' (DbType = Guid), @p381='?' (DbType = DateTime), @p382='?' (Size = 4000), @p383='?' (Size = 4000), @p384='?' (DbType = DateTime), @p385='?' (DbType = Boolean), @p386='?' (DbType = Boolean), @p387='?' (Size = 255), @p388='?' (Size = 4000), @p389='?' (Size = 4000), @p390='?' (DbType = DateTime), @p391='?' (Size = 50), @p392='?' (DbType = DateTime), @p393='?' (DbType = Guid), @p394='?' (DbType = Guid), @p395='?' (DbType = Guid), @p396='?' (DbType = DateTime), @p397='?' (Size = 4000), @p398='?' (Size = 4000), @p399='?' (DbType = DateTime), @p400='?' (DbType = Boolean), @p401='?' (DbType = Boolean), @p402='?' (Size = 255), @p403='?' (Size = 4000), @p404='?' (Size = 4000), @p405='?' (DbType = DateTime), @p406='?' (Size = 50), @p407='?' (DbType = DateTime), @p408='?' (DbType = Guid), @p409='?' (DbType = Guid), @p410='?' (DbType = Guid), @p411='?' (DbType = DateTime), @p412='?' (Size = 4000), @p413='?' (Size = 4000), @p414='?' (DbType = DateTime), @p415='?' (DbType = Boolean), @p416='?' (DbType = Boolean), @p417='?' (Size = 255), @p418='?' (Size = 4000), @p419='?' (Size = 4000), @p420='?' (DbType = DateTime), @p421='?' (Size = 50), @p422='?' (DbType = DateTime), @p423='?' (DbType = Guid), @p424='?' (DbType = Guid), @p425='?' (DbType = Guid), @p426='?' (DbType = DateTime), @p427='?' (Size = 4000), @p428='?' (Size = 4000), @p429='?' (DbType = DateTime), @p430='?' (DbType = Boolean), @p431='?' (DbType = Boolean), @p432='?' (Size = 255), @p433='?' (Size = 4000), @p434='?' (Size = 4000), @p435='?' (DbType = DateTime), @p436='?' (Size = 50), @p437='?' (DbType = DateTime), @p438='?' (DbType = Guid), @p439='?' (DbType = Guid), @p440='?' (DbType = Guid), @p441='?' (DbType = DateTime), @p442='?' (Size = 4000), @p443='?' (Size = 4000), @p444='?' (DbType = DateTime), @p445='?' (DbType = Boolean), @p446='?' (DbType = Boolean), @p447='?' (Size = 255), @p448='?' (Size = 4000), @p449='?' (Size = 4000), @p450='?' (DbType = DateTime), @p451='?' (Size = 50), @p452='?' (DbType = DateTime), @p453='?' (DbType = Guid), @p454='?' (DbType = Guid), @p455='?' (DbType = Guid), @p456='?' (DbType = DateTime), @p457='?' (Size = 4000), @p458='?' (Size = 4000), @p459='?' (DbType = DateTime), @p460='?' (DbType = Boolean), @p461='?' (DbType = Boolean), @p462='?' (Size = 255), @p463='?' (Size = 4000), @p464='?' (Size = 4000), @p465='?' (DbType = DateTime), @p466='?' (Size = 50), @p467='?' (DbType = DateTime), @p468='?' (DbType = Guid), @p469='?' (DbType = Guid), @p470='?' (DbType = Guid), @p471='?' (DbType = DateTime), @p472='?' (Size = 4000), @p473='?' (Size = 4000), @p474='?' (DbType = DateTime), @p475='?' (DbType = Boolean), @p476='?' (DbType = Boolean), @p477='?' (Size = 255), @p478='?' (Size = 4000), @p479='?' (Size = 4000), @p480='?' (DbType = DateTime), @p481='?' (Size = 50), @p482='?' (DbType = DateTime), @p483='?' (DbType = Guid), @p484='?' (DbType = Guid), @p485='?' (DbType = Guid), @p486='?' (DbType = DateTime), @p487='?' (Size = 4000), @p488='?' (Size = 4000), @p489='?' (DbType = DateTime), @p490='?' (DbType = Boolean), @p491='?' (DbType = Boolean), @p492='?' (Size = 255), @p493='?' (Size = 4000), @p494='?' (Size = 4000), @p495='?' (DbType = DateTime), @p496='?' (Size = 50), @p497='?' (DbType = DateTime), @p498='?' (DbType = Guid), @p499='?' (DbType = Guid), @p500='?' (DbType = Guid), @p501='?' (DbType = DateTime), @p502='?' (Size = 4000), @p503='?' (Size = 4000), @p504='?' (DbType = DateTime), @p505='?' (DbType = Boolean), @p506='?' (DbType = Boolean), @p507='?' (Size = 255), @p508='?' (Size = 4000), @p509='?' (Size = 4000), @p510='?' (DbType = DateTime), @p511='?' (Size = 50), @p512='?' (DbType = DateTime), @p513='?' (DbType = Guid), @p514='?' (DbType = Guid), @p515='?' (DbType = Guid), @p516='?' (DbType = DateTime), @p517='?' (Size = 4000), @p518='?' (Size = 4000), @p519='?' (DbType = DateTime), @p520='?' (DbType = Boolean), @p521='?' (DbType = Boolean), @p522='?' (Size = 255), @p523='?' (Size = 4000), @p524='?' (Size = 4000), @p525='?' (DbType = DateTime), @p526='?' (Size = 50), @p527='?' (DbType = DateTime), @p528='?' (DbType = Guid), @p529='?' (DbType = Guid), @p530='?' (DbType = Guid), @p531='?' (DbType = DateTime), @p532='?' (Size = 4000), @p533='?' (Size = 4000), @p534='?' (DbType = DateTime), @p535='?' (DbType = Boolean), @p536='?' (DbType = Boolean), @p537='?' (Size = 255), @p538='?' (Size = 4000), @p539='?' (Size = 4000), @p540='?' (DbType = DateTime), @p541='?' (Size = 50), @p542='?' (DbType = DateTime), @p543='?' (DbType = Guid), @p544='?' (DbType = Guid), @p545='?' (DbType = Guid), @p546='?' (DbType = DateTime), @p547='?' (Size = 4000), @p548='?' (Size = 4000), @p549='?' (DbType = DateTime), @p550='?' (DbType = Boolean), @p551='?' (DbType = Boolean), @p552='?' (Size = 255), @p553='?' (Size = 4000), @p554='?' (Size = 4000), @p555='?' (DbType = DateTime), @p556='?' (Size = 50), @p557='?' (DbType = DateTime), @p558='?' (DbType = Guid), @p559='?' (DbType = Guid), @p560='?' (DbType = Guid), @p561='?' (DbType = DateTime), @p562='?' (Size = 4000), @p563='?' (Size = 4000), @p564='?' (DbType = DateTime), @p565='?' (DbType = Boolean), @p566='?' (DbType = Boolean), @p567='?' (Size = 255), @p568='?' (Size = 4000), @p569='?' (Size = 4000), @p570='?' (DbType = DateTime), @p571='?' (Size = 50), @p572='?' (DbType = DateTime), @p573='?' (DbType = Guid), @p574='?' (DbType = Guid)], CommandType='"Text"', CommandTimeout='30']
+INSERT INTO `Venues` (`Id`, `Capacity`, `Code`, `CreatedAt`, `ImageUrls`, `IsUnderMaintenance`, `Location`, `Name`, `Type`, `UpdatedAt`)
+VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9),
+(@p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18, @p19),
+(@p20, @p21, @p22, @p23, @p24, @p25, @p26, @p27, @p28, @p29),
+(@p30, @p31, @p32, @p33, @p34, @p35, @p36, @p37, @p38, @p39),
+(@p40, @p41, @p42, @p43, @p44, @p45, @p46, @p47, @p48, @p49),
+(@p50, @p51, @p52, @p53, @p54, @p55, @p56, @p57, @p58, @p59),
+(@p60, @p61, @p62, @p63, @p64, @p65, @p66, @p67, @p68, @p69),
+(@p70, @p71, @p72, @p73, @p74, @p75, @p76, @p77, @p78, @p79),
+(@p80, @p81, @p82, @p83, @p84, @p85, @p86, @p87, @p88, @p89),
+(@p90, @p91, @p92, @p93, @p94, @p95, @p96, @p97, @p98, @p99),
+(@p100, @p101, @p102, @p103, @p104, @p105, @p106, @p107, @p108, @p109);
+INSERT INTO `Bookings` (`Id`, `CreatedAt`, `DocumentType`, `DocumentUrl`, `EndTime`, `IsRecurring`, `IsReminderSent`, `Purpose`, `RecurringGroupId`, `RequiredFeatures`, `StartTime`, `Status`, `UpdatedAt`, `UserId`, `VenueId`)
+VALUES (@p110, @p111, @p112, @p113, @p114, @p115, @p116, @p117, @p118, @p119, @p120, @p121, @p122, @p123, @p124),
+(@p125, @p126, @p127, @p128, @p129, @p130, @p131, @p132, @p133, @p134, @p135, @p136, @p137, @p138, @p139),
+(@p140, @p141, @p142, @p143, @p144, @p145, @p146, @p147, @p148, @p149, @p150, @p151, @p152, @p153, @p154),
+(@p155, @p156, @p157, @p158, @p159, @p160, @p161, @p162, @p163, @p164, @p165, @p166, @p167, @p168, @p169),
+(@p170, @p171, @p172, @p173, @p174, @p175, @p176, @p177, @p178, @p179, @p180, @p181, @p182, @p183, @p184),
+(@p185, @p186, @p187, @p188, @p189, @p190, @p191, @p192, @p193, @p194, @p195, @p196, @p197, @p198, @p199),
+(@p200, @p201, @p202, @p203, @p204, @p205, @p206, @p207, @p208, @p209, @p210, @p211, @p212, @p213, @p214),
+(@p215, @p216, @p217, @p218, @p219, @p220, @p221, @p222, @p223, @p224, @p225, @p226, @p227, @p228, @p229),
+(@p230, @p231, @p232, @p233, @p234, @p235, @p236, @p237, @p238, @p239, @p240, @p241, @p242, @p243, @p244),
+(@p245, @p246, @p247, @p248, @p249, @p250, @p251, @p252, @p253, @p254, @p255, @p256, @p257, @p258, @p259),
+(@p260, @p261, @p262, @p263, @p264, @p265, @p266, @p267, @p268, @p269, @p270, @p271, @p272, @p273, @p274),
+(@p275, @p276, @p277, @p278, @p279, @p280, @p281, @p282, @p283, @p284, @p285, @p286, @p287, @p288, @p289),
+(@p290, @p291, @p292, @p293, @p294, @p295, @p296, @p297, @p298, @p299, @p300, @p301, @p302, @p303, @p304),
+(@p305, @p306, @p307, @p308, @p309, @p310, @p311, @p312, @p313, @p314, @p315, @p316, @p317, @p318, @p319),
+(@p320, @p321, @p322, @p323, @p324, @p325, @p326, @p327, @p328, @p329, @p330, @p331, @p332, @p333, @p334),
+(@p335, @p336, @p337, @p338, @p339, @p340, @p341, @p342, @p343, @p344, @p345, @p346, @p347, @p348, @p349),
+(@p350, @p351, @p352, @p353, @p354, @p355, @p356, @p357, @p358, @p359, @p360, @p361, @p362, @p363, @p364),
+(@p365, @p366, @p367, @p368, @p369, @p370, @p371, @p372, @p373, @p374, @p375, @p376, @p377, @p378, @p379),
+(@p380, @p381, @p382, @p383, @p384, @p385, @p386, @p387, @p388, @p389, @p390, @p391, @p392, @p393, @p394),
+(@p395, @p396, @p397, @p398, @p399, @p400, @p401, @p402, @p403, @p404, @p405, @p406, @p407, @p408, @p409),
+(@p410, @p411, @p412, @p413, @p414, @p415, @p416, @p417, @p418, @p419, @p420, @p421, @p422, @p423, @p424),
+(@p425, @p426, @p427, @p428, @p429, @p430, @p431, @p432, @p433, @p434, @p435, @p436, @p437, @p438, @p439),
+(@p440, @p441, @p442, @p443, @p444, @p445, @p446, @p447, @p448, @p449, @p450, @p451, @p452, @p453, @p454),
+(@p455, @p456, @p457, @p458, @p459, @p460, @p461, @p462, @p463, @p464, @p465, @p466, @p467, @p468, @p469),
+(@p470, @p471, @p472, @p473, @p474, @p475, @p476, @p477, @p478, @p479, @p480, @p481, @p482, @p483, @p484),
+(@p485, @p486, @p487, @p488, @p489, @p490, @p491, @p492, @p493, @p494, @p495, @p496, @p497, @p498, @p499),
+(@p500, @p501, @p502, @p503, @p504, @p505, @p506, @p507, @p508, @p509, @p510, @p511, @p512, @p513, @p514),
+(@p515, @p516, @p517, @p518, @p519, @p520, @p521, @p522, @p523, @p524, @p525, @p526, @p527, @p528, @p529),
+(@p530, @p531, @p532, @p533, @p534, @p535, @p536, @p537, @p538, @p539, @p540, @p541, @p542, @p543, @p544),
+(@p545, @p546, @p547, @p548, @p549, @p550, @p551, @p552, @p553, @p554, @p555, @p556, @p557, @p558, @p559),
+(@p560, @p561, @p562, @p563, @p564, @p565, @p566, @p567, @p568, @p569, @p570, @p571, @p572, @p573, @p574);
+[2026-10-01 15:52:32.905 +13:00 ERR] Microsoft.EntityFrameworkCore.Update An exception occurred in the database while saving changes for context type 'VenueBookingSystem.Infrastructure.Data.ApplicationDbContext'.
+Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+ ---> MySqlConnector.MySqlException (0x80004005): Duplicate entry 'Classroom R102' for key 'IX_Venues_Name'
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 885
+   at MySqlConnector.Core.ResultSet.ReadResultSetHeaderAsync(IOBehavior ioBehavior) in /_/src/MySqlConnector/Core/ResultSet.cs:line 37
+   at MySqlConnector.MySqlDataReader.ActivateResultSet(CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlDataReader.cs:line 130
+   at MySqlConnector.MySqlDataReader.InitAsync(CommandListPosition commandListPosition, ICommandPayloadCreator payloadCreator, IDictionary`2 cachedProcedures, IMySqlCommand command, CommandBehavior behavior, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlDataReader.cs:line 482
+   at MySqlConnector.Core.CommandExecutor.ExecuteReaderAsync(CommandListPosition commandListPosition, ICommandPayloadCreator payloadCreator, CommandBehavior behavior, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/CommandExecutor.cs:line 56
+   at MySqlConnector.MySqlCommand.ExecuteReaderAsync(CommandBehavior behavior, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlCommand.cs:line 357
+   at MySqlConnector.MySqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlCommand.cs:line 350
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+ ---> MySqlConnector.MySqlException (0x80004005): Duplicate entry 'Classroom R102' for key 'IX_Venues_Name'
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 885
+   at MySqlConnector.Core.ResultSet.ReadResultSetHeaderAsync(IOBehavior ioBehavior) in /_/src/MySqlConnector/Core/ResultSet.cs:line 37
+   at MySqlConnector.MySqlDataReader.ActivateResultSet(CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlDataReader.cs:line 130
+   at MySqlConnector.MySqlDataReader.InitAsync(CommandListPosition commandListPosition, ICommandPayloadCreator payloadCreator, IDictionary`2 cachedProcedures, IMySqlCommand command, CommandBehavior behavior, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlDataReader.cs:line 482
+   at MySqlConnector.Core.CommandExecutor.ExecuteReaderAsync(CommandListPosition commandListPosition, ICommandPayloadCreator payloadCreator, CommandBehavior behavior, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/CommandExecutor.cs:line 56
+   at MySqlConnector.MySqlCommand.ExecuteReaderAsync(CommandBehavior behavior, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlCommand.cs:line 357
+   at MySqlConnector.MySqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlCommand.cs:line 350
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+[2026-10-01 15:52:33.118 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/import-document responded 400 in 15111.7379 ms
+[2026-10-01 15:53:41.753 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/import-document responded 200 in 20224.8652 ms
+[2026-10-01 15:53:42.163 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 274.3497 ms
+[2026-10-01 15:53:44.818 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 361.2159 ms
+[2026-10-01 15:56:40.983 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 248.8326 ms
+[2026-10-01 15:56:48.747 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 976.0332 ms
+[2026-10-01 15:56:54.467 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 457.6350 ms
+[2026-10-01 15:58:31.954 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 1413.5009 ms
+[2026-10-01 15:58:42.228 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 2413.7833 ms
+[2026-10-01 15:59:08.465 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 1766.1703 ms
+[2026-10-01 15:59:21.334 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 3428.1054 ms
+[2026-10-01 15:59:21.337 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 3063.9224 ms
+[2026-10-01 15:59:21.337 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 1725.3397 ms
+[2026-10-01 15:59:52.250 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Booking/check-availability responded 200 in 977.7154 ms
+[2026-10-01 16:01:35.586 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom R101
+[2026-10-01 16:01:35.587 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom R101</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 1, 2026 1:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 1, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: MATH501 - Essentials of Mathematics and Statistics (Lin Zhao)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-01 16:01:35.587 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M412
+[2026-10-01 16:01:35.587 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M412</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 1, 2026 12:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 1, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP510 - Fundamentals of IT & IS (Stream B) (TBC)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-01 16:01:35.587 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M415
+[2026-10-01 16:01:35.587 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M415</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 1, 2026 9:00 AM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 1, 2026 1:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: CONE810 - Computer and Communication Network Security (Arsalan Liaqat)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-01 16:01:35.627 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M213
+[2026-10-01 16:01:35.627 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M213</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 1, 2026 2:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 1, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: INFO714 - E-Business Strategies and M-Commerce (Saba Mustafa)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-01 16:01:35.628 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom R103
+[2026-10-01 16:01:35.628 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom R103</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 1, 2026 2:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 1, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP621 - Operating Systems (Saranya Selvarangan)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-01 16:01:35.628 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom R101
+[2026-10-01 16:01:35.628 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom R101</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 1, 2026 9:00 AM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 1, 2026 12:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP510 - Fundamentals of IT & IS (Stream A) (Meena Kumari)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-01 16:01:35.635 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M316
+[2026-10-01 16:01:35.635 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M316</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 1, 2026 9:00 AM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 1, 2026 12:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP515 - Fundamentals of Computer Networking (Stream B) (TBC)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-01 16:01:35.635 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to lecturer1@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M316
+[2026-10-01 16:01:35.636 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Sarah</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M316</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 1, 2026 1:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 1, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP513 - Fundamentals of Computer Programming (Meena Kumari)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-01 16:01:35.683 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Automated 24-Hour Reminder Service sent 8 booking reminder email(s).
+[2026-10-01 16:02:09.078 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 37.8604 ms
+[2026-10-01 16:05:43.334 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 409.9876 ms
+[2026-10-01 16:06:03.187 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Booking/check-availability responded 200 in 167.6223 ms
+[2026-10-01 16:06:21.008 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 84.8719 ms
+[2026-10-01 16:06:21.195 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 77.3494 ms
+[2026-10-01 16:06:26.418 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 91.2876 ms
+[2026-10-01 16:10:43.633 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 77.7812 ms
