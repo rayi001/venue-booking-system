@@ -38,4 +38,28 @@
             return window.triggerSsoLoginReal(provider);
         }
     };
+
+    window.adminImportTimetableDocument = window.adminImportTimetableDocument || function() {
+        if (typeof window.adminImportTimetableDocumentReal === 'function') {
+            return window.adminImportTimetableDocumentReal();
+        }
+    };
+
+    window.adminUploadTimetableDocument = window.adminUploadTimetableDocument || function() {
+        if (typeof window.adminUploadTimetableDocumentReal === 'function') {
+            return window.adminUploadTimetableDocumentReal();
+        }
+    };
+
+    window.adminImportOriginalTimetable = window.adminImportOriginalTimetable || function() {
+        if (typeof window.adminImportOriginalTimetableReal === 'function') {
+            return window.adminImportOriginalTimetableReal();
+        }
+    };
+
+    window.populateAdminLecturersDropdown = window.populateAdminLecturersDropdown || function() {
+        if (typeof window.populateAdminLecturersDropdownReal === 'function') {
+            return window.populateAdminLecturersDropdownReal();
+        }
+    };
 })();

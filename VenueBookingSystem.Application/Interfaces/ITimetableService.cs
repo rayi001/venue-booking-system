@@ -14,5 +14,12 @@ namespace VenueBookingSystem.Application.Interfaces
         Task<List<TimetableEntryDto>> GetTimetableForVenueAsync(Guid venueId);
         Task<List<TimetableEntryDto>> GetAllTimetableEntriesAsync();
         Task<TimetableExportResultDto> ExportTimetableAsync(string format, Guid? venueId = null);
+
+        Task<TimetableImportRequestDto> SubmitTimetableImportRequestDocumentAsync(Stream? stream, string fileName, Guid lecturerId);
+        Task<TimetableImportRequestDto> SubmitTimetableImportRequestOriginalAsync(Guid lecturerId);
+        Task<List<TimetableImportRequestDto>> GetLecturerImportRequestsAsync(Guid lecturerId);
+        Task<List<TimetableImportRequestDto>> GetAllImportRequestsAsync();
+        Task<UploadTimetableResultDto> ApproveImportRequestAsync(Guid requestId, Guid adminId);
+        Task<bool> RejectImportRequestAsync(Guid requestId, Guid adminId, string? notes);
     }
 }

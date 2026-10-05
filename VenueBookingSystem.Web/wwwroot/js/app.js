@@ -30,7 +30,7 @@
     // Safe JSON Response Parser Helper
     async function parseJsonResponse(res) {
         if (res.status === 401 && state.token) {
-            handleAutoLogout('Your 5-minute server authentication token has expired.');
+            handleAutoLogout('Your 10-minute server authentication token has expired.');
         }
         const text = await res.text();
         try {
@@ -221,8 +221,8 @@
     }
 
     // Authorization Headers Helper
-    function getAuthHeaders() {
-        const headers = { 'Content-Type': 'application/json' };
+    function getAuthHeaders(omitContentType = false) {
+        const headers = omitContentType ? {} : { 'Content-Type': 'application/json' };
         if (state.token) {
             headers['Authorization'] = `Bearer ${state.token}`;
         }
@@ -395,7 +395,7 @@
             localStorage.setItem('ais_session_start', Date.now().toString());
 
             const fn = state.user.firstName || 'User';
-            showToast(`Welcome back, ${fn}! (5-minute session started)`, 'success');
+            showToast(`Welcome back, ${fn}! (10-minute session started)`, 'success');
             closeModal('login-modal');
             initAuthUI();
 
@@ -634,18 +634,18 @@
             }
 
             const elapsedSec = Math.floor((Date.now() - sessionStart) / 1000);
-            const remainingSec = Math.max(0, 300 - elapsedSec); // 5 minutes = 300s
+            const remainingSec = Math.max(0, 600 - elapsedSec); // 10 minutes = 600s
 
             if (remainingSec <= 60 && remainingSec > 0) {
                 if (!sessionWarned) {
                     sessionWarned = true;
-                    showToast('⚠️ Auto-logout warning: Your 5-minute session will expire in 60 seconds.', 'error');
+                    showToast('⚠️ Auto-logout warning: Your 10-minute session will expire in 60 seconds.', 'error');
                 }
             }
 
             if (remainingSec <= 0) {
                 stopSessionTimer();
-                handleAutoLogout('Your 5-minute login session has expired.');
+                handleAutoLogout('Your 10-minute login session has expired.');
             }
         }, 1000);
     }
@@ -1329,6 +1329,8 @@ async function loadVenues() {
             return;
         }
 
+        loadMyImportRequests();
+
         try {
             const res = await fetch(`${API_BASE}/Booking/my-bookings`, {
                 headers: getAuthHeaders()
@@ -1348,8 +1350,14 @@ async function loadVenues() {
             const tbody = document.getElementById('my-bookings-tbody');
             if (!tbody) return;
 
+            const isAdmin = state.user && (state.user.roleName === 'Administrator' || state.user.role === 'Administrator' || state.user.RoleName === 'Administrator');
+            const actionTh = document.getElementById('my-bookings-action-th');
+            if (actionTh) {
+                actionTh.style.display = isAdmin ? '' : 'none';
+            }
+
             if (bookings.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No reservation records found for your account.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 6}" style="text-align: center; color: var(--text-muted); padding: 2rem;">No reservation records found for your account.</td></tr>`;
                 return;
             }
 
@@ -1358,6 +1366,21 @@ async function loadVenues() {
                 const start = new Date(b.startTime);
                 const hoursUntil = (start - now) / (1000 * 60 * 60);
                 const isUpcoming24h = b.status === 'Confirmed' && hoursUntil > 0 && hoursUntil <= 24;
+
+                const actionTdHtml = isAdmin ? `
+                <td>
+                    ${(b.status === 'Confirmed' || b.status === 'Pending') ? `
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <div style="display: flex; gap: 4px;">
+                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">✏️ Edit</button>
+                                <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="cancelBooking('${b.id}')">❌ Cancel</button>
+                            </div>
+                            ${b.status === 'Confirmed' ? `
+                                <button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; background: #4f46e5; display: flex; align-items: center; justify-content: center; gap: 4px;" onclick="triggerBookingReminder('${b.id}')">📩 Send 24h Reminder</button>
+                            ` : ''}
+                        </div>
+                    ` : '-'}
+                </td>` : '';
 
                 return `
             <tr ${isUpcoming24h ? 'style="background-color: rgba(79, 70, 229, 0.06);"' : ''}>
@@ -1373,19 +1396,7 @@ async function loadVenues() {
                     ${getBadgeHtml(b.status)}
                     ${b.isReminderSent ? `<br><span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">✅ Reminder Sent</span>` : ''}
                 </td>
-                <td>
-                    ${(b.status === 'Confirmed' || b.status === 'Pending') ? `
-                        <div style="display: flex; flex-direction: column; gap: 4px;">
-                            <div style="display: flex; gap: 4px;">
-                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">✏️ Edit</button>
-                                <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="cancelBooking('${b.id}')">❌ Cancel</button>
-                            </div>
-                            ${b.status === 'Confirmed' ? `
-                                <button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; background: #4f46e5; display: flex; align-items: center; justify-content: center; gap: 4px;" onclick="triggerBookingReminder('${b.id}')">📩 Send 24h Reminder</button>
-                            ` : ''}
-                        </div>
-                    ` : '-'}
-                </td>
+                ${actionTdHtml}
             </tr>
             `;
             }).join('');
@@ -1536,6 +1547,7 @@ function getBadgeHtml(status) {
         loadAdminRoomsTable();
         loadAuditLogs();
         loadUtilizationReport();
+        populateAdminLecturersDropdown();
     }
 
     async function loadDocumentTypes() {
@@ -2618,7 +2630,7 @@ function refreshDailyVenueAvailabilityCache() {
 
 async function importTimetableDocument() {
     if (!state.token) {
-        showToast('Please sign in as a lecturer to import timetable documents.', 'warning');
+        showToast('Please sign in to submit timetable import requests.', 'warning');
         openModal('login-modal');
         return;
     }
@@ -2634,8 +2646,8 @@ async function importTimetableDocument() {
     formData.append('file', file);
 
     try {
-        showToast('Uploading and parsing timetable document...', 'info');
-        const res = await fetch(`${API_BASE}/Timetable/import-document`, {
+        showToast('Submitting timetable import request to Administrator...', 'info');
+        const res = await fetch(`${API_BASE}/Timetable/request-import-document`, {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${state.token}`
@@ -2645,36 +2657,31 @@ async function importTimetableDocument() {
 
         const data = await parseJsonResponse(res);
         if (!res.ok) {
-            throw new Error(data.message || 'Failed to import timetable document.');
+            throw new Error(data.message || 'Failed to submit timetable import request.');
         }
 
         closeModal('import-timetable-modal');
         fileInput.value = '';
-        showToast(`✅ Successfully imported ${data.importedRows} class entries and created ${data.generatedBookings} weekly room reservations for Semester 3 2026!`, 'success', 6000);
+        showToast(`✅ Timetable import request for '${escapeHtml(file.name)}' submitted! Status: Admin Access Pending.`, 'success', 6000);
 
-        if (typeof loadMyBookings === 'function') {
-            await loadMyBookings();
-        }
-        if (typeof loadExportTabPreview === 'function') {
-            await loadExportTabPreview();
-        }
+        await loadMyImportRequests();
     } catch (err) {
-        console.error('Error importing timetable document:', err);
-        showToast(err.message || 'Error uploading timetable document.', 'error');
+        console.error('Error submitting timetable import request:', err);
+        showToast(err.message || 'Error submitting timetable import request.', 'error');
     }
 }
 window.importTimetableDocument = importTimetableDocument;
 
-async function importOriginalSemesterTimetable() {
+async function requestOriginalSemesterTimetable() {
     if (!state.token) {
-        showToast('Please sign in as a lecturer to import the original semester timetable.', 'warning');
+        showToast('Please sign in to submit timetable import requests.', 'warning');
         openModal('login-modal');
         return;
     }
 
     try {
-        showToast('Importing original Semester 3 2026 Timetable & generating room bookings...', 'info');
-        const res = await fetch(`${API_BASE}/Timetable/import-original-semester`, {
+        showToast('Submitting Semester 3 timetable import request for Admin approval...', 'info');
+        const res = await fetch(`${API_BASE}/Timetable/request-import-original`, {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${state.token}`,
@@ -2684,23 +2691,273 @@ async function importOriginalSemesterTimetable() {
 
         const data = await parseJsonResponse(res);
         if (!res.ok) {
-            throw new Error(data.message || 'Failed to import original semester timetable.');
+            throw new Error(data.message || 'Failed to submit timetable import request.');
         }
 
-        showToast(`🎉 Imported original ITP Semester 3 Timetable! Parsed ${data.importedRows} classes and auto-generated ${data.generatedBookings} weekly venue bookings under your account.`, 'success', 7000);
+        showToast(`🎉 Submitted request for Semester 3 2026 Timetable! Status: Admin Access Pending.`, 'success', 6000);
 
-        if (typeof loadMyBookings === 'function') {
-            await loadMyBookings();
-        }
-        if (typeof loadExportTabPreview === 'function') {
-            await loadExportTabPreview();
-        }
+        await loadMyImportRequests();
     } catch (err) {
-        console.error('Error importing original semester timetable:', err);
-        showToast(err.message || 'Error importing semester timetable.', 'error');
+        console.error('Error submitting original semester timetable request:', err);
+        showToast(err.message || 'Error submitting timetable request.', 'error');
     }
 }
-window.importOriginalSemesterTimetable = importOriginalSemesterTimetable;
+window.requestOriginalSemesterTimetable = requestOriginalSemesterTimetable;
+window.importOriginalSemesterTimetable = requestOriginalSemesterTimetable;
+
+async function loadMyImportRequests() {
+    if (!state.token) return;
+    const tbody = document.getElementById('my-import-requests-tbody');
+    const countBadge = document.getElementById('my-import-requests-count');
+    if (!tbody) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/Timetable/my-requests`, {
+            headers: getAuthHeaders()
+        });
+
+        if (!res.ok) return;
+        const requests = await parseJsonResponse(res);
+        if (!Array.isArray(requests)) return;
+
+        if (countBadge) countBadge.innerText = `${requests.length} Requests`;
+
+        if (requests.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.2rem;">No timetable import requests submitted yet.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = requests.map(r => {
+            let statusBadge = '';
+            if (r.status === 'Pending') {
+                statusBadge = `<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">⏳ Admin Access Pending</span>`;
+            } else if (r.status === 'Approved') {
+                statusBadge = `<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">✅ Approved (${r.importedRows} entries, ${r.generatedBookings} bookings)</span>`;
+            } else {
+                statusBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">❌ Rejected / Not Accepted</span>`;
+            }
+
+            return `
+                <tr>
+                    <td style="white-space: nowrap; font-size: 0.85rem;">${formatDateTime(r.requestedAt)}</td>
+                    <td><strong>${escapeHtml(r.fileName)}</strong></td>
+                    <td style="font-size: 0.82rem; color: var(--text-muted);">${escapeHtml(r.requestType)}</td>
+                    <td>${statusBadge}</td>
+                    <td style="font-size: 0.82rem; color: var(--text-muted);">${escapeHtml(r.adminNotes || (r.processedByAdminName ? `Processed by Admin: ${r.processedByAdminName}` : 'Awaiting Admin Review'))}</td>
+                </tr>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('Error loading my import requests:', err);
+    }
+}
+window.loadMyImportRequests = loadMyImportRequests;
+
+async function loadAdminImportRequests() {
+    if (!state.token) return;
+    const tbody = document.getElementById('admin-import-requests-tbody');
+    const countBadge = document.getElementById('admin-pending-import-count');
+    if (!tbody) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/Timetable/admin/requests`, {
+            headers: getAuthHeaders()
+        });
+
+        if (!res.ok) return;
+        const requests = await parseJsonResponse(res);
+        if (!Array.isArray(requests)) return;
+
+        const pendingCount = requests.filter(r => r.status === 'Pending').length;
+        if (countBadge) countBadge.innerText = `${pendingCount} Pending`;
+
+        if (requests.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No timetable import requests found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = requests.map(r => {
+            let statusBadge = '';
+            if (r.status === 'Pending') {
+                statusBadge = `<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">⏳ Pending Review</span>`;
+            } else if (r.status === 'Approved') {
+                statusBadge = `<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">✅ Approved & Executed</span>`;
+            } else {
+                statusBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">❌ Rejected</span>`;
+            }
+
+            let actionsHtml = '';
+            if (r.status === 'Pending') {
+                actionsHtml = `
+                    <div style="display: flex; gap: 6px;">
+                        <button class="btn-primary" style="padding: 4px 10px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;" onclick="approveImportRequest('${r.id}')">✅ Confirm & Approve</button>
+                        <button class="btn-danger" style="padding: 4px 10px; font-size: 0.78rem;" onclick="rejectImportRequest('${r.id}')">❌ Reject</button>
+                    </div>
+                `;
+            } else {
+                actionsHtml = `<span style="font-size: 0.8rem; color: var(--text-muted);">${r.processedByAdminName ? `By ${escapeHtml(r.processedByAdminName)}` : 'Completed'}</span>`;
+            }
+
+            return `
+                <tr>
+                    <td style="white-space: nowrap; font-size: 0.85rem;">${formatDateTime(r.requestedAt)}</td>
+                    <td><strong>${escapeHtml(r.lecturerName)}</strong> <div style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(r.lecturerEmail)}</div></td>
+                    <td><strong>${escapeHtml(r.fileName)}</strong> <span style="font-size: 0.75rem; color: var(--text-muted);">(${escapeHtml(r.requestType)})</span></td>
+                    <td>${statusBadge}</td>
+                    <td>${actionsHtml}</td>
+                </tr>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('Error loading admin import requests:', err);
+    }
+}
+window.loadAdminImportRequests = loadAdminImportRequests;
+
+async function approveImportRequest(id) {
+    if (!confirm('Are you sure you want to approve this timetable import request? This will parse the schedule and auto-generate weekly room reservations for the lecturer.')) return;
+
+    try {
+        showToast('Approving request and generating room reservations...', 'info');
+        const res = await fetch(`${API_BASE}/Timetable/admin/requests/${id}/approve`, {
+            method: 'POST',
+            headers: getAuthHeaders()
+        });
+
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Failed to approve import request.');
+
+        showToast(`🎉 Timetable import request approved! Imported ${data.importedRows} classes & generated ${data.generatedBookings} room bookings.`, 'success', 6000);
+
+        await loadAdminImportRequests();
+        if (typeof loadAllBookingsAdmin === 'function') await loadAllBookingsAdmin();
+    } catch (err) {
+        showToast(err.message || 'Error approving request.', 'error');
+    }
+}
+window.approveImportRequest = approveImportRequest;
+
+async function rejectImportRequest(id) {
+    const notes = prompt('Please enter an optional reason for rejecting this timetable import request:', 'Request not accepted by Administrator.');
+    if (notes === null) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/Timetable/admin/requests/${id}/reject`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ notes: notes })
+        });
+
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Failed to reject import request.');
+
+        showToast('Import request rejected.', 'info');
+        await loadAdminImportRequests();
+    } catch (err) {
+        showToast(err.message || 'Error rejecting request.', 'error');
+    }
+}
+window.rejectImportRequest = rejectImportRequest;
+
+async function populateAdminLecturersDropdown() {
+    const select = document.getElementById('admin-timetable-lecturer-select');
+    if (!select) return;
+
+    let defaultOptionHtml = '<option value="">All Registered Lecturers (Master System Import)</option>';
+
+    try {
+        const res = await fetch(`${API_BASE}/user`, { headers: getAuthHeaders() });
+        if (!res.ok) {
+            select.innerHTML = defaultOptionHtml;
+            return;
+        }
+        const rawUsers = await parseJsonResponse(res);
+        const users = Array.isArray(rawUsers) ? rawUsers : (rawUsers.items || rawUsers.data || rawUsers.value || []);
+
+        if (!Array.isArray(users) || users.length === 0) {
+            select.innerHTML = defaultOptionHtml;
+            return;
+        }
+
+        const lecturers = users.filter(u => u.role?.name === 'Lecturer' || u.roleId === 2 || !u.role || u.role?.name === 'Administrator');
+        
+        let html = defaultOptionHtml;
+        html += (lecturers.length > 0 ? lecturers : users).map(u => 
+            `<option value="${u.id}">${escapeHtml(u.firstName || '')} ${escapeHtml(u.lastName || '')} (${escapeHtml(u.email || '')})</option>`
+        ).join('');
+        
+        select.innerHTML = html;
+    } catch (err) {
+        console.error('Error loading registered lecturers for dropdown:', err);
+        select.innerHTML = defaultOptionHtml;
+    }
+}
+window.populateAdminLecturersDropdown = populateAdminLecturersDropdown;
+window.populateAdminLecturersDropdownReal = populateAdminLecturersDropdown;
+
+async function adminImportTimetableDocument() {
+    const lecturerId = document.getElementById('admin-timetable-lecturer-select')?.value;
+    const fileInput = document.getElementById('admin-timetable-file-input');
+
+    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+        showToast('Please select a timetable file (.pdf, .docx, .doc, .csv, .txt).', 'warning');
+        return;
+    }
+
+    const file = fileInput.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+    if (lecturerId) formData.append('lecturerId', lecturerId);
+
+    try {
+        showToast(`Importing timetable document '${file.name}' into system...`, 'info');
+        const res = await fetch(`${API_BASE}/Timetable/admin/import-document`, {
+            method: 'POST',
+            headers: getAuthHeaders(true),
+            body: formData
+        });
+
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Failed to import timetable document.');
+
+        showToast(`🎉 Timetable document imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room reservations. All lectures now display in My Booking Reservations.`, 'success', 6000);
+        fileInput.value = '';
+        if (typeof loadAllBookingsAdmin === 'function') await loadAllBookingsAdmin();
+        if (typeof loadMyBookings === 'function') await loadMyBookings();
+    } catch (err) {
+        showToast(err.message || 'Error importing timetable document.', 'error');
+    }
+}
+window.adminImportTimetableDocument = adminImportTimetableDocument;
+window.adminImportTimetableDocumentReal = adminImportTimetableDocument;
+window.adminUploadTimetableDocument = adminImportTimetableDocument;
+window.adminUploadTimetableDocumentReal = adminImportTimetableDocument;
+
+async function adminImportOriginalTimetable() {
+    const lecturerId = document.getElementById('admin-timetable-lecturer-select')?.value;
+
+    if (!confirm('Import the 45-class Semester 3 timetable and auto-generate weekly room reservations for all lectures across the system?')) return;
+
+    try {
+        showToast('Importing Semester 3 Master Timetable & generating room reservations...', 'info');
+        const res = await fetch(`${API_BASE}/Timetable/admin/import-original`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ lecturerId: lecturerId || null })
+        });
+
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Failed to import Semester 3 timetable.');
+
+        showToast(`🎉 Semester 3 Master Timetable imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room bookings. All lectures now display in My Booking Reservations.`, 'success', 6000);
+        if (typeof loadAllBookingsAdmin === 'function') await loadAllBookingsAdmin();
+        if (typeof loadMyBookings === 'function') await loadMyBookings();
+    } catch (err) {
+        showToast(err.message || 'Error importing Semester 3 timetable.', 'error');
+    }
+}
+window.adminImportOriginalTimetable = adminImportOriginalTimetable;
+window.adminImportOriginalTimetableReal = adminImportOriginalTimetable;
 
 // Global Window Exports
 window.submitBooking = confirmBooking;
@@ -2721,7 +2978,14 @@ window.switchTab = switchTab;
 window.loadMyBookings = loadMyBookings;
 window.loadAdminDashboard = loadAdminDashboard;
 window.loadAllBookingsAdmin = loadAllBookingsAdmin;
-window.importTimetableDocument = importTimetableDocument;
-window.importOriginalSemesterTimetable = importOriginalSemesterTimetable;
+window.populateAdminLecturersDropdown = populateAdminLecturersDropdown;
+window.populateAdminLecturersDropdownReal = populateAdminLecturersDropdown;
+window.adminImportTimetableDocument = adminImportTimetableDocument;
+window.adminImportTimetableDocumentReal = adminImportTimetableDocument;
+window.adminUploadTimetableDocument = adminImportTimetableDocument;
+window.adminUploadTimetableDocumentReal = adminImportTimetableDocument;
+window.adminImportOriginalTimetable = adminImportOriginalTimetable;
+window.adminImportOriginalTimetableReal = adminImportOriginalTimetable;
+
 
 

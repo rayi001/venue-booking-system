@@ -42,6 +42,8 @@ namespace VenueBookingSystem.Infrastructure.Data
 
         public DbSet<DocumentType> DocumentTypes => Set<DocumentType>();
 
+        public DbSet<TimetableImportRequest> TimetableImportRequests => Set<TimetableImportRequest>();
+
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)
         {

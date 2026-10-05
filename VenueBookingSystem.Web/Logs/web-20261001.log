@@ -6,3 +6,4 @@
 [2026-10-01 14:10:42.935 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 48.8691 ms
 [2026-10-01 14:21:40.243 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
 [2026-10-01 14:31:45.624 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-01 16:05:16.591 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 379.5891 ms

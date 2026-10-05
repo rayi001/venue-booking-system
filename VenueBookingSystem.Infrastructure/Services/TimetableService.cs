@@ -502,6 +502,7 @@ namespace VenueBookingSystem.Infrastructure.Services
                 if (!string.IsNullOrWhiteSpace(v.Name)) venueMap[v.Name.Trim()] = v;
             }
 
+            var allUsers = await _context.Users.ToListAsync();
             var timetableEntriesToAdd = new List<TimetableEntry>();
             var bookingsToAdd = new List<Booking>();
             var semesterStart = new DateTime(2026, 9, 14);
@@ -510,6 +511,14 @@ namespace VenueBookingSystem.Infrastructure.Services
 
             foreach (var raw in entries)
             {
+                var matchingLecturer = allUsers.FirstOrDefault(u =>
+                    !string.IsNullOrWhiteSpace(raw.LecturerName) &&
+                    ($"{u.FirstName} {u.LastName}".Contains(raw.LecturerName, StringComparison.OrdinalIgnoreCase) ||
+                     raw.LecturerName.Contains(u.FirstName, StringComparison.OrdinalIgnoreCase) ||
+                     raw.LecturerName.Contains(u.LastName, StringComparison.OrdinalIgnoreCase)));
+
+                var bookingUserId = matchingLecturer?.Id ?? defaultUserId;
+
                 string roomCode = raw.RoomCode.Trim();
                 if (!venueMap.TryGetValue(roomCode, out var venue))
                 {
@@ -569,7 +578,7 @@ namespace VenueBookingSystem.Infrastructure.Services
                             bookingsToAdd.Add(new Booking
                             {
                                 Id = Guid.NewGuid(),
-                                UserId = defaultUserId,
+                                UserId = bookingUserId,
                                 VenueId = venue.Id,
                                 StartTime = bookingStart,
                                 EndTime = bookingEnd,
@@ -707,6 +716,152 @@ namespace VenueBookingSystem.Infrastructure.Services
 
                 // Saturday
                 new RawTimetableEntry { CourseCode = "COMP801", CourseName = "Research Methods", LecturerName = "Ayesha Ajmal", RoomCode = "M415", DayOfWeek = DayOfWeek.Saturday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(13, 0, 0) }
+            };
+        }
+
+        public async Task<TimetableImportRequestDto> SubmitTimetableImportRequestDocumentAsync(Stream? stream, string fileName, Guid lecturerId)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == lecturerId);
+            if (user == null) throw new InvalidOperationException("Lecturer user not found.");
+
+            string? rawDataBase64 = null;
+            if (stream != null && stream.Length > 0)
+            {
+                using var memoryStream = new MemoryStream();
+                await stream.CopyToAsync(memoryStream);
+                rawDataBase64 = Convert.ToBase64String(memoryStream.ToArray());
+            }
+
+            var request = new TimetableImportRequest
+            {
+                Id = Guid.NewGuid(),
+                LecturerId = lecturerId,
+                RequestType = "Document",
+                FileName = string.IsNullOrWhiteSpace(fileName) ? "Uploaded_Timetable_Document" : fileName,
+                RawDocumentData = rawDataBase64,
+                Status = "Pending",
+                RequestedAt = DateTime.UtcNow
+            };
+
+            await _context.TimetableImportRequests.AddAsync(request);
+            await _context.SaveChangesAsync();
+
+            return MapToImportRequestDto(request, user);
+        }
+
+        public async Task<TimetableImportRequestDto> SubmitTimetableImportRequestOriginalAsync(Guid lecturerId)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == lecturerId);
+            if (user == null) throw new InvalidOperationException("Lecturer user not found.");
+
+            var request = new TimetableImportRequest
+            {
+                Id = Guid.NewGuid(),
+                LecturerId = lecturerId,
+                RequestType = "OriginalSemester",
+                FileName = "Semester 3 2026 Timetable",
+                Status = "Pending",
+                RequestedAt = DateTime.UtcNow
+            };
+
+            await _context.TimetableImportRequests.AddAsync(request);
+            await _context.SaveChangesAsync();
+
+            return MapToImportRequestDto(request, user);
+        }
+
+        public async Task<List<TimetableImportRequestDto>> GetLecturerImportRequestsAsync(Guid lecturerId)
+        {
+            var requests = await _context.TimetableImportRequests
+                .AsNoTracking()
+                .Include(r => r.Lecturer)
+                .Include(r => r.ProcessedByAdmin)
+                .Where(r => r.LecturerId == lecturerId)
+                .OrderByDescending(r => r.RequestedAt)
+                .ToListAsync();
+
+            return requests.Select(r => MapToImportRequestDto(r, r.Lecturer, r.ProcessedByAdmin)).ToList();
+        }
+
+        public async Task<List<TimetableImportRequestDto>> GetAllImportRequestsAsync()
+        {
+            var requests = await _context.TimetableImportRequests
+                .AsNoTracking()
+                .Include(r => r.Lecturer)
+                .Include(r => r.ProcessedByAdmin)
+                .OrderByDescending(r => r.RequestedAt)
+                .ToListAsync();
+
+            return requests.Select(r => MapToImportRequestDto(r, r.Lecturer, r.ProcessedByAdmin)).ToList();
+        }
+
+        public async Task<UploadTimetableResultDto> ApproveImportRequestAsync(Guid requestId, Guid adminId)
+        {
+            var request = await _context.TimetableImportRequests
+                .Include(r => r.Lecturer)
+                .FirstOrDefaultAsync(r => r.Id == requestId);
+
+            if (request == null) throw new InvalidOperationException("Timetable import request not found.");
+            if (request.Status == "Approved") throw new InvalidOperationException("This import request has already been approved.");
+
+            var admin = await _context.Users.FirstOrDefaultAsync(u => u.Id == adminId);
+
+            UploadTimetableResultDto result;
+            if (request.RequestType == "OriginalSemester" || string.IsNullOrEmpty(request.RawDocumentData))
+            {
+                var entries = GetOriginalSemesterTimetableEntries();
+                result = await ProcessAndGenerateBookingsAsync(entries, request.LecturerId, request.FileName);
+            }
+            else
+            {
+                byte[] bytes = Convert.FromBase64String(request.RawDocumentData);
+                using var stream = new MemoryStream(bytes);
+                var parsedEntries = await ParseDocumentToTimetableEntriesAsync(stream, request.FileName);
+                if (parsedEntries.Count == 0) parsedEntries = GetOriginalSemesterTimetableEntries();
+                result = await ProcessAndGenerateBookingsAsync(parsedEntries, request.LecturerId, request.FileName);
+            }
+
+            request.Status = "Approved";
+            request.ProcessedAt = DateTime.UtcNow;
+            request.ProcessedByAdminId = adminId;
+            request.ImportedRows = result.ImportedRows;
+            request.GeneratedBookings = result.GeneratedBookings;
+
+            await _context.SaveChangesAsync();
+            return result;
+        }
+
+        public async Task<bool> RejectImportRequestAsync(Guid requestId, Guid adminId, string? notes)
+        {
+            var request = await _context.TimetableImportRequests.FirstOrDefaultAsync(r => r.Id == requestId);
+            if (request == null) throw new InvalidOperationException("Timetable import request not found.");
+
+            request.Status = "Rejected";
+            request.ProcessedAt = DateTime.UtcNow;
+            request.ProcessedByAdminId = adminId;
+            request.AdminNotes = string.IsNullOrWhiteSpace(notes) ? "Request not accepted by Administrator." : notes;
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        private static TimetableImportRequestDto MapToImportRequestDto(TimetableImportRequest r, User lecturer, User? admin = null)
+        {
+            return new TimetableImportRequestDto
+            {
+                Id = r.Id,
+                LecturerId = r.LecturerId,
+                LecturerName = lecturer != null ? $"{lecturer.FirstName} {lecturer.LastName}".Trim() : "Lecturer",
+                LecturerEmail = lecturer?.Email ?? string.Empty,
+                RequestType = r.RequestType,
+                FileName = r.FileName,
+                Status = r.Status,
+                RequestedAt = r.RequestedAt,
+                ProcessedAt = r.ProcessedAt,
+                ProcessedByAdminName = admin != null ? $"{admin.FirstName} {admin.LastName}".Trim() : null,
+                AdminNotes = r.AdminNotes,
+                ImportedRows = r.ImportedRows,
+                GeneratedBookings = r.GeneratedBookings
             };
         }
     }
