@@ -181,6 +181,7 @@
                         <button class="btn-outline" style="font-size: 0.82rem; padding: 6px 12px; display: flex; align-items: center; gap: 6px; border-color: #4f46e5; color: #6366f1; height: 36px;" onclick="triggerBatchReminders()">⏰ Scan 24h Reminders</button>
                     </div>
                 </div>
+
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
@@ -305,6 +306,35 @@
                             </thead>
                             <tbody id="admin-users-tbody"></tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- Admin Add/Import Timetable Card with Registered Lecturer Dropdown -->
+                <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(99, 102, 241, 0.3); padding: 1.5rem; border-radius: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.8rem; margin-bottom: 1.2rem;">
+                        <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+                            📅 Admin Timetable Import & Room Allocation
+                        </h3>
+                        <span class="brand-badge" style="background: rgba(99, 102, 241, 0.2); color: #818cf8; font-size: 0.78rem;">Admin Only</span>
+                    </div>
+                    
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem; line-height: 1.5;">
+                        Select a registered lecturer from the system below to import and auto-allocate their 12-week weekly room reservations for the entire semester.
+                    </p>
+
+                    <div style="margin-bottom: 1.2rem;">
+                        <label class="form-label" style="font-weight: 600; margin-bottom: 0.4rem; display: block; color: var(--text-main);">Select Registered Lecturer:</label>
+                        <select id="admin-timetable-lecturer-select" class="form-input" style="width: 100%; padding: 10px 14px; background: rgba(15,23,42,0.8); color: #fff; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem;">
+                            <option value="">Loading registered lecturers...</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: rgba(15, 23, 42, 0.5); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="flex: 1; min-width: 260px; display: flex; gap: 8px;">
+                            <input type="file" id="admin-timetable-file-input" class="form-input" accept=".csv,.pdf,.docx,.doc,.txt" style="font-size: 0.85rem; padding: 8px 12px;">
+                            <button class="btn-primary" style="white-space: nowrap; padding: 8px 16px; font-size: 0.88rem;" onclick="adminImportTimetableDocument()">📥 Import File</button>
+                        </div>
+                        <button class="btn-secondary" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none; font-weight: 600; padding: 9px 18px; font-size: 0.88rem; white-space: nowrap;" onclick="adminImportOriginalTimetable()">⚡ Import Semester 3 Timetable</button>
                     </div>
                 </div>
 
@@ -708,9 +738,9 @@
     <div id="autologout-modal" class="modal-overlay">
         <div class="modal-card" style="max-width: 460px; text-align: center; border: 2px solid var(--accent-warning); background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px);">
             <div style="font-size: 3.5rem; margin-bottom: 0.5rem; animation: pulse-warn 1s infinite alternate;">🔒</div>
-            <h3 class="modal-title" style="color: #fbbf24; margin-bottom: 0.8rem; font-size: 1.4rem;">Session Expired (5-Min Auto Logout)</h3>
+            <h3 class="modal-title" style="color: #fbbf24; margin-bottom: 0.8rem; font-size: 1.4rem;">Session Expired (10-Min Auto Logout)</h3>
             <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.5;">
-                You have been <strong>automatically logged out</strong> because your <strong>5-minute security session limit</strong> has ended.
+                You have been <strong>automatically logged out</strong> because your <strong>10-minute security session limit</strong> has ended.
             </p>
             <button class="btn-primary" style="width: 100%; font-size: 1rem; padding: 12px; font-weight: 700;" onclick="closeModal('autologout-modal'); fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">
                 🔑 Log In Again
@@ -798,35 +828,35 @@
         </div>
     </div>
 
-    <!-- MODAL: Lecturer Timetable Document Import -->
+    <!-- MODAL: Lecturer Timetable Document Import Request -->
     <div id="import-timetable-modal" class="modal-overlay">
         <div class="modal-card" style="max-width: 550px;">
             <div class="modal-header">
-                <h3 class="modal-title">📥 Lecturer Timetable Document Import</h3>
+                <h3 class="modal-title">📥 Request Timetable Document Import</h3>
                 <button class="close-btn" onclick="closeModal('import-timetable-modal')">&times;</button>
             </div>
             
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem; line-height: 1.5;">
-                Upload your lecture schedule document (PDF, DOCX, DOC, CSV, TXT) or import the complete <strong>Semester 3 2026 Timetable</strong>. The system will automatically detect class times, room numbers, create missing venues, and book your room reservations for the entire semester.
-            </p>
-
-        <form onsubmit="event.preventDefault(); window.importTimetableDocument();">
-            <div class="form-group" style="margin-bottom: 1.2rem;">
-                <label class="form-label">Select Timetable File (.pdf, .docx, .doc, .csv, .txt)</label>
-                <input type="file" id="lecturer-timetable-file-input" class="form-input" accept=".pdf,.docx,.doc,.csv,.txt" required>
+            <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 8px; padding: 12px; margin-bottom: 1.2rem; font-size: 0.88rem; line-height: 1.5; color: var(--text-main);">
+                ℹ️ <strong>Administrator Approval Workflow:</strong> Upload your lecture schedule document (PDF, DOCX, DOC, CSV, TXT) or request the complete <strong>Semester 3 2026 Timetable</strong>. Your request will be sent to the Administrator for approval. Upon Admin confirmation, all room reservations will be automatically generated.
             </div>
-            <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 1.2rem;">
-                📤 Upload & Auto-Generate Room Bookings
-            </button>
-        </form>
 
-        <div style="border-top: 1px solid var(--border-color); padding-top: 1.2rem; text-align: center;">
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.8rem;">Or import the original 45-class ITP Semester 3 Timetable document with 1 click:</p>
-            <button type="button" class="btn-secondary" style="width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none; font-weight: 600; padding: 10px;" onclick="closeModal('import-timetable-modal'); window.importOriginalSemesterTimetable();">
-                ⚡ One-Click Import Semester 3 2026 Timetable
-            </button>
+            <form onsubmit="event.preventDefault(); window.importTimetableDocument();">
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label class="form-label">Select Timetable File (.pdf, .docx, .doc, .csv, .txt)</label>
+                    <input type="file" id="lecturer-timetable-file-input" class="form-input" accept=".pdf,.docx,.doc,.csv,.txt" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 1.2rem;">
+                    📤 Submit Timetable Request for Admin Approval
+                </button>
+            </form>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 1.2rem; text-align: center;">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.8rem;">Or request the original 45-class ITP Semester 3 Timetable document with 1 click:</p>
+                <button type="button" class="btn-secondary" style="width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none; font-weight: 600; padding: 10px;" onclick="closeModal('import-timetable-modal'); window.requestOriginalSemesterTimetable();">
+                    ⚡ Submit Request for Semester 3 2026 Timetable
+                </button>
+            </div>
         </div>
     </div>
-</div>
 </body>
 </html>

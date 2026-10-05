@@ -248,6 +248,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         public async Task<List<BookingDto>> GetAllBookingsAsync()
         {
             var bookings = await _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.User)
                 .Include(b => b.Venue)
                 .OrderByDescending(b => b.StartTime)
@@ -400,6 +401,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         public async Task<List<BookingDto>> GetPendingBookingsAsync()
         {
             var bookings = await _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.User)
                 .Include(b => b.Venue)
                 .Where(b => b.Status == "Pending")
@@ -412,6 +414,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         public async Task<BookingDto?> GetBookingByIdAsync(Guid bookingId)
         {
             var booking = await _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.User)
                 .Include(b => b.Venue)
                 .FirstOrDefaultAsync(b => b.Id == bookingId);

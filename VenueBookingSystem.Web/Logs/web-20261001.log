@@ -1,0 +1,9 @@
+[2026-10-01 10:02:55.367 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-01 14:10:38.484 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 575.8185 ms
+[2026-10-01 14:10:38.619 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 48.3396 ms
+[2026-10-01 14:10:38.657 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 81.5111 ms
+[2026-10-01 14:10:38.749 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 171.8525 ms
+[2026-10-01 14:10:42.935 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 48.8691 ms
+[2026-10-01 14:21:40.243 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-01 14:31:45.624 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-01 16:05:16.591 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 379.5891 ms
