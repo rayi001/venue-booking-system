@@ -207,11 +207,18 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<List<BookingDto>> GetUserBookingsAsync(Guid userId)
         {
+            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+            string userFullName = user != null ? $"{user.FirstName} {user.LastName}".Trim() : string.Empty;
+
             var bookings = await _context.Bookings
                 .AsNoTracking()
                 .Include(b => b.User)
                 .Include(b => b.Venue)
-                .Where(b => b.UserId == userId)
+                .Where(b => b.UserId == userId ||
+                            b.IsRecurring ||
+                            b.DocumentType == "Academic Lecture" ||
+                            !string.IsNullOrEmpty(b.RecurringGroupId) ||
+                            (userFullName != "" && b.Purpose.Contains(userFullName)))
                 .OrderByDescending(b => b.StartTime)
                 .ToListAsync();
 
