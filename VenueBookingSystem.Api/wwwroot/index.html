@@ -13,8 +13,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
-    <script src="js/config.js?v=20261005_v106"></script>
-    <script src="js/app.js?v=20261005_v106"></script>
+    <script src="js/config.js?v=20261005_v107"></script>
+    <script src="js/app.js?v=20261005_v107"></script>
 </head>
 <body>
 
@@ -176,8 +176,9 @@
             <div id="my-bookings-tab" class="tab-content">
                 <div class="section-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                     <span>My Booking Reservations</span>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button class="btn-outline" style="font-size: 0.82rem; padding: 6px 12px; display: flex; align-items: gap: 6px; border-color: #4f46e5; color: #6366f1;" onclick="triggerBatchReminders()">⏰ Scan 24h Reminders</button>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="my-bookings-search-input" placeholder="🔍 Search room, location, purpose..." oninput="filterMyBookings()" class="form-input" style="max-width: 300px; padding: 6px 12px; font-size: 0.85rem; height: 36px; border-radius: 6px;">
+                        <button class="btn-outline" style="font-size: 0.82rem; padding: 6px 12px; display: flex; align-items: center; gap: 6px; border-color: #4f46e5; color: #6366f1; height: 36px;" onclick="triggerBatchReminders()">⏰ Scan 24h Reminders</button>
                     </div>
                 </div>
 

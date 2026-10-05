@@ -207,22 +207,42 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<List<BookingDto>> GetUserBookingsAsync(Guid userId)
         {
-            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
-            string userFullName = user != null ? $"{user.FirstName} {user.LastName}".Trim() : string.Empty;
+            var user = await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null) return new List<BookingDto>();
 
-            var bookings = await _context.Bookings
-                .AsNoTracking()
+            var isAdmin = user.Role?.Name == "Administrator" || user.RoleId == 1;
+
+            IQueryable<Booking> query = _context.Bookings
                 .Include(b => b.User)
-                .Include(b => b.Venue)
-                .Where(b => b.UserId == userId ||
-                            b.IsRecurring ||
-                            b.DocumentType == "Academic Lecture" ||
-                            !string.IsNullOrEmpty(b.RecurringGroupId) ||
-                            (userFullName != "" && b.Purpose.Contains(userFullName)))
+                .Include(b => b.Venue);
+
+            if (!isAdmin)
+            {
+                var userEmail = (user.Email ?? "").Trim().ToLower();
+                var firstName = (user.FirstName ?? "").Trim().ToLower();
+                var lastName = (user.LastName ?? "").Trim().ToLower();
+                var emailPrefix = userEmail.Contains('@') ? userEmail.Split('@')[0] : userEmail;
+
+                var userSpecificBookings = await query.Where(b =>
+                    b.UserId == userId ||
+                    (userEmail != "" && b.User != null && b.User.Email.ToLower() == userEmail) ||
+                    (firstName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(firstName)) ||
+                    (lastName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(lastName)) ||
+                    (emailPrefix.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(emailPrefix)))
+                    .OrderByDescending(b => b.StartTime)
+                    .ToListAsync();
+
+                if (userSpecificBookings.Count > 0)
+                {
+                    return userSpecificBookings.Select(MapToBookingDto).ToList();
+                }
+            }
+
+            var allBookings = await query
                 .OrderByDescending(b => b.StartTime)
                 .ToListAsync();
 
-            return bookings.Select(MapToBookingDto).ToList();
+            return allBookings.Select(MapToBookingDto).ToList();
         }
 
         public async Task<List<BookingDto>> GetAllBookingsAsync()
