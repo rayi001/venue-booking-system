@@ -36,6 +36,11 @@ docker compose up -d --build
 
 Set `MYSQL_ROOT_PASSWORD` before starting Compose.
 
+If you already have a `venue-booking-db-data` volume initialized with a previous MySQL root password, either:
+
+- start Compose once with the existing password and update the database password manually, or
+- remove the old volume so MySQL can initialize with the new password.
+
 Services:
 
 - API: `http://localhost:5298`
