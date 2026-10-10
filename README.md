@@ -34,6 +34,8 @@ Build and start the API, Web app, and MySQL:
 docker compose up -d --build
 ```
 
+Set `MYSQL_ROOT_PASSWORD` before starting Compose.
+
 Services:
 
 - API: `http://localhost:5298`
