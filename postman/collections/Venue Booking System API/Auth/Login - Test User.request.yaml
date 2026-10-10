@@ -10,8 +10,8 @@ body:
   type: json
   content: |-
     {
-      "email": "{{testUserEmail}}",
-      "password": "{{testUserPassword}}"
+      "email": "{{verifiedTestUserEmail}}",
+      "password": "{{verifiedTestUserPassword}}"
     }
 scripts:
   - type: afterResponse
@@ -32,7 +32,7 @@ scripts:
           pm.expect(jsonData).to.have.property('accessToken');
           pm.expect(jsonData).to.have.property('refreshToken');
           pm.expect(jsonData).to.have.property('user');
-          pm.expect(jsonData.user.email).to.eql(pm.environment.get('testUserEmail'));
+          pm.expect(jsonData.user.email).to.eql(pm.environment.get('verifiedTestUserEmail'));
         });
 
         pm.environment.set('accessToken', jsonData.accessToken);
