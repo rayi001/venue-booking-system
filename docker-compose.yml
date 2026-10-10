@@ -1,0 +1,70 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: venue-booking-db
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: vbs01
+    ports:
+      - "3307:3306"
+    volumes:
+      - venue-booking-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: VenueBookingSystem.Api/Dockerfile
+    container_name: venue-booking-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=rootpassword;
+      ConnectionStrings__MySql: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=rootpassword;
+      FrontendSettings__ApiBaseUrl: /api
+      EmailSettings__VerificationBaseUrl: http://localhost:5298/api/emailverification/verify
+      EmailSettings__EmailVerifiedRedirectUrl: http://localhost:5000/Home/EmailVerified
+      EmailSettings__EmailVerificationFailedRedirectUrl: http://localhost:5000/Home/EmailVerificationFailed
+      EmailSettings__PasswordResetBaseUrl: http://localhost:5000/reset-password
+      JwtSettings__SecretKey: VenueBookingSystem_Development_Key_2026_Secure_123456
+      JwtSettings__Issuer: VenueBookingSystem.Api
+      JwtSettings__Audience: VenueBookingSystem.Client
+      JwtSettings__ExpiryMinutes: 5
+      JwtSettings__RefreshTokenExpiryDays: 7
+    ports:
+      - "5298:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: VenueBookingSystem.Web/Dockerfile
+    container_name: venue-booking-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ApiSettings__BaseUrl: http://api:8080/
+      FrontendSettings__ApiBaseUrl: http://localhost:5298/api
+      ConnectionStrings__DefaultConnection: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=rootpassword;
+      ConnectionStrings__MySql: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=rootpassword;
+      JwtSettings__SecretKey: VenueBookingSystem_Development_Key_2026_Secure_123456
+      JwtSettings__Issuer: VenueBookingSystem.Api
+      JwtSettings__Audience: VenueBookingSystem.Client
+      JwtSettings__ExpiryMinutes: 5
+      JwtSettings__RefreshTokenExpiryDays: 7
+    ports:
+      - "5000:8080"
+
+volumes:
+  venue-booking-db-data:

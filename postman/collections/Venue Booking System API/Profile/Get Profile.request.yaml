@@ -1,0 +1,32 @@
+$kind: http-request
+name: Get Profile
+order: 1000
+url: '{{baseUrl}}/api/profile'
+method: GET
+headers:
+  - key: Authorization
+    value: 'Bearer {{accessToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200 or 401', function () {
+        pm.expect([200, 401]).to.include(pm.response.code);
+      });
+
+      pm.test('Response time is under 2000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      const jsonData = pm.response.json();
+      if (pm.response.code === 200) {
+        pm.test('Profile response has required fields', function () {
+          pm.expect(jsonData).to.have.property('userId');
+          pm.expect(jsonData).to.have.property('email');
+          pm.expect(jsonData).to.have.property('role');
+        });
+      } else {
+        pm.test('Unauthorized response contains message', function () {
+          pm.expect(jsonData.message || jsonData).to.exist;
+        });
+      }

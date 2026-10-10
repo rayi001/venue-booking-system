@@ -1,0 +1,45 @@
+$kind: http-request
+name: Login - Test User
+order: 3000
+url: '{{baseUrl}}/api/Auth/login'
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{testUserEmail}}",
+      "password": "{{testUserPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200 or 401', function () {
+        pm.expect([200, 401]).to.include(pm.response.code);
+      });
+
+      pm.test('Response time is under 2000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      const jsonData = pm.response.json();
+
+      if (pm.response.code === 200) {
+        pm.test('Login response schema is valid', function () {
+          pm.expect(jsonData).to.have.property('accessToken');
+          pm.expect(jsonData).to.have.property('refreshToken');
+          pm.expect(jsonData).to.have.property('user');
+          pm.expect(jsonData.user.email).to.eql(pm.environment.get('testUserEmail'));
+        });
+
+        pm.environment.set('accessToken', jsonData.accessToken);
+        pm.environment.set('refreshToken', jsonData.refreshToken);
+        pm.environment.set('testUserId', jsonData.user.id);
+      } else {
+        pm.test('Unauthorized response has message', function () {
+          pm.expect(jsonData).to.have.property('message');
+        });
+      }
