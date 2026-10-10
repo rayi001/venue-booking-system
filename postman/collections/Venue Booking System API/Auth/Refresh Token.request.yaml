@@ -1,0 +1,41 @@
+$kind: http-request
+name: Refresh Token
+order: 4000
+url: '{{baseUrl}}/api/Auth/refresh'
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{refreshToken}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200 or 400 or 401', function () {
+        pm.expect([200, 400, 401]).to.include(pm.response.code);
+      });
+
+      pm.test('Response time is under 2000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      const jsonData = pm.response.json();
+
+      if (pm.response.code === 200) {
+        pm.test('Refresh response contains tokens', function () {
+          pm.expect(jsonData).to.have.property('accessToken');
+          pm.expect(jsonData).to.have.property('refreshToken');
+          pm.expect(jsonData.accessToken).to.be.a('string').and.not.empty;
+        });
+        pm.environment.set('accessToken', jsonData.accessToken);
+        pm.environment.set('refreshToken', jsonData.refreshToken);
+      } else {
+        pm.test('Error response contains message', function () {
+          pm.expect(jsonData.message || jsonData).to.exist;
+        });
+      }
