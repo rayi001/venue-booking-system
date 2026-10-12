@@ -695,3 +695,7 @@ Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving 
 [2026-10-12 17:28:37.646 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 9.3190 ms
 [2026-10-12 17:28:37.671 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 34.4617 ms
 [2026-10-12 17:28:37.699 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 60.2432 ms
+[2026-10-12 17:35:41.351 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-10-12 17:35:42.627 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-10-12 17:36:06.340 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /health responded 200 in 127.9056 ms
+[2026-10-12 17:36:16.271 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 83.2522 ms
