@@ -1,0 +1,7 @@
+$kind: collection
+name: Venue Booking System API
+description: |-
+  Automated API test suite for the Venue Booking System.
+  Covers auth, venues, bookings, users, timetable, document types,
+  features, audit logs, profile, and health endpoints.
+order: 1000

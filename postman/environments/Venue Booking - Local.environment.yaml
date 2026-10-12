@@ -1,0 +1,48 @@
+name: Venue Booking - Local
+name: Venue Booking - Local
+values:
+  - key: baseUrl
+    value: 'http://localhost:5298'
+    enabled: true
+  - key: accessToken
+    value: ''
+    enabled: true
+  - key: refreshToken
+    value: ''
+    enabled: true
+  - key: adminAccessToken
+    value: ''
+    enabled: true
+  - key: adminEmail
+    value: admin@university.edu
+    enabled: true
+  - key: adminPassword
+    value: Admin@123
+    enabled: true
+  - key: testUserEmail
+    value: testlecturer@ais.ac.nz
+    enabled: true
+  - key: testUserPassword
+    value: Lecturer@123456
+    enabled: true
+  - key: verifiedTestUserEmail
+    value: lecturer1@university.edu
+    enabled: true
+  - key: verifiedTestUserPassword
+    value: Admin@123
+    enabled: true
+  - key: testUserId
+    value: ''
+    enabled: true
+  - key: testVenueId
+    value: ''
+    enabled: true
+  - key: testBookingId
+    value: ''
+    enabled: true
+  - key: testDocumentTypeId
+    value: ''
+    enabled: true
+  - key: testFeatureId
+    value: ''
+    enabled: true

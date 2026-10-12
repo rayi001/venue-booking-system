@@ -442,6 +442,32 @@ namespace VenueBookingSystem.Application.Services
             return user;
         }
 
+        public async Task ChangePasswordAsync(
+            Guid userId,
+            string currentPassword,
+            string newPassword)
+        {
+            var user = await _userRepository.GetByIdAsync(userId);
+            if (user == null)
+                throw new Exception("User account not found.");
+
+            if (!user.IsActive)
+                throw new Exception("This account has been disabled.");
+
+            var validPassword = _passwordHasher.VerifyPassword(currentPassword, user.PasswordHash);
+            if (!validPassword)
+                throw new Exception("Current password entered is incorrect.");
+
+            if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
+                throw new Exception("New password must be at least 6 characters long.");
+
+            user.PasswordHash = _passwordHasher.HashPassword(newPassword);
+            user.PasswordChangedAt = DateTime.UtcNow;
+            user.MustChangePassword = false;
+
+            await _userRepository.UpdateAsync(user);
+        }
+
         private static DateTime NormalizeUtcTimestamp(DateTime timestamp)
         {
             var utc = timestamp.Kind == DateTimeKind.Utc

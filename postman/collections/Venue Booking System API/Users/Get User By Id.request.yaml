@@ -1,0 +1,29 @@
+$kind: http-request
+name: Get User By Id
+order: 4000
+url: '{{baseUrl}}/api/user/{{testUserId}}'
+method: GET
+headers:
+  - key: Authorization
+    value: 'Bearer {{adminAccessToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200 or 401 or 403 or 404', function () {
+        pm.expect([200, 401, 403, 404]).to.include(pm.response.code);
+      });
+      pm.test('Response time is under 3000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });
+      const jsonData = pm.response.json();
+      if (pm.response.code === 200) {
+        pm.test('User response has required fields', function () {
+          pm.expect(jsonData).to.have.property('id');
+          pm.expect(jsonData).to.have.property('email');
+        });
+      } else {
+        pm.test('Error response exists', function () {
+          pm.expect(jsonData.message || jsonData).to.exist;
+        });
+      }

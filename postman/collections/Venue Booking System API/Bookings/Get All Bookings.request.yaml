@@ -1,0 +1,33 @@
+$kind: http-request
+name: Get All Bookings
+order: 5000
+url: '{{baseUrl}}/api/Booking/all'
+method: GET
+headers:
+  - key: Authorization
+    value: 'Bearer {{adminAccessToken}}'
+queryParams:
+  - key: pageNumber
+    value: '1'
+  - key: pageSize
+    value: '20'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200 or 401 or 403', function () {
+        pm.expect([200, 401, 403]).to.include(pm.response.code);
+      });
+      pm.test('Response time is under 3000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });
+      const jsonData = pm.response.json();
+      if (pm.response.code === 200) {
+        pm.test('Admin bookings response exists', function () {
+          pm.expect(jsonData).to.exist;
+        });
+      } else {
+        pm.test('Auth error response exists', function () {
+          pm.expect(jsonData.message || jsonData).to.exist;
+        });
+      }

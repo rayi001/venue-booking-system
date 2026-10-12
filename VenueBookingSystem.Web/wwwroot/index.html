@@ -181,6 +181,7 @@
                         <button class="btn-outline" style="font-size: 0.82rem; padding: 6px 12px; display: flex; align-items: center; gap: 6px; border-color: #4f46e5; color: #6366f1; height: 36px;" onclick="triggerBatchReminders()">⏰ Scan 24h Reminders</button>
                     </div>
                 </div>
+
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
@@ -308,6 +309,35 @@
                     </div>
                 </div>
 
+                <!-- Admin Add/Import Timetable Card with Registered Lecturer Dropdown -->
+                <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid rgba(99, 102, 241, 0.3); padding: 1.5rem; border-radius: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.8rem; margin-bottom: 1.2rem;">
+                        <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+                            📅 Admin Timetable Import & Room Allocation
+                        </h3>
+                        <span class="brand-badge" style="background: rgba(99, 102, 241, 0.2); color: #818cf8; font-size: 0.78rem;">Admin Only</span>
+                    </div>
+                    
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem; line-height: 1.5;">
+                        Select a registered lecturer from the system below to import and auto-allocate their 12-week weekly room reservations for the entire semester.
+                    </p>
+
+                    <div style="margin-bottom: 1.2rem;">
+                        <label class="form-label" style="font-weight: 600; margin-bottom: 0.4rem; display: block; color: var(--text-main);">Select Registered Lecturer:</label>
+                        <select id="admin-timetable-lecturer-select" class="form-input" style="width: 100%; padding: 10px 14px; background: rgba(15,23,42,0.8); color: #fff; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem;">
+                            <option value="">Loading registered lecturers...</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: rgba(15, 23, 42, 0.5); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div style="flex: 1; min-width: 260px; display: flex; gap: 8px;">
+                            <input type="file" id="admin-timetable-file-input" class="form-input" accept=".csv,.pdf,.docx,.doc,.txt" style="font-size: 0.85rem; padding: 8px 12px;">
+                            <button class="btn-primary" style="white-space: nowrap; padding: 8px 16px; font-size: 0.88rem;" onclick="adminImportTimetableDocument()">📥 Import File</button>
+                        </div>
+                        <button class="btn-secondary" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none; font-weight: 600; padding: 9px 18px; font-size: 0.88rem; white-space: nowrap;" onclick="adminImportOriginalTimetable()">⚡ Import Semester 3 Timetable</button>
+                    </div>
+                </div>
+
                 <!-- All System Bookings -->
                 <div class="filter-card" style="margin-bottom: 2rem;">
                     <h3 style="margin-bottom: 1rem;">All Reservations</h3>
@@ -382,9 +412,16 @@
                     <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
                 </div>
                 
-                <div style="display: flex; gap: 8px; margin-bottom: 1.2rem;">
+                <div style="display: flex; gap: 8px; margin-bottom: 0.8rem;">
                     <button type="button" class="btn-outline" style="flex: 1; font-size: 0.8rem; padding: 6px;" onclick="fillCredentials('admin@university.edu', 'Admin@123')">🔑 Demo Admin</button>
                     <button type="button" class="btn-outline" style="flex: 1; font-size: 0.8rem; padding: 6px;" onclick="fillCredentials('lecturer1@university.edu', 'Admin@123')">🔑 Demo Lecturer</button>
+                </div>
+
+                <!-- Password Recovery Link -->
+                <div style="text-align: right; margin-bottom: 1.2rem;">
+                    <a href="#" style="font-size: 0.82rem; color: #60a5fa; font-weight: 500; text-decoration: underline;" onclick="closeModal('login-modal'); openModal('forgot-password-modal'); return false;">
+                        🔑 Forgot Password? 
+                    </a>
                 </div>
 
                 <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
@@ -713,5 +750,113 @@
 
     <!-- Toast Notification Container -->
     <div id="toast-container"></div>
+
+    <!-- MODAL: Forgot & Reset Password Modal -->
+    <div id="forgot-password-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3 class="modal-title">🔑 Password Recovery & Reset</h3>
+                <button class="close-btn" onclick="closeModal('forgot-password-modal')">&times;</button>
+            </div>
+            
+            <!-- Step 1: Request Token -->
+            <div id="forgot-step-1">
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem; line-height: 1.5;">
+                    Enter your registered university email address to request a secure password reset token.
+                </p>
+                <form onsubmit="event.preventDefault(); submitForgotPassword();">
+                    <div class="form-group" style="margin-bottom: 1.2rem;">
+                        <label class="form-label">Registered Email Address</label>
+                        <input type="email" id="forgot-email" class="form-input" placeholder="lecturer1@university.edu" required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; font-weight: 600;">
+                        📩 Generate Reset Token
+                    </button>
+                </form>
+            </div>
+
+            <!-- Step 2: Reset Password with Token -->
+            <div id="forgot-step-2" style="display: none; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                <p style="color: #34d399; font-size: 0.85rem; margin-bottom: 1rem;">
+                    ✅ Reset token generated! Enter your token and set your new password below:
+                </p>
+                <form onsubmit="event.preventDefault(); submitResetPassword();">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="form-label">Password Reset Token</label>
+                        <input type="text" id="reset-token" class="form-input" placeholder="Paste reset token here" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label class="form-label">New Password</label>
+                        <input type="password" id="reset-new-password" class="form-input" placeholder="At least 6 characters" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1.2rem;">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" id="reset-confirm-password" class="form-input" placeholder="Repeat new password" required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        🔒 Confirm & Reset Password
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Change Password Modal (Logged-In User) -->
+    <div id="change-password-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3 class="modal-title">🔒 Change Account Password</h3>
+                <button class="close-btn" onclick="closeModal('change-password-modal')">&times;</button>
+            </div>
+            <form onsubmit="event.preventDefault(); submitChangePassword();">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" id="change-current-pw" class="form-input" placeholder="••••••••" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="form-label">New Password</label>
+                    <input type="password" id="change-new-pw" class="form-input" placeholder="At least 6 characters" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" id="change-confirm-pw" class="form-input" placeholder="Repeat new password" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">
+                    💾 Update Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Lecturer Timetable Document Import Request -->
+    <div id="import-timetable-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 550px;">
+            <div class="modal-header">
+                <h3 class="modal-title">📥 Request Timetable Document Import</h3>
+                <button class="close-btn" onclick="closeModal('import-timetable-modal')">&times;</button>
+            </div>
+            
+            <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 8px; padding: 12px; margin-bottom: 1.2rem; font-size: 0.88rem; line-height: 1.5; color: var(--text-main);">
+                ℹ️ <strong>Administrator Approval Workflow:</strong> Upload your lecture schedule document (PDF, DOCX, DOC, CSV, TXT) or request the complete <strong>Semester 3 2026 Timetable</strong>. Your request will be sent to the Administrator for approval. Upon Admin confirmation, all room reservations will be automatically generated.
+            </div>
+
+            <form onsubmit="event.preventDefault(); window.importTimetableDocument();">
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label class="form-label">Select Timetable File (.pdf, .docx, .doc, .csv, .txt)</label>
+                    <input type="file" id="lecturer-timetable-file-input" class="form-input" accept=".pdf,.docx,.doc,.csv,.txt" required>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 1.2rem;">
+                    📤 Submit Timetable Request for Admin Approval
+                </button>
+            </form>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 1.2rem; text-align: center;">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.8rem;">Or request the original 45-class ITP Semester 3 Timetable document with 1 click:</p>
+                <button type="button" class="btn-secondary" style="width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none; font-weight: 600; padding: 10px;" onclick="closeModal('import-timetable-modal'); window.requestOriginalSemesterTimetable();">
+                    ⚡ Submit Request for Semester 3 2026 Timetable
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

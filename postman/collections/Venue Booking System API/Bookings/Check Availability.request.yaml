@@ -1,0 +1,38 @@
+$kind: http-request
+name: Check Availability
+order: 1000
+url: '{{baseUrl}}/api/Booking/check-availability'
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "venueId": "{{testVenueId}}",
+      "startTime": "2026-10-03T09:00:00Z",
+      "endTime": "2026-10-03T10:00:00Z",
+      "requiredFeatureIds": []
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200 or 400', function () {
+        pm.expect([200, 400]).to.include(pm.response.code);
+      });
+      pm.test('Response time is under 3000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });
+      const jsonData = pm.response.json();
+      if (pm.response.code === 200) {
+        pm.test('Availability response schema is valid', function () {
+          pm.expect(jsonData).to.have.property('isAvailable');
+          pm.expect(jsonData).to.have.property('reason');
+        });
+      } else {
+        pm.test('Bad request response exists', function () {
+          pm.expect(jsonData.message || jsonData).to.exist;
+        });
+      }
