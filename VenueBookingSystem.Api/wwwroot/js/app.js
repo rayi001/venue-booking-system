@@ -239,24 +239,24 @@
             const role = state.user.roleName || state.user.RoleName || state.user.role || state.user.Role || 'User';
             const avatar = resolveMediaUrl(state.user.profileImageUrl || state.user.ProfileImageUrl) || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80';
 
+            const isAdmin = role === 'Administrator';
+            const adminPortalBtn = isAdmin ? `<button onclick="switchTab('admin-tab')" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; border-color: #6366f1; color: #818cf8; margin-left: 2px;">⚙️ Admin Portal</button>` : '';
+
             userPill.style.display = 'flex';
             userPill.style.alignItems = 'center';
             userPill.style.gap = '8px';
             userPill.innerHTML = `
             <img src="${avatar}" alt="${fn}" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--accent-primary);">
             <span><strong>${fn} ${ln}</strong> <span class="brand-badge" style="font-size: 0.7rem; padding: 2px 6px;">${role}</span></span>
+            ${adminPortalBtn}
             <button onclick="openEditProfileModal()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; margin-left: 4px;">✏️ Edit Profile</button>
             <button onclick="openModal('change-password-modal')" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;">🔑 Change Password</button>
             <button onclick="logout()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;">Logout</button>
         `;
             authBtns.style.display = 'none';
 
-            const isAdmin = role === 'Administrator';
-            if (isAdmin) {
-                if (adminTabBtn) adminTabBtn.style.display = 'inline-flex';
-            } else {
-                if (adminTabBtn) adminTabBtn.style.display = 'none';
-            }
+            // Keep main navbar buttons matching lecturer style (Explore Rooms, Export Timetable, Bookings)
+            if (adminTabBtn) adminTabBtn.style.display = 'none';
 
             const actionTh = document.getElementById('my-bookings-action-th');
             if (actionTh) actionTh.style.display = isAdmin ? '' : 'none';
