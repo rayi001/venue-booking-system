@@ -1,0 +1,48 @@
+$kind: http-request
+name: Login - Admin
+order: 1000
+url: '{{baseUrl}}/api/Auth/login'
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{adminEmail}}",
+      "password": "{{adminPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test('Response time is under 2000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      const jsonData = pm.response.json();
+
+      pm.test('Response has required auth fields', function () {
+        pm.expect(jsonData).to.have.property('accessToken');
+        pm.expect(jsonData).to.have.property('refreshToken');
+        pm.expect(jsonData).to.have.property('user');
+        pm.expect(jsonData.user).to.have.property('id');
+        pm.expect(jsonData.user).to.have.property('email');
+        pm.expect(jsonData.user).to.have.property('roleName');
+      });
+
+      pm.test('Response schema is valid', function () {
+        pm.expect(jsonData.accessToken).to.be.a('string').and.not.empty;
+        pm.expect(jsonData.refreshToken).to.be.a('string').and.not.empty;
+        pm.expect(jsonData.user.id).to.be.a('string');
+        pm.expect(jsonData.user.email).to.eql(pm.environment.get('adminEmail'));
+      });
+
+      pm.environment.set('adminAccessToken', jsonData.accessToken);
+      pm.environment.set('accessToken', jsonData.accessToken);
+      pm.environment.set('refreshToken', jsonData.refreshToken);

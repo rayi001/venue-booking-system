@@ -1,0 +1,27 @@
+$kind: http-request
+name: Get Document Type By Id
+order: 2000
+url: '{{baseUrl}}/api/DocumentType/{{testDocumentTypeId}}'
+method: GET
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200 or 404', function () {
+        pm.expect([200, 404]).to.include(pm.response.code);
+      });
+      pm.test('Response time is under 2000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+      const jsonData = pm.response.json();
+      if (pm.response.code === 200) {
+        pm.test('Document type has required fields', function () {
+          pm.expect(jsonData).to.have.property('id');
+          pm.expect(jsonData).to.have.property('name');
+          pm.expect(jsonData.id).to.eql(pm.environment.get('testDocumentTypeId'));
+        });
+      } else {
+        pm.test('Not found response contains message', function () {
+          pm.expect(jsonData).to.have.property('message');
+        });
+      }

@@ -1,0 +1,19 @@
+$kind: http-request
+name: Get All Timetable Entries
+order: 1000
+url: '{{baseUrl}}/api/Timetable/all'
+method: GET
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Response time is under 3000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });
+      const jsonData = pm.response.json();
+      pm.test('Timetable response is an array', function () {
+        pm.expect(jsonData).to.be.an('array');
+      });

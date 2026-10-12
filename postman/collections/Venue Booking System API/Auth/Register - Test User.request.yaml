@@ -1,0 +1,47 @@
+$kind: http-request
+name: Register - Test User
+order: 2000
+url: '{{baseUrl}}/api/Auth/register'
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{testUserEmail}}",
+      "password": "{{testUserPassword}}",
+      "firstName": "Test",
+      "lastName": "Lecturer"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200 or 400', function () {
+        pm.expect([200, 400]).to.include(pm.response.code);
+      });
+
+      pm.test('Response time is under 3000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });
+
+      const jsonData = pm.response.json();
+
+      pm.test('Response contains expected fields', function () {
+        pm.expect(jsonData).to.have.property('message');
+      });
+
+      if (pm.response.code === 200) {
+        pm.test('Successful registration returns user object', function () {
+          pm.expect(jsonData).to.have.property('user');
+          pm.expect(jsonData.user.email).to.eql(pm.environment.get('testUserEmail'));
+          pm.expect(jsonData.user).to.have.property('id');
+          pm.environment.set('testUserId', jsonData.user.id);
+        });
+      } else {
+        pm.test('Duplicate registration returns message', function () {
+          pm.expect(jsonData.message || jsonData).to.exist;
+        });
+      }

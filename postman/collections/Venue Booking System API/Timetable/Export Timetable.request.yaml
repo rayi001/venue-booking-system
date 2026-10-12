@@ -1,0 +1,24 @@
+$kind: http-request
+name: Export Timetable
+order: 3000
+url: '{{baseUrl}}/api/Timetable/export'
+method: GET
+queryParams:
+  - key: format
+    value: ics
+  - key: venueId
+    value: '{{testVenueId}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Response time is under 5000ms', function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+      pm.test('Export returns file content', function () {
+        pm.expect(pm.response.text()).to.be.a('string');
+        pm.expect(pm.response.text().length).to.be.greaterThan(0);
+      });

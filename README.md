@@ -6,6 +6,7 @@ AIS Venue Booking System
 - Manual API test guide: `docs/manual-api-test-guide.md`
 - Email setup guide: `docs/email-setup.md`
 - Logging setup guide: `docs/logging-setup.md`
+- Docker setup guide: `docker-compose.yml`
 
 ## Configuration
 
@@ -24,3 +25,19 @@ Recommended settings include:
 - `EmailSettings:EnableSsl`
 
 Use environment-specific configuration or user secrets for sensitive credentials.
+
+## Docker
+
+Build and start the API, Web app, and MySQL:
+
+```sh
+docker compose up -d --build
+```
+
+Set `MYSQL_ROOT_PASSWORD` before starting Compose.
+
+Services:
+
+- API: `http://localhost:5298`
+- Web: `http://localhost:5000`
+- MySQL: `localhost:3306`

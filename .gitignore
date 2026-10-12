@@ -5,3 +5,5 @@ obj/
 *.suo
 *packages.txt
 *.props
+**/appsettings.Development.json
+**/appsettings.Local.json
