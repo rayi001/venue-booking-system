@@ -40,6 +40,10 @@ builder.Services.AddControllersWithViews()
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
     });
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+});
 
 builder.Services.AddCors(options =>
 {
@@ -342,6 +346,7 @@ app.UseSerilogRequestLogging(options =>
     };
 });
 app.UseRateLimiter();
+app.UseResponseCompression();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();

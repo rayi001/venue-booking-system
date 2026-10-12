@@ -22,6 +22,10 @@ namespace VenueBookingSystem.Infrastructure.Data.Configurations
                 .WithMany(v => v.TimetableEntries)
                 .HasForeignKey(t => t.VenueId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasIndex(t => new { t.VenueId, t.DayOfWeek, t.StartTime, t.EndTime });
+            builder.HasIndex(t => t.CourseCode);
+            builder.HasIndex(t => t.LecturerName);
         }
     }
 }

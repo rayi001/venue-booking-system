@@ -207,12 +207,13 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<List<BookingDto>> GetUserBookingsAsync(Guid userId)
         {
-            var user = await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == userId);
+            var user = await _context.Users.AsNoTracking().Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null) return new List<BookingDto>();
 
             var isAdmin = user.Role?.Name == "Administrator" || user.RoleId == 1;
 
             IQueryable<Booking> query = _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.User)
                 .Include(b => b.Venue);
 
@@ -622,13 +623,14 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<BookingStatisticsDto> GetStatisticsAsync()
         {
-            var totalBookings = await _context.Bookings.CountAsync();
-            var confirmedBookings = await _context.Bookings.CountAsync(b => b.Status == "Confirmed");
-            var cancelledBookings = await _context.Bookings.CountAsync(b => b.Status == "Cancelled");
-            var pendingBookings = await _context.Bookings.CountAsync(b => b.Status == "Pending");
-            var activeVenues = await _context.Venues.CountAsync(v => !v.IsUnderMaintenance);
+            var totalBookings = await _context.Bookings.AsNoTracking().CountAsync();
+            var confirmedBookings = await _context.Bookings.AsNoTracking().CountAsync(b => b.Status == "Confirmed");
+            var cancelledBookings = await _context.Bookings.AsNoTracking().CountAsync(b => b.Status == "Cancelled");
+            var pendingBookings = await _context.Bookings.AsNoTracking().CountAsync(b => b.Status == "Pending");
+            var activeVenues = await _context.Venues.AsNoTracking().CountAsync(v => !v.IsUnderMaintenance);
 
             var topVenues = await _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.Venue)
                 .Where(b => b.Status == "Confirmed")
                 .GroupBy(b => b.Venue.Name)

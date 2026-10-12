@@ -24,7 +24,7 @@ namespace VenueBookingSystem.Infrastructure.Services
         public async Task<UploadTimetableResultDto> UploadTimetableCsvAsync(Stream stream)
         {
             var result = new UploadTimetableResultDto();
-            using var reader = new StreamReader(stream);
+            using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 65536);
 
             int lineNumber = 0;
             string? headerLine = await reader.ReadLineAsync(); // Skip header
@@ -34,11 +34,11 @@ namespace VenueBookingSystem.Infrastructure.Services
                 return result;
             }
 
-            var venues = await _context.Venues.ToListAsync();
+            var venues = await _context.Venues.AsNoTracking().ToListAsync();
             var venueMap = venues.ToDictionary(v => v.Code.Trim().ToLower(), v => v.Id, StringComparer.OrdinalIgnoreCase);
             var venueNameMap = venues.ToDictionary(v => v.Name.Trim().ToLower(), v => v.Id, StringComparer.OrdinalIgnoreCase);
 
-            var entriesToAdd = new List<TimetableEntry>();
+            var entriesToAdd = new List<TimetableEntry>(256);
 
             while (!reader.EndOfStream)
             {
@@ -60,6 +60,14 @@ namespace VenueBookingSystem.Infrastructure.Services
 
                 if (venueMap.ContainsKey(roomKey)) venueId = venueMap[roomKey];
                 else if (venueNameMap.ContainsKey(roomKey)) venueId = venueNameMap[roomKey];
+                else
+                {
+                    // Fallback fuzzy search for room code inside room name (e.g. "Room M101" -> "m101")
+                    var matchedVenue = venues.FirstOrDefault(v => 
+                        v.Code.Equals(parts[0].Trim(), StringComparison.OrdinalIgnoreCase) ||
+                        v.Name.IndexOf(parts[0].Trim(), StringComparison.OrdinalIgnoreCase) >= 0);
+                    if (matchedVenue != null) venueId = matchedVenue.Id;
+                }
 
                 if (venueId == Guid.Empty)
                 {
@@ -107,8 +115,17 @@ namespace VenueBookingSystem.Infrastructure.Services
 
             if (entriesToAdd.Count > 0)
             {
-                await _context.TimetableEntries.AddRangeAsync(entriesToAdd);
-                await _context.SaveChangesAsync();
+                // HIGH SPEED: Disable change tracking during batch insert
+                _context.ChangeTracker.AutoDetectChangesEnabled = false;
+                try
+                {
+                    await _context.TimetableEntries.AddRangeAsync(entriesToAdd);
+                    await _context.SaveChangesAsync();
+                }
+                finally
+                {
+                    _context.ChangeTracker.AutoDetectChangesEnabled = true;
+                }
             }
 
             return result;

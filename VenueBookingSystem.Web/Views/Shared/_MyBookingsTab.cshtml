@@ -1,15 +1,14 @@
-<!-- TAB 2: MY BOOKINGS -->
+<!-- TAB 2: BOOKINGS -->
 <div id="my-bookings-tab" class="tab-content">
     <div class="filter-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;">
             <div>
-                <h2>My Reserved Venues</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">Manage, review, or cancel your venue reservations.</p>
+                <h2>Booking Reservations</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Manage, review, or view your venue reservations.</p>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button class="btn-primary" style="font-size: 0.82rem; padding: 6px 12px; display: flex; align-items: center; gap: 6px;" onclick="openModal('import-timetable-modal')">📥 Import Timetable Document</button>
-                <button class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px; display: flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none;" onclick="importOriginalSemesterTimetable()">⚡ Import Semester 3 Timetable</button>
-                <button class="btn-outline" style="font-size: 0.82rem; padding: 6px 12px;" onclick="loadMyBookings()">Refresh Reservations</button>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <input type="text" id="my-bookings-search-input" placeholder="🔍 Search room, location, purpose, lecturer..." oninput="filterMyBookings()" class="form-input" style="max-width: 320px; padding: 6px 12px; font-size: 0.85rem; height: 36px; border-radius: 6px;">
+                <button class="btn-outline" style="font-size: 0.82rem; padding: 6px 12px; display: flex; align-items: center; gap: 6px; border-color: #4f46e5; color: #6366f1; height: 36px;" onclick="triggerBatchReminders()">⏰ Scan 24h Reminders</button>
             </div>
         </div>
 
@@ -17,17 +16,18 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Venue</th>
+                        <th>Room</th>
+                        <th>Location</th>
                         <th>Start Time</th>
                         <th>End Time</th>
                         <th>Purpose</th>
                         <th>Status</th>
-                        <th>Actions</th>
+                        <th id="my-bookings-action-th">Action</th>
                     </tr>
                 </thead>
                 <tbody id="my-bookings-tbody">
                     <tr>
-                        <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
                             Please log in to view your room reservations.
                         </td>
                     </tr>
@@ -36,3 +36,4 @@
         </div>
     </div>
 </div>
+
