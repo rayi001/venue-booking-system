@@ -526,6 +526,19 @@ namespace VenueBookingSystem.Infrastructure.Services
             var semesterEnd = new DateTime(2026, 12, 18);
             string groupId = $"TIMETABLE_IMPORT_{DateTime.UtcNow.Ticks}";
 
+            // HIGH SPEED: Pre-query existing confirmed bookings in 1 batch query instead of 600+ sequential roundtrips
+            var existingConfirmedBookings = await _context.Bookings
+                .AsNoTracking()
+                .Where(b => b.Status == "Confirmed" && b.StartTime <= semesterEnd && b.EndTime >= semesterStart)
+                .Select(b => new { b.VenueId, b.StartTime, b.EndTime })
+                .ToListAsync();
+
+            var bookingsByVenue = existingConfirmedBookings
+                .GroupBy(b => b.VenueId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var newBookingsByVenue = new Dictionary<Guid, List<(DateTime Start, DateTime End)>>();
+
             foreach (var raw in entries)
             {
                 var matchingLecturer = allUsers.FirstOrDefault(u =>
@@ -583,12 +596,22 @@ namespace VenueBookingSystem.Infrastructure.Services
                         var bookingStart = date.Date + raw.StartTime;
                         var bookingEnd = date.Date + raw.EndTime;
 
-                        bool conflict = await _context.Bookings.AnyAsync(b =>
-                            b.VenueId == venue.Id &&
-                            b.Status == "Confirmed" &&
-                            ((bookingStart >= b.StartTime && bookingStart < b.EndTime) ||
-                             (bookingEnd > b.StartTime && bookingEnd <= b.EndTime) ||
-                             (bookingStart <= b.StartTime && bookingEnd >= b.EndTime)));
+                        bool conflict = false;
+                        if (bookingsByVenue.TryGetValue(venue.Id, out var existingList))
+                        {
+                            conflict = existingList.Any(b =>
+                                (bookingStart >= b.StartTime && bookingStart < b.EndTime) ||
+                                (bookingEnd > b.StartTime && bookingEnd <= b.EndTime) ||
+                                (bookingStart <= b.StartTime && bookingEnd >= b.EndTime));
+                        }
+
+                        if (!conflict && newBookingsByVenue.TryGetValue(venue.Id, out var batchList))
+                        {
+                            conflict = batchList.Any(b =>
+                                (bookingStart >= b.Start && bookingStart < b.End) ||
+                                (bookingEnd > b.Start && bookingEnd <= b.End) ||
+                                (bookingStart <= b.Start && bookingEnd >= b.End));
+                        }
 
                         if (!conflict)
                         {
@@ -608,22 +631,39 @@ namespace VenueBookingSystem.Infrastructure.Services
                                 CreatedAt = DateTime.UtcNow
                             });
                             result.GeneratedBookings++;
+
+                            if (!newBookingsByVenue.TryGetValue(venue.Id, out var list))
+                            {
+                                list = new List<(DateTime Start, DateTime End)>();
+                                newBookingsByVenue[venue.Id] = list;
+                            }
+                            list.Add((bookingStart, bookingEnd));
                         }
                     }
                 }
             }
 
-            if (timetableEntriesToAdd.Count > 0)
+            // HIGH SPEED: Disable change tracking during batch insert
+            _context.ChangeTracker.AutoDetectChangesEnabled = false;
+            try
             {
-                await _context.TimetableEntries.AddRangeAsync(timetableEntriesToAdd);
+                if (timetableEntriesToAdd.Count > 0)
+                {
+                    await _context.TimetableEntries.AddRangeAsync(timetableEntriesToAdd);
+                }
+
+                if (bookingsToAdd.Count > 0)
+                {
+                    await _context.Bookings.AddRangeAsync(bookingsToAdd);
+                }
+
+                await _context.SaveChangesAsync();
+            }
+            finally
+            {
+                _context.ChangeTracker.AutoDetectChangesEnabled = true;
             }
 
-            if (bookingsToAdd.Count > 0)
-            {
-                await _context.Bookings.AddRangeAsync(bookingsToAdd);
-            }
-
-            await _context.SaveChangesAsync();
             return result;
         }
 

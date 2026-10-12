@@ -3080,7 +3080,7 @@ async function adminImportTimetableDocument() {
         const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Failed to import timetable document.');
 
-        showToast(`🎉 Timetable document imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room reservations. All lectures now display in My Booking Reservations.`, 'success', 6000);
+        showToast(`🎉 Timetable document imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room reservations. All lectures now display in Booking Reservations.`, 'success', 6000);
         fileInput.value = '';
         if (typeof loadAllBookingsAdmin === 'function') await loadAllBookingsAdmin();
         if (typeof loadMyBookings === 'function') await loadMyBookings();
@@ -3109,7 +3109,7 @@ async function adminImportOriginalTimetable() {
         const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Failed to import Semester 3 timetable.');
 
-        showToast(`🎉 Semester 3 Master Timetable imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room bookings. All lectures now display in My Booking Reservations.`, 'success', 6000);
+        showToast(`🎉 Semester 3 Master Timetable imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room bookings. All lectures now display in Booking Reservations.`, 'success', 6000);
         if (typeof loadAllBookingsAdmin === 'function') await loadAllBookingsAdmin();
         if (typeof loadMyBookings === 'function') await loadMyBookings();
     } catch (err) {
