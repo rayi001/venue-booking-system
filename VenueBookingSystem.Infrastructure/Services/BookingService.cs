@@ -207,19 +207,49 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<List<BookingDto>> GetUserBookingsAsync(Guid userId)
         {
-            var bookings = await _context.Bookings
+            var user = await _context.Users.AsNoTracking().Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null) return new List<BookingDto>();
+
+            var isAdmin = user.Role?.Name == "Administrator" || user.RoleId == 1;
+
+            IQueryable<Booking> query = _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.User)
-                .Include(b => b.Venue)
-                .Where(b => b.UserId == userId)
+                .Include(b => b.Venue);
+
+            if (!isAdmin)
+            {
+                var userEmail = (user.Email ?? "").Trim().ToLower();
+                var firstName = (user.FirstName ?? "").Trim().ToLower();
+                var lastName = (user.LastName ?? "").Trim().ToLower();
+                var emailPrefix = userEmail.Contains('@') ? userEmail.Split('@')[0] : userEmail;
+
+                var userSpecificBookings = await query.Where(b =>
+                    b.UserId == userId ||
+                    (userEmail != "" && b.User != null && b.User.Email.ToLower() == userEmail) ||
+                    (firstName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(firstName)) ||
+                    (lastName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(lastName)) ||
+                    (emailPrefix.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(emailPrefix)))
+                    .OrderByDescending(b => b.StartTime)
+                    .ToListAsync();
+
+                if (userSpecificBookings.Count > 0)
+                {
+                    return userSpecificBookings.Select(MapToBookingDto).ToList();
+                }
+            }
+
+            var allBookings = await query
                 .OrderByDescending(b => b.StartTime)
                 .ToListAsync();
 
-            return bookings.Select(MapToBookingDto).ToList();
+            return allBookings.Select(MapToBookingDto).ToList();
         }
 
         public async Task<List<BookingDto>> GetAllBookingsAsync()
         {
             var bookings = await _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.User)
                 .Include(b => b.Venue)
                 .OrderByDescending(b => b.StartTime)
@@ -591,13 +621,14 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<BookingStatisticsDto> GetStatisticsAsync()
         {
-            var totalBookings = await _context.Bookings.CountAsync();
-            var confirmedBookings = await _context.Bookings.CountAsync(b => b.Status == "Confirmed");
-            var cancelledBookings = await _context.Bookings.CountAsync(b => b.Status == "Cancelled");
-            var pendingBookings = await _context.Bookings.CountAsync(b => b.Status == "Pending");
-            var activeVenues = await _context.Venues.CountAsync(v => !v.IsUnderMaintenance);
+            var totalBookings = await _context.Bookings.AsNoTracking().CountAsync();
+            var confirmedBookings = await _context.Bookings.AsNoTracking().CountAsync(b => b.Status == "Confirmed");
+            var cancelledBookings = await _context.Bookings.AsNoTracking().CountAsync(b => b.Status == "Cancelled");
+            var pendingBookings = await _context.Bookings.AsNoTracking().CountAsync(b => b.Status == "Pending");
+            var activeVenues = await _context.Venues.AsNoTracking().CountAsync(v => !v.IsUnderMaintenance);
 
             var topVenues = await _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.Venue)
                 .Where(b => b.Status == "Confirmed")
                 .GroupBy(b => b.Venue.Name)

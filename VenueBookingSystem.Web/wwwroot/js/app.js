@@ -143,17 +143,15 @@
         features: [],
         selectedFeatures: new Set(),
         documentTypes: [],
-        activeTab: 'venues-tab'
+        activeTab: 'venues-tab',
+        myBookings: []
     };
 
     // DOM Ready initialization
     document.addEventListener('DOMContentLoaded', () => {
         enforceMinDateLimits();
         initAuthUI();
-        loadFeatures();
-        loadDocumentTypes();
-        loadVenues();
-        loadDailyAvailabilityCache();
+        Promise.allSettled([loadFeatures(), loadDocumentTypes(), loadVenues(), loadDailyAvailabilityCache()]);
         setupEventListeners();
 
         if (document.getElementById('admin-bookings-tbody')) {
@@ -239,17 +237,31 @@
         `;
             authBtns.style.display = 'none';
 
-            if (role === 'Administrator') {
+            const isAdmin = role === 'Administrator';
+            if (isAdmin) {
                 if (adminTabBtn) adminTabBtn.style.display = 'inline-flex';
             } else {
                 if (adminTabBtn) adminTabBtn.style.display = 'none';
             }
+
+            const actionTh = document.getElementById('my-bookings-action-th');
+            if (actionTh) actionTh.style.display = isAdmin ? '' : 'none';
+
+            const searchInput = document.getElementById('my-bookings-search-input');
+            if (searchInput) searchInput.style.display = isAdmin ? 'none' : 'inline-block';
 
             startSessionTimer();
         } else {
             userPill.style.display = 'none';
             authBtns.style.display = 'flex';
             if (adminTabBtn) adminTabBtn.style.display = 'none';
+
+            const actionTh = document.getElementById('my-bookings-action-th');
+            if (actionTh) actionTh.style.display = 'none';
+
+            const searchInput = document.getElementById('my-bookings-search-input');
+            if (searchInput) searchInput.style.display = 'inline-block';
+
             stopSessionTimer();
         }
     }
@@ -512,18 +524,18 @@
             }
 
             const elapsedSec = Math.floor((Date.now() - sessionStart) / 1000);
-            const remainingSec = Math.max(0, 300 - elapsedSec); // 5 minutes = 300s
+            const remainingSec = Math.max(0, 600 - elapsedSec); // 10 minutes = 600s
 
             if (remainingSec <= 60 && remainingSec > 0) {
                 if (!sessionWarned) {
                     sessionWarned = true;
-                    showToast('⚠️ Auto-logout warning: Your 5-minute session will expire in 60 seconds.', 'error');
+                    showToast('⚠️ Auto-logout warning: Your 10-minute session will expire in 60 seconds.', 'error');
                 }
             }
 
             if (remainingSec <= 0) {
                 stopSessionTimer();
-                handleAutoLogout('Your 5-minute login session has expired.');
+                handleAutoLogout('Your 10-minute login session has expired.');
             }
         }, 1000);
     }
@@ -1207,8 +1219,20 @@ async function loadVenues() {
             return;
         }
 
+        const tbody = document.getElementById('my-bookings-tbody');
+        if (tbody && (!tbody.innerHTML || tbody.innerHTML.includes('Please log in') || tbody.innerHTML.includes('Loading your bookings'))) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">⏳ Loading reservations...</td></tr>`;
+        }
+
         try {
-            const res = await fetch(`${API_BASE}/Booking/my-bookings`, {
+            const isAdmin = state.user && (
+                state.user.roleName === 'Administrator' ||
+                state.user.RoleName === 'Administrator' ||
+                state.user.role === 'Administrator' ||
+                state.user.Role === 'Administrator'
+            );
+            const endpoint = isAdmin ? `${API_BASE}/Booking/all` : `${API_BASE}/Booking/my-bookings`;
+            const res = await fetch(endpoint, {
                 headers: getAuthHeaders()
             });
 
@@ -1222,35 +1246,79 @@ async function loadVenues() {
             const rawData = await parseJsonResponse(res);
             if (!res.ok) throw new Error(rawData.message || 'Failed to load bookings.');
             const bookings = Array.isArray(rawData) ? rawData : (rawData.value || rawData.items || []);
+            state.myBookings = bookings;
+            renderMyBookings();
+        } catch (err) {
+            console.error('Error loading bookings:', err);
+            showToast(err.message || 'Failed to load your bookings.', 'error');
+        }
+    }
 
-            const tbody = document.getElementById('my-bookings-tbody');
-            if (!tbody) return;
+    function filterMyBookings() {
+        renderMyBookings();
+    }
 
-            if (bookings.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No reservation records found for your account.</td></tr>`;
-                return;
-            }
+    function renderMyBookings() {
+        const tbody = document.getElementById('my-bookings-tbody');
+        if (!tbody) return;
 
-            tbody.innerHTML = bookings.map(b => {
-                const now = new Date();
-                const start = new Date(b.startTime);
-                const hoursUntil = (start - now) / (1000 * 60 * 60);
-                const isUpcoming24h = b.status === 'Confirmed' && hoursUntil > 0 && hoursUntil <= 24;
+        const isAdmin = state.user && (
+            state.user.roleName === 'Administrator' ||
+            state.user.RoleName === 'Administrator' ||
+            state.user.role === 'Administrator' ||
+            state.user.Role === 'Administrator'
+        );
 
-                return `
-            <tr ${isUpcoming24h ? 'style="background-color: rgba(79, 70, 229, 0.06);"' : ''}>
-                <td><strong>${b.venueName}</strong> (${b.venueCode})</td>
-                <td>${b.location}</td>
-                <td>
-                    ${formatDateTime(b.startTime)}
-                    ${isUpcoming24h ? `<br><span style="background: #e0e7ff; color: #3730a3; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">⏰ Starts in ${Math.round(hoursUntil)}h</span>` : ''}
-                </td>
-                <td>${formatDateTime(b.endTime)}</td>
-                <td>${formatPurposeHtml(b)}</td>
-                <td>
-                    ${getBadgeHtml(b.status)}
-                    ${b.isReminderSent ? `<br><span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">✅ Reminder Sent</span>` : ''}
-                </td>
+        // Header Action column: Visible for Admin only, hidden for Lecturer
+        const actionTh = document.getElementById('my-bookings-action-th');
+        if (actionTh) {
+            actionTh.style.display = isAdmin ? '' : 'none';
+        }
+
+        // Search input: Visible for Lecturer only, hidden for Admin
+        const searchInput = document.getElementById('my-bookings-search-input');
+        if (searchInput) {
+            searchInput.style.display = isAdmin ? 'none' : 'inline-block';
+        }
+
+        const query = (!isAdmin && searchInput ? searchInput.value : '').trim().toLowerCase();
+        const allBookings = state.myBookings || [];
+
+        const filtered = allBookings.filter(b => {
+            if (!query) return true;
+            const vName = (b.venueName || '').toLowerCase();
+            const vCode = (b.venueCode || '').toLowerCase();
+            const loc = (b.location || '').toLowerCase();
+            const purp = (b.purpose || '').toLowerCase();
+            const doc = (b.documentType || '').toLowerCase();
+            const stat = (b.status || '').toLowerCase();
+            const user = (b.userName || b.lecturerName || b.userEmail || '').toLowerCase();
+            return vName.includes(query) ||
+                   vCode.includes(query) ||
+                   loc.includes(query) ||
+                   purp.includes(query) ||
+                   doc.includes(query) ||
+                   stat.includes(query) ||
+                   user.includes(query);
+        });
+
+        const colspan = isAdmin ? 7 : 6;
+
+        if (filtered.length === 0) {
+            const emptyMsg = query
+                ? `No reservations matching "${escapeHtml(query)}".`
+                : 'No reservation records found for your account.';
+            tbody.innerHTML = `<tr><td colspan="${colspan}" style="text-align: center; color: var(--text-muted); padding: 2rem;">${emptyMsg}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(b => {
+            const now = new Date();
+            const start = new Date(b.startTime);
+            const hoursUntil = (start - now) / (1000 * 60 * 60);
+            const isUpcoming24h = b.status === 'Confirmed' && hoursUntil > 0 && hoursUntil <= 24;
+
+            const actionCell = isAdmin ? `
                 <td>
                     ${(b.status === 'Confirmed' || b.status === 'Pending') ? `
                         <div style="display: flex; flex-direction: column; gap: 4px;">
@@ -1264,13 +1332,26 @@ async function loadVenues() {
                         </div>
                     ` : '-'}
                 </td>
+            ` : '';
+
+            return `
+            <tr ${isUpcoming24h ? 'style="background-color: rgba(79, 70, 229, 0.06);"' : ''}>
+                <td><strong>${escapeHtml(b.venueName || '')}</strong> (${escapeHtml(b.venueCode || '')})</td>
+                <td>${escapeHtml(b.location || '')}</td>
+                <td>
+                    ${formatDateTime(b.startTime)}
+                    ${isUpcoming24h ? `<br><span style="background: #e0e7ff; color: #3730a3; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">⏰ Starts in ${Math.round(hoursUntil)}h</span>` : ''}
+                </td>
+                <td>${formatDateTime(b.endTime)}</td>
+                <td>${formatPurposeHtml(b)}</td>
+                <td>
+                    ${getBadgeHtml(b.status)}
+                    ${b.isReminderSent ? `<br><span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">✅ Reminder Sent</span>` : ''}
+                </td>
+                ${actionCell}
             </tr>
             `;
-            }).join('');
-        } catch (err) {
-            console.error('Error loading bookings:', err);
-            showToast(err.message || 'Failed to load your bookings.', 'error');
-        }
+        }).join('');
     }
 
     async function cancelBooking(bookingId) {
@@ -1621,14 +1702,11 @@ function getBadgeHtml(status) {
             noteHtml = `<div style="margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; font-size: 0.78rem; font-weight: 500;">💬 ${note}</div>`;
         }
 
-        const docLink = b.documentUrl ? `<div style="margin-top: 4px;"><a href="${b.documentUrl}" target="_blank" style="color: var(--accent-primary); font-size: 0.78rem; font-weight: 600; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px;">📄 View Attached Document</a></div>` : '';
-
         return `
         <div>
             <div>${docBadge}${recurringBadge}</div>
             <div style="color: var(--text-main); font-weight: 500; font-size: 0.88rem;">${mainPurpose || 'General Room Reservation'}</div>
             ${noteHtml}
-            ${docLink}
         </div>
     `;
     }
@@ -2514,6 +2592,9 @@ window.openModal = openModal;
 window.closeModal = closeModal;
 window.switchTab = switchTab;
 window.loadMyBookings = loadMyBookings;
+window.filterMyBookings = filterMyBookings;
+window.renderMyBookings = renderMyBookings;
 window.loadAdminDashboard = loadAdminDashboard;
 window.loadAllBookingsAdmin = loadAllBookingsAdmin;
+
 

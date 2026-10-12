@@ -89,7 +89,10 @@ namespace VenueBookingSystem.Api.Controllers
                 return Unauthorized(new { message = "Invalid user claims." });
             }
 
-            var bookings = await _bookingService.GetUserBookingsAsync(userId);
+            var isAdmin = User.IsInRole("Administrator");
+            var bookings = isAdmin
+                ? await _bookingService.GetAllBookingsAsync()
+                : await _bookingService.GetUserBookingsAsync(userId);
             var totalCount = bookings.Count;
             var totalPages = pageSize > 0 ? (int)Math.Ceiling(totalCount / (double)pageSize) : 0;
 

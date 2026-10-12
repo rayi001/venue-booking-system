@@ -55,8 +55,12 @@ builder.Services.AddHttpClient<IDocumentTypeService, ApiDocumentTypeService>(cli
     client.BaseAddress = new Uri(apiBaseUrl);
 });
 
-// Caching
+// Caching & Performance
 builder.Services.AddMemoryCache();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+});
 
 // JWT Authentication
 var jwtSecret = builder.Configuration["JwtSettings:SecretKey"] 
@@ -108,6 +112,7 @@ app.UseSerilogRequestLogging(options =>
     };
 });
 
+app.UseResponseCompression();
 app.UseStaticFiles();
 app.UseRouting();
 
