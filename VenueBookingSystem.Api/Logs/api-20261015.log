@@ -1,0 +1,147 @@
+[2026-10-15 14:15:25.041 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-10-15 14:15:28.055 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-10-15 14:15:28.725 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to admin@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom R101
+[2026-10-15 14:15:28.726 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Alice</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom R101</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 15, 2026 9:00 AM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 15, 2026 12:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP510 - Fundamentals of IT & IS (Stream A) (Meena Kumari)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-15 14:15:28.726 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to admin@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom R101
+[2026-10-15 14:15:28.726 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Alice</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom R101</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 15, 2026 1:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 15, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: MATH501 - Essentials of Mathematics and Statistics (Lin Zhao)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-15 14:15:28.726 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to admin@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M213
+[2026-10-15 14:15:28.726 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Alice</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M213</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 15, 2026 2:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 15, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: INFO714 - E-Business Strategies and M-Commerce (Saba Mustafa)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-15 14:15:28.727 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to admin@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M412
+[2026-10-15 14:15:28.727 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Alice</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M412</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 15, 2026 12:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 15, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP510 - Fundamentals of IT & IS (Stream B) (TBC)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-15 14:15:28.727 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to admin@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M415
+[2026-10-15 14:15:28.727 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Alice</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M415</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 15, 2026 9:00 AM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 15, 2026 1:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: CONE810 - Computer and Communication Network Security (Arsalan Liaqat)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-15 14:15:28.727 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to admin@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom R103
+[2026-10-15 14:15:28.727 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Alice</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom R103</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 15, 2026 2:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 15, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP621 - Operating Systems (Saranya Selvarangan)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-15 14:15:28.727 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to admin@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M316
+[2026-10-15 14:15:28.727 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Alice</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M316</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 15, 2026 1:00 PM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 15, 2026 4:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP513 - Fundamentals of Computer Programming (Meena Kumari)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-15 14:15:28.728 +13:00 WRN] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email to admin@university.edu was not sent. Subject: Upcoming room booking reminder: Classroom M316
+[2026-10-15 14:15:28.728 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Email body: <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px;">
+    <h2 style="color: #4f46e5;">⏰ Upcoming Booking Reminder</h2>
+    <p>Hello <strong>Alice</strong>,</p>
+    <p>This is a reminder that your room reservation is scheduled to start in <strong>24 hours</strong>:</p>
+    <div style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 15px; margin: 15px 0; border-radius: 4px;">
+        <p style="margin: 4px 0;"><strong>Room:</strong> Classroom M316</p>
+        <p style="margin: 4px 0;"><strong>Start Time:</strong> Thursday, October 15, 2026 9:00 AM</p>
+        <p style="margin: 4px 0;"><strong>End Time:</strong> Thursday, October 15, 2026 12:00 PM</p>
+        <p style="margin: 4px 0;"><strong>Purpose:</strong> Lecture: COMP515 - Fundamentals of Computer Networking (Stream B) (TBC)</p>
+    </div>
+    <p>If your plans have changed, please log into the Venue Booking System to reallocate or cancel your room reservation so others may use the space.</p>
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <p style="color: #64748b; font-size: 12px;">AIS Venue Booking System — Automated Reminder Service</p>
+</div>
+[2026-10-15 14:15:28.901 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Automated 24-Hour Reminder Service sent 8 booking reminder email(s).
+[2026-10-15 14:15:36.864 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /health responded 200 in 176.7776 ms
+[2026-10-15 14:17:28.195 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 200.5935 ms
+[2026-10-15 14:17:28.241 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 304 in 5.3027 ms
+[2026-10-15 14:17:28.359 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 118.1403 ms
+[2026-10-15 14:17:28.417 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 168.0454 ms
+[2026-10-15 14:17:29.500 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 490.9538 ms
+[2026-10-15 14:17:29.500 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 490.4460 ms
+[2026-10-15 14:17:29.517 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 508.0160 ms
+[2026-10-15 14:17:29.553 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 543.9246 ms
+[2026-10-15 14:17:35.906 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 1983.2817 ms
+[2026-10-15 14:17:50.634 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 334.2059 ms
+[2026-10-15 14:18:45.845 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 862.3448 ms
+[2026-10-15 14:18:55.901 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 174.8881 ms
+[2026-10-15 14:28:33.105 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 231.5416 ms
+[2026-10-15 15:12:25.322 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 1115.9896 ms
+[2026-10-15 15:22:33.257 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 373.4334 ms
+[2026-10-15 15:30:27.232 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 42.4124 ms
+[2026-10-15 15:30:27.439 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 46.2994 ms
+[2026-10-15 15:30:27.445 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 51.1040 ms
+[2026-10-15 15:30:27.445 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 53.8568 ms
+[2026-10-15 15:30:27.597 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 196.4990 ms
+[2026-10-15 15:30:27.734 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 304 in 4.0280 ms
+[2026-10-15 15:59:56.016 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 2874.9411 ms
+[2026-10-15 16:00:00.843 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 1622.1892 ms

@@ -1015,3 +1015,5 @@ Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving 
 [2026-10-12 18:36:47.059 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 12.7718 ms
 [2026-10-12 18:36:47.059 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 10.8192 ms
 [2026-10-12 18:36:47.120 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 67.5967 ms
+[2026-10-12 19:03:33.968 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 533.8923 ms
+[2026-10-12 19:03:37.408 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 87.2571 ms
