@@ -508,6 +508,42 @@ namespace VenueBookingSystem.Infrastructure.Services
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
             var defaultUserId = user?.Id ?? userId;
+            var isSpecificLecturer = user != null && user.RoleId == 2;
+            var adminUser = await _context.Users.FirstOrDefaultAsync(u => u.RoleId == 1);
+            var adminId = adminUser?.Id ?? Guid.Parse("11111111-1111-1111-1111-111111111111");
+
+            var semesterStart = new DateTime(2026, 9, 14);
+            var semesterEnd = new DateTime(2026, 12, 18);
+            string groupId = $"TIMETABLE_IMPORT_{DateTime.UtcNow.Ticks}";
+
+            // Clean up previous timetable bookings in this date range to prevent false conflicts
+            if (isSpecificLecturer)
+            {
+                var existingToReplace = await _context.Bookings
+                    .Where(b => b.RecurringGroupId != null &&
+                                b.StartTime <= semesterEnd && b.EndTime >= semesterStart &&
+                                (b.UserId == user!.Id || b.UserId == adminId || (b.User != null && b.User.RoleId == 1)))
+                    .ToListAsync();
+
+                if (existingToReplace.Count > 0)
+                {
+                    _context.Bookings.RemoveRange(existingToReplace);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            else
+            {
+                var oldTimetableBookings = await _context.Bookings
+                    .Where(b => b.RecurringGroupId != null &&
+                                b.StartTime <= semesterEnd && b.EndTime >= semesterStart)
+                    .ToListAsync();
+
+                if (oldTimetableBookings.Count > 0)
+                {
+                    _context.Bookings.RemoveRange(oldTimetableBookings);
+                    await _context.SaveChangesAsync();
+                }
+            }
 
             // Ensure all Venues exist in DB
             var existingVenues = await _context.Venues.ToListAsync();
@@ -520,13 +556,11 @@ namespace VenueBookingSystem.Infrastructure.Services
             }
 
             var allUsers = await _context.Users.ToListAsync();
+            var registeredLecturers = allUsers.Where(u => u.RoleId == 2).ToList();
             var timetableEntriesToAdd = new List<TimetableEntry>();
             var bookingsToAdd = new List<Booking>();
-            var semesterStart = new DateTime(2026, 9, 14);
-            var semesterEnd = new DateTime(2026, 12, 18);
-            string groupId = $"TIMETABLE_IMPORT_{DateTime.UtcNow.Ticks}";
 
-            // HIGH SPEED: Pre-query existing confirmed bookings in 1 batch query instead of 600+ sequential roundtrips
+            // HIGH SPEED: Pre-query existing confirmed bookings in 1 batch query
             var existingConfirmedBookings = await _context.Bookings
                 .AsNoTracking()
                 .Where(b => b.Status == "Confirmed" && b.StartTime <= semesterEnd && b.EndTime >= semesterStart)
@@ -541,13 +575,37 @@ namespace VenueBookingSystem.Infrastructure.Services
 
             foreach (var raw in entries)
             {
-                var matchingLecturer = allUsers.FirstOrDefault(u =>
-                    !string.IsNullOrWhiteSpace(raw.LecturerName) &&
-                    ($"{u.FirstName} {u.LastName}".Contains(raw.LecturerName, StringComparison.OrdinalIgnoreCase) ||
-                     raw.LecturerName.Contains(u.FirstName, StringComparison.OrdinalIgnoreCase) ||
-                     raw.LecturerName.Contains(u.LastName, StringComparison.OrdinalIgnoreCase)));
+                Guid bookingUserId;
+                string lecturerDisplayName;
 
-                var bookingUserId = matchingLecturer?.Id ?? defaultUserId;
+                if (isSpecificLecturer)
+                {
+                    bookingUserId = user!.Id;
+                    lecturerDisplayName = $"{user.FirstName} {user.LastName}".Trim();
+                }
+                else
+                {
+                    // Match registered lecturers by full name, first name, last name, email prefix, or aliases
+                    var matchingLecturer = registeredLecturers.FirstOrDefault(u =>
+                        !string.IsNullOrWhiteSpace(raw.LecturerName) &&
+                        (
+                         $"{u.FirstName} {u.LastName}".Trim().Equals(raw.LecturerName.Trim(), StringComparison.OrdinalIgnoreCase) ||
+                         ($"{u.FirstName} {u.LastName}".Trim().Contains(raw.LecturerName.Trim(), StringComparison.OrdinalIgnoreCase) && raw.LecturerName.Trim().Length >= 3) ||
+                         (raw.LecturerName.Contains($"{u.FirstName} {u.LastName}".Trim(), StringComparison.OrdinalIgnoreCase) && $"{u.FirstName} {u.LastName}".Trim().Length >= 3) ||
+                         (u.FirstName.Length >= 2 && raw.LecturerName.Contains(u.FirstName, StringComparison.OrdinalIgnoreCase)) ||
+                         (u.LastName.Length >= 2 && raw.LecturerName.Contains(u.LastName, StringComparison.OrdinalIgnoreCase)) ||
+                         (u.FirstName.Length >= 2 && u.FirstName.Contains(raw.LecturerName, StringComparison.OrdinalIgnoreCase)) ||
+                         (u.LastName.Length >= 2 && u.LastName.Contains(raw.LecturerName, StringComparison.OrdinalIgnoreCase)) ||
+                         (!string.IsNullOrWhiteSpace(u.Email) && raw.LecturerName.Contains(u.Email.Split('@')[0], StringComparison.OrdinalIgnoreCase)) ||
+                         ((u.LastName.Contains("Gunasekara", StringComparison.OrdinalIgnoreCase) || u.FirstName.Contains("Gunasekara", StringComparison.OrdinalIgnoreCase)) &&
+                          (raw.LecturerName.Contains("Gunadasa", StringComparison.OrdinalIgnoreCase) || raw.LecturerName.Contains("Gundasa", StringComparison.OrdinalIgnoreCase) || raw.LecturerName.Contains("Pethmi", StringComparison.OrdinalIgnoreCase)))
+                        ));
+
+                    bookingUserId = matchingLecturer?.Id ?? adminId;
+                    lecturerDisplayName = matchingLecturer != null
+                        ? $"{matchingLecturer.FirstName} {matchingLecturer.LastName}".Trim()
+                        : raw.LecturerName;
+                }
 
                 string roomCode = raw.RoomCode.Trim();
                 if (!venueMap.TryGetValue(roomCode, out var venue))
@@ -582,7 +640,7 @@ namespace VenueBookingSystem.Infrastructure.Services
                     EndTime = raw.EndTime,
                     CourseCode = raw.CourseCode,
                     Description = raw.CourseName,
-                    LecturerName = raw.LecturerName,
+                    LecturerName = lecturerDisplayName,
                     CreatedAt = DateTime.UtcNow
                 };
                 timetableEntriesToAdd.Add(timetableEntry);
@@ -622,7 +680,7 @@ namespace VenueBookingSystem.Infrastructure.Services
                                 VenueId = venue.Id,
                                 StartTime = bookingStart,
                                 EndTime = bookingEnd,
-                                Purpose = $"Lecture: {raw.CourseCode} - {raw.CourseName} ({raw.LecturerName})",
+                                Purpose = $"Lecture: {raw.CourseCode} - {raw.CourseName} ({lecturerDisplayName})",
                                 DocumentType = "Academic Lecture",
                                 DocumentUrl = $"/uploads/timetables/{sourceFileName}",
                                 Status = "Confirmed",
@@ -719,21 +777,21 @@ namespace VenueBookingSystem.Infrastructure.Services
             {
                 // Monday
                 new RawTimetableEntry { CourseCode = "COMP510", CourseName = "Fundamentals of IT & IS (Stream A)", LecturerName = "Meena Kumari", RoomCode = "R102", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP511", CourseName = "IT Professional Skills", LecturerName = "Pethmi Gundasa", RoomCode = "M415", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP511", CourseName = "IT Professional Skills", LecturerName = "Pethmi Gunasekara", RoomCode = "M415", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
                 new RawTimetableEntry { CourseCode = "SOFT708", CourseName = "Mobile Applications Development", LecturerName = "Havea Fonua", RoomCode = "R103", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(11, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP514", CourseName = "Fundamentals of Computer Databases (Stream B)", LecturerName = "TBC", RoomCode = "M408", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP514", CourseName = "Fundamentals of Computer Databases (Stream B)", LecturerName = "Avishka Jayawardana", RoomCode = "M408", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP515", CourseName = "Fundamentals of Computer Networking (Stream A)", LecturerName = "Lei Song", RoomCode = "R102", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
                 new RawTimetableEntry { CourseCode = "INFO813", CourseName = "Artificial Intelligence", LecturerName = "Farah Younas", RoomCode = "M316", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP701", CourseName = "IT Project Management", LecturerName = "Pethmi Gunadasa", RoomCode = "R105", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(17, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP701", CourseName = "IT Project Management", LecturerName = "Pethmi Gunasekara", RoomCode = "R105", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(17, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP601", CourseName = "System Analysis and Design", LecturerName = "Saba Mustafa", RoomCode = "R106", DayOfWeek = DayOfWeek.Monday, StartTime = new TimeSpan(14, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
 
                 // Tuesday
                 new RawTimetableEntry { CourseCode = "SOFT708", CourseName = "Mobile Applications Development", LecturerName = "Havea Fonua", RoomCode = "M213", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(11, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP514", CourseName = "Fundamentals of Computer Databases (Stream A)", LecturerName = "Meena Kumari", RoomCode = "R103", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP602", CourseName = "Computer System Testing", LecturerName = "Arsalan Liaqat", RoomCode = "R102", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP515", CourseName = "Fundamentals of Computer Networking (Stream B)", LecturerName = "TBC", RoomCode = "M316", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP515", CourseName = "Fundamentals of Computer Networking (Stream B)", LecturerName = "Avishka Jayawardana", RoomCode = "M316", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP516", CourseName = "Fundamentals of Network Security", LecturerName = "Arsalan Liaqat", RoomCode = "R103", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(15, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP617", CourseName = "Requirements Modelling", LecturerName = "Pethmi Gunadasa", RoomCode = "R106", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(15, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP617", CourseName = "Requirements Modelling", LecturerName = "Pethmi Gunasekara", RoomCode = "R106", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(15, 0, 0) },
                 new RawTimetableEntry { CourseCode = "INFO812", CourseName = "Data Mining", LecturerName = "Farah Younas", RoomCode = "M316", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
                 new RawTimetableEntry { CourseCode = "INFO714", CourseName = "E-Business Strategies and M-Commerce", LecturerName = "Saba Mustafa", RoomCode = "M213", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(14, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
                 new RawTimetableEntry { CourseCode = "NZDITTS", CourseName = "NZDITTS L5 Group 2 Tutorial", LecturerName = "NZDITTS Staff", RoomCode = "R101", DayOfWeek = DayOfWeek.Tuesday, StartTime = new TimeSpan(14, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
@@ -744,16 +802,16 @@ namespace VenueBookingSystem.Infrastructure.Services
                 new RawTimetableEntry { CourseCode = "MATH501", CourseName = "Essentials of Mathematics and Statistics", LecturerName = "Lin Zhao", RoomCode = "R101", DayOfWeek = DayOfWeek.Wednesday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
                 new RawTimetableEntry { CourseCode = "CONE709", CourseName = "Network System Security", LecturerName = "Rekha Bhatt", RoomCode = "M412", DayOfWeek = DayOfWeek.Wednesday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(13, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP516", CourseName = "Fundamentals of Network Security", LecturerName = "Arsalan Liaqat", RoomCode = "M415", DayOfWeek = DayOfWeek.Wednesday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(15, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP510", CourseName = "Fundamentals of IT & IS (Stream B)", LecturerName = "TBC", RoomCode = "M408", DayOfWeek = DayOfWeek.Wednesday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(15, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP617", CourseName = "Requirements Modelling", LecturerName = "Pethmi Gunadasa", RoomCode = "R101", DayOfWeek = DayOfWeek.Wednesday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(15, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP510", CourseName = "Fundamentals of IT & IS (Stream B)", LecturerName = "Avishka Jayawardana", RoomCode = "M408", DayOfWeek = DayOfWeek.Wednesday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(15, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP617", CourseName = "Requirements Modelling", LecturerName = "Pethmi Gunasekara", RoomCode = "R101", DayOfWeek = DayOfWeek.Wednesday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(15, 0, 0) },
                 new RawTimetableEntry { CourseCode = "SOFT807", CourseName = "Cloud Application Development", LecturerName = "Rakesh Kumar", RoomCode = "M316", DayOfWeek = DayOfWeek.Wednesday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(17, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP514", CourseName = "Fundamentals of Computer Databases (Stream A)", LecturerName = "Meena Kumari", RoomCode = "R103", DayOfWeek = DayOfWeek.Wednesday, StartTime = new TimeSpan(15, 0, 0), EndTime = new TimeSpan(18, 0, 0) },
 
                 // Thursday
                 new RawTimetableEntry { CourseCode = "COMP510", CourseName = "Fundamentals of IT & IS (Stream A)", LecturerName = "Meena Kumari", RoomCode = "R101", DayOfWeek = DayOfWeek.Thursday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP515", CourseName = "Fundamentals of Computer Networking (Stream B)", LecturerName = "TBC", RoomCode = "M316", DayOfWeek = DayOfWeek.Thursday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP515", CourseName = "Fundamentals of Computer Networking (Stream B)", LecturerName = "Avishka Jayawardana", RoomCode = "M316", DayOfWeek = DayOfWeek.Thursday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
                 new RawTimetableEntry { CourseCode = "CONE810", CourseName = "Computer and Communication Network Security", LecturerName = "Arsalan Liaqat", RoomCode = "M415", DayOfWeek = DayOfWeek.Thursday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(13, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP510", CourseName = "Fundamentals of IT & IS (Stream B)", LecturerName = "TBC", RoomCode = "M412", DayOfWeek = DayOfWeek.Thursday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP510", CourseName = "Fundamentals of IT & IS (Stream B)", LecturerName = "Avishka Jayawardana", RoomCode = "M412", DayOfWeek = DayOfWeek.Thursday, StartTime = new TimeSpan(12, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
                 new RawTimetableEntry { CourseCode = "MATH501", CourseName = "Essentials of Mathematics and Statistics", LecturerName = "Lin Zhao", RoomCode = "R101", DayOfWeek = DayOfWeek.Thursday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP513", CourseName = "Fundamentals of Computer Programming", LecturerName = "Meena Kumari", RoomCode = "M316", DayOfWeek = DayOfWeek.Thursday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
                 new RawTimetableEntry { CourseCode = "INFO714", CourseName = "E-Business Strategies and M-Commerce", LecturerName = "Saba Mustafa", RoomCode = "M213", DayOfWeek = DayOfWeek.Thursday, StartTime = new TimeSpan(14, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
@@ -761,9 +819,9 @@ namespace VenueBookingSystem.Infrastructure.Services
 
                 // Friday
                 new RawTimetableEntry { CourseCode = "INFO716", CourseName = "Business Intelligence and Analytics", LecturerName = "Havea Fonua", RoomCode = "R103", DayOfWeek = DayOfWeek.Friday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(11, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP511", CourseName = "IT Professional Skills", LecturerName = "Pethmi Gundasa", RoomCode = "M415", DayOfWeek = DayOfWeek.Friday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP511", CourseName = "IT Professional Skills", LecturerName = "Pethmi Gunasekara", RoomCode = "M415", DayOfWeek = DayOfWeek.Friday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP515", CourseName = "Fundamentals of Computer Networking (Stream A)", LecturerName = "Lei Song", RoomCode = "R102", DayOfWeek = DayOfWeek.Friday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
-                new RawTimetableEntry { CourseCode = "COMP514", CourseName = "Fundamentals of Computer Databases (Stream B)", LecturerName = "TBC", RoomCode = "M412", DayOfWeek = DayOfWeek.Friday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
+                new RawTimetableEntry { CourseCode = "COMP514", CourseName = "Fundamentals of Computer Databases (Stream B)", LecturerName = "Avishka Jayawardana", RoomCode = "M412", DayOfWeek = DayOfWeek.Friday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(12, 0, 0) },
                 new RawTimetableEntry { CourseCode = "SOFT806", CourseName = "Continuous Integration and Continuous Deployment", LecturerName = "Lin Zhao", RoomCode = "M316", DayOfWeek = DayOfWeek.Friday, StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(13, 0, 0) },
                 new RawTimetableEntry { CourseCode = "COMP621", CourseName = "Operating Systems", LecturerName = "Saranya Selvarangan", RoomCode = "R103", DayOfWeek = DayOfWeek.Friday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(16, 0, 0) },
                 new RawTimetableEntry { CourseCode = "CONE811", CourseName = "Penetration Testing", LecturerName = "Rekha Bhatt", RoomCode = "M415", DayOfWeek = DayOfWeek.Friday, StartTime = new TimeSpan(13, 0, 0), EndTime = new TimeSpan(17, 0, 0) },

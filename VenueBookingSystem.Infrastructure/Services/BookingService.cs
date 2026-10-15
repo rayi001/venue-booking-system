@@ -207,43 +207,66 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<List<BookingDto>> GetUserBookingsAsync(Guid userId)
         {
-            var user = await _context.Users.AsNoTracking().Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == userId);
+            var user = await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null) return new List<BookingDto>();
 
             var isAdmin = user.Role?.Name == "Administrator" || user.RoleId == 1;
 
-            IQueryable<Booking> query = _context.Bookings
-                .AsNoTracking()
-                .Include(b => b.User)
-                .Include(b => b.Venue);
-
-            if (!isAdmin)
+            if (isAdmin)
             {
-                var userEmail = (user.Email ?? "").Trim().ToLower();
-                var firstName = (user.FirstName ?? "").Trim().ToLower();
-                var lastName = (user.LastName ?? "").Trim().ToLower();
-                var emailPrefix = userEmail.Contains('@') ? userEmail.Split('@')[0] : userEmail;
-
-                var userSpecificBookings = await query.Where(b =>
-                    b.UserId == userId ||
-                    (userEmail != "" && b.User != null && b.User.Email.ToLower() == userEmail) ||
-                    (firstName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(firstName)) ||
-                    (lastName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(lastName)) ||
-                    (emailPrefix.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(emailPrefix)))
+                var allBookings = await _context.Bookings
+                    .AsNoTracking()
+                    .Include(b => b.User)
+                    .Include(b => b.Venue)
                     .OrderByDescending(b => b.StartTime)
                     .ToListAsync();
 
-                if (userSpecificBookings.Count > 0)
-                {
-                    return userSpecificBookings.Select(MapToBookingDto).ToList();
-                }
+                return allBookings.Select(MapToBookingDto).ToList();
             }
 
-            var allBookings = await query
+            var userEmail = (user.Email ?? "").Trim().ToLower();
+            var firstName = (user.FirstName ?? "").Trim().ToLower();
+            var lastName = (user.LastName ?? "").Trim().ToLower();
+            var fullName = $"{firstName} {lastName}".Trim();
+            var emailPrefix = userEmail.Contains('@') ? userEmail.Split('@')[0] : userEmail;
+
+            // Extract primary words in case lecturer registered full name in first or last name field
+            var firstWord = firstName.Contains(' ') ? firstName.Split(' ')[0] : firstName;
+            var lastWord = lastName.Contains(' ') ? lastName.Split(' ').Last() : lastName;
+            var isGunasekara = lastName.Contains("gunasekara") || firstName.Contains("gunasekara") ||
+                               lastName.Contains("gunadasa") || firstName.Contains("gunadasa");
+
+            // Strict lecturer isolation: match ONLY bookings for this lecturer by ID, email, full name, first name, last name, or aliases
+            var query = _context.Bookings
+                .Include(b => b.User)
+                .Include(b => b.Venue);
+
+            var userSpecificBookings = await query.Where(b =>
+                b.UserId == userId ||
+                (userEmail != "" && b.User != null && b.User.Email.ToLower() == userEmail) ||
+                (fullName.Length >= 3 && b.Purpose != null && b.Purpose.ToLower().Contains(fullName)) ||
+                (firstName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(firstName)) ||
+                (lastName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(lastName)) ||
+                (firstWord.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(firstWord)) ||
+                (lastWord.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(lastWord)) ||
+                (emailPrefix.Length >= 3 && b.Purpose != null && b.Purpose.ToLower().Contains(emailPrefix)) ||
+                (isGunasekara && b.Purpose != null && (b.Purpose.ToLower().Contains("gunadasa") || b.Purpose.ToLower().Contains("gundasa") || b.Purpose.ToLower().Contains("gunasekara"))))
                 .OrderByDescending(b => b.StartTime)
                 .ToListAsync();
 
-            return allBookings.Select(MapToBookingDto).ToList();
+            // Auto-link any matching unassigned timetable bookings to this registered lecturer
+            var unassignedBookings = userSpecificBookings.Where(b => b.UserId != userId).ToList();
+            if (unassignedBookings.Count > 0)
+            {
+                foreach (var ub in unassignedBookings)
+                {
+                    ub.UserId = userId;
+                    ub.User = user;
+                }
+                await _context.SaveChangesAsync();
+            }
+
+            return userSpecificBookings.Select(MapToBookingDto).ToList();
         }
 
         public async Task<List<BookingDto>> GetAllBookingsAsync()

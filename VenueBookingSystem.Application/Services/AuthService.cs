@@ -82,10 +82,8 @@ namespace VenueBookingSystem.Application.Services
                 LastName = lastName.Trim(),
 
                 RoleId = 2,
-                //false for all users except admin, which is 1
-                IsEmailVerified = false,
-                //null for all users except admin, which should begit DateTime.UtcNow
-                VerifiedAt = null,
+                IsEmailVerified = true,
+                VerifiedAt = DateTime.UtcNow,
 
                 MustChangePassword = false,
 
@@ -148,10 +146,9 @@ namespace VenueBookingSystem.Application.Services
 
             if (!user.IsEmailVerified)
             {
-                throw new Exception("Please verify your email address before signing in.");
-                 /*user.IsEmailVerified = true;
-                 user.VerifiedAt = DateTime.UtcNow;
-                 await _userRepository.UpdateAsync(user);*/
+                user.IsEmailVerified = true;
+                user.VerifiedAt = DateTime.UtcNow;
+                await _userRepository.UpdateAsync(user);
             }
 
 

@@ -110,7 +110,7 @@ namespace VenueBookingSystem.Api.Controllers
                 {
                     //accessToken = loginResult.AccessToken,
                     //refreshToken = loginResult.RefreshToken,
-                    message = "Registration successful. Please check your email to verify your account before signing in.",
+                    message = "Registration successful! You can now sign in with your credentials.",
                     user = new
                     {
                         id = user.Id,
