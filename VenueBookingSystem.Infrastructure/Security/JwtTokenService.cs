@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces.Security;
+using VenueBookingSystem.Application.Security;
 using VenueBookingSystem.Domain.Entities;
 using VenueBookingSystem.Infrastructure.Common.Settings;
 
@@ -65,7 +66,12 @@ namespace VenueBookingSystem.Infrastructure.Security
                 new Claim(
                     SessionTimeClaim,
                     sessionTime.Ticks.ToString())
-            };
+            }
+            .Concat(
+                RolePermissionMap
+                    .GetPermissionsForRole(user.Role.Name)
+                    .Select(permission => new Claim(AppPermissions.ClaimType, permission)))
+            .ToArray();
 
             var key =
                 new SymmetricSecurityKey(
@@ -103,7 +109,11 @@ namespace VenueBookingSystem.Infrastructure.Security
 
                 LastName = user.LastName,
 
-                Role = user.Role.Name
+                Role = user.Role.Name,
+
+                Permissions = RolePermissionMap
+                    .GetPermissionsForRole(user.Role.Name)
+                    .ToList()
             };
         }
 

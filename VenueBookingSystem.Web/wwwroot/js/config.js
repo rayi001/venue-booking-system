@@ -1,11 +1,10 @@
 (() => {
     const apiBaseMeta = document.querySelector('meta[name="api-base-url"]');
-    const configuredBase = apiBaseMeta?.content?.trim();
-    if (configuredBase && !configuredBase.includes('7297')) {
-        window.API_BASE_URL = configuredBase.replace(/\/$/, '');
-    } else {
-        window.API_BASE_URL = 'http://localhost:5298/api';
-    }
+    const configuredBase = (window.API_BASE_URL || apiBaseMeta?.content || '').trim();
+
+    window.API_BASE_URL = configuredBase
+        ? configuredBase.replace(/\/$/, '')
+        : '/api';
 
     // Safety Early Window Function Guards to prevent ReferenceErrors if HTML buttons are clicked before app.js completes load
     window.switchTab = window.switchTab || function(tabId) {

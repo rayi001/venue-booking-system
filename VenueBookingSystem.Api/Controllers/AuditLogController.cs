@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Application.Security;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -17,7 +18,7 @@ namespace VenueBookingSystem.Api.Controllers
             _auditLogService = auditLogService;
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.AuditLogs.View)]
         [HttpGet]
         public async Task<IActionResult> GetLogs([FromQuery] int limit = 100, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
         {

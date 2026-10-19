@@ -1,9 +1,7 @@
 const API = (() => {
-  const configuredBase = (window.API_BASE_URL || '').trim();
-  if (configuredBase && !configuredBase.includes('7297')) {
+    //const configuredBase = (window.API_BASE_URL || new URL('/api', window.location.origin).toString()).trim();
+    const configuredBase = (window.API_BASE_URL || '').toString().trim();
     return configuredBase.replace(/\/$/, '');
-  }
-  return 'http://localhost:5298/api';
 })();
 
 

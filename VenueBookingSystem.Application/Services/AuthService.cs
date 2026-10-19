@@ -4,6 +4,7 @@ using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Application.Interfaces.Repositories;
 using VenueBookingSystem.Application.Interfaces.Security;
+using VenueBookingSystem.Application.Security;
 using VenueBookingSystem.Domain.Entities;
 
 namespace VenueBookingSystem.Application.Services
@@ -12,6 +13,7 @@ namespace VenueBookingSystem.Application.Services
     {
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
+        private readonly IRoleRepository _roleRepository;
         private readonly IEmailVerificationService _emailVerificationService;
         private readonly IJwtTokenService _jwtTokenService;
         private readonly IRefreshTokenService _refreshTokenService;
@@ -20,12 +22,14 @@ namespace VenueBookingSystem.Application.Services
         public AuthService(
             IUserRepository userRepository,
             IPasswordHasher passwordHasher,
+            IRoleRepository roleRepository,
             IEmailVerificationService emailVerificationService,
             IJwtTokenService jwtTokenService,
             IRefreshTokenService refreshTokenService)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
+            _roleRepository = roleRepository;
             _emailVerificationService = emailVerificationService;
             _jwtTokenService = jwtTokenService;
             _refreshTokenService = refreshTokenService;
@@ -68,6 +72,9 @@ namespace VenueBookingSystem.Application.Services
             if (existingUser != null)
                 throw new InvalidOperationException("An account with this email already exists.");
 
+            var defaultRole = await _roleRepository.GetByNameAsync(RolePermissionMap.RoleNames.Lecturer)
+                ?? throw new InvalidOperationException($"Default role '{RolePermissionMap.RoleNames.Lecturer}' was not found.");
+
             var user = new User
             {
                 Id = Guid.NewGuid(),
@@ -81,10 +88,9 @@ namespace VenueBookingSystem.Application.Services
 
                 LastName = lastName.Trim(),
 
-                RoleId = 2,
-                //false for all users except admin, which is 1
+                RoleId = defaultRole.Id,
+                Role = defaultRole,
                 IsEmailVerified = false,
-                //null for all users except admin, which should begit DateTime.UtcNow
                 VerifiedAt = null,
 
                 MustChangePassword = false,
@@ -255,6 +261,9 @@ namespace VenueBookingSystem.Application.Services
                 var givenName = !string.IsNullOrWhiteSpace(firstName) ? firstName.Trim() : email.Split('@')[0];
                 var surName = !string.IsNullOrWhiteSpace(lastName) ? lastName.Trim() : "User";
 
+                var defaultRole = await _roleRepository.GetByNameAsync(RolePermissionMap.RoleNames.Lecturer)
+                    ?? throw new InvalidOperationException($"Default role '{RolePermissionMap.RoleNames.Lecturer}' was not found.");
+
                 user = new User
                 {
                     Id = Guid.NewGuid(),
@@ -262,7 +271,8 @@ namespace VenueBookingSystem.Application.Services
                     FirstName = givenName,
                     LastName = surName,
                     PasswordHash = _passwordHasher.HashPassword(Guid.NewGuid().ToString("N")),
-                    RoleId = 2,
+                    RoleId = defaultRole.Id,
+                    Role = defaultRole,
                     IsEmailVerified = true,
                     VerifiedAt = DateTime.UtcNow,
                     MustChangePassword = false,
