@@ -18,5 +18,6 @@ namespace VenueBookingSystem.Application.Common.Settings
         public string Username { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
         public bool EnableSsl { get; set; } = true;
+        public bool AutoVerifyWhenSmtpNotConfigured { get; set; } = true;
     }
 }

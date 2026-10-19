@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Net;
 using System.Net.Mail;
 using System.Text;
@@ -32,8 +33,12 @@ namespace VenueBookingSystem.Infrastructure.Email
                 $"{_settings.VerificationBaseUrl}?token={Uri.EscapeDataString(verificationToken)}";
 
             _logger.LogInformation(
-                "Sending verification email to {Email}",
-                email);
+                "============================================================" + Environment.NewLine +
+                "📧 EMAIL VERIFICATION GENERATED FOR {Email}:" + Environment.NewLine +
+                "🔗 VERIFICATION LINK: {VerificationUrl}" + Environment.NewLine +
+                "============================================================",
+                email,
+                verificationUrl);
 
             var subject = "Verify your email address";
             var bodyHtml = $"""
@@ -248,15 +253,81 @@ namespace VenueBookingSystem.Infrastructure.Email
                 """;
         }
 
+        private void SaveEmailPreview(string toEmail, string subject, string bodyHtml)
+        {
+            try
+            {
+                var fullPageHtml = $$"""
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>{{WebUtility.HtmlEncode(subject)}}</title>
+                        <style>
+                            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; margin: 0; }
+                            .header { background: #1e293b; padding: 18px 22px; border-radius: 8px 8px 0 0; border: 1px solid #334155; border-bottom: none; }
+                            .body-card { background: #ffffff; color: #1e293b; padding: 24px; border-radius: 0 0 8px 8px; border: 1px solid #334155; }
+                            .badge { display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; background: #2563eb; color: #ffffff; }
+                        </style>
+                    </head>
+                    <body>
+                        <div style="max-width: 680px; margin: 0 auto;">
+                            <div class="header">
+                                <span class="badge">OUTGOING SYSTEM EMAIL</span>
+                                <h2 style="margin: 10px 0 6px 0; font-size: 1.25rem; color: #f1f5f9;">{{WebUtility.HtmlEncode(subject)}}</h2>
+                                <div style="font-size: 0.85rem; color: #94a3b8; line-height: 1.4;">
+                                    <b>To:</b> {{WebUtility.HtmlEncode(toEmail)}}<br>
+                                    <b>Time:</b> {{DateTime.Now:yyyy-MM-dd HH:mm:ss}} (NZDT)
+                                </div>
+                            </div>
+                            <div class="body-card">
+                                {{bodyHtml}}
+                            </div>
+                        </div>
+                    </body>
+                    </html>
+                    """;
+
+                var targetDirs = new[]
+                {
+                    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wwwroot", "sent-emails"),
+                    Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "sent-emails"),
+                    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "VenueBookingSystem.Web", "wwwroot", "sent-emails")),
+                    Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "VenueBookingSystem.Api", "wwwroot", "sent-emails")),
+                    @"c:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Web\wwwroot\sent-emails",
+                    @"c:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Api\wwwroot\sent-emails"
+                };
+
+                var safeFileName = string.Join("_", toEmail.Split(Path.GetInvalidFileNameChars()));
+
+                foreach (var dir in targetDirs)
+                {
+                    try
+                    {
+                        if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                        File.WriteAllText(Path.Combine(dir, "latest-verification.html"), fullPageHtml, Encoding.UTF8);
+                        File.WriteAllText(Path.Combine(dir, $"{safeFileName}.html"), fullPageHtml, Encoding.UTF8);
+                    }
+                    catch { }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not save email preview to disk.");
+            }
+        }
+
         private async Task SendSmtpEmailAsync(string toEmail, string subject, string bodyHtml)
         {
+            SaveEmailPreview(toEmail, subject, bodyHtml);
+
             if (string.IsNullOrWhiteSpace(_settings.SmtpServer))
             {
-                _logger.LogWarning(
-                    "SMTP is not configured. Email to {ToEmail} was not sent. Subject: {Subject}",
+                _logger.LogInformation(
+                    "SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: {ToEmail}, Subject: {Subject}",
                     toEmail,
                     subject);
-                _logger.LogInformation("Email body: {BodyHtml}", bodyHtml);
                 return;
             }
 
