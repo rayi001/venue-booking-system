@@ -1,2 +1,14 @@
 [2026-10-19 14:06:42.555 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
 [2026-10-19 14:07:09.625 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 125.1321 ms
+[2026-10-19 16:24:43.736 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-19 16:26:01.897 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 20.6714 ms
+[2026-10-19 16:35:19.246 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 387.5344 ms
+[2026-10-19 21:11:29.235 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-19 21:15:52.422 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 125.9455 ms
+[2026-10-19 21:22:16.618 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 3.9368 ms
+[2026-10-19 21:22:36.856 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 4.9209 ms
+[2026-10-19 21:24:42.185 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 24.3218 ms
+[2026-10-19 21:24:42.220 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 4.7005 ms
+[2026-10-19 21:24:42.228 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 12.6188 ms
+[2026-10-19 21:24:42.235 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 26.8364 ms
+[2026-10-19 21:24:42.987 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 4.1228 ms
