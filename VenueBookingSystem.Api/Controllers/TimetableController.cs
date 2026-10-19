@@ -61,9 +61,15 @@ namespace VenueBookingSystem.Api.Controllers
 
         [AllowAnonymous]
         [HttpGet("export")]
-        public async Task<IActionResult> ExportTimetable([FromQuery] string format = "ics", [FromQuery] Guid? venueId = null)
+        public async Task<IActionResult> ExportTimetable([FromQuery] string format = "ics", [FromQuery] string? venueId = null)
         {
-            var export = await _timetableService.ExportTimetableAsync(format, venueId);
+            Guid? parsedVenueId = null;
+            if (!string.IsNullOrWhiteSpace(venueId) && Guid.TryParse(venueId.Trim(), out var parsedGuid))
+            {
+                parsedVenueId = parsedGuid;
+            }
+
+            var export = await _timetableService.ExportTimetableAsync(format, parsedVenueId);
 
             return File(
                 export.Content,

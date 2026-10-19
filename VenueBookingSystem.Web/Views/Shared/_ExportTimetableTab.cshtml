@@ -32,10 +32,9 @@
         </div>
 
         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-            <button class="btn-primary" style="padding: 12px 24px; font-size: 1rem; font-weight: 700;" onclick="executeTimetableExportFromTab()">
+            <button id="btn-export-timetable-download" type="button" class="btn-primary" style="padding: 12px 24px; font-size: 1rem; font-weight: 700;" onclick="(window.executeTimetableExportFromTab || window.downloadTimetableSelectedExport)()">
                 📥 Download Timetable Schedule
             </button>
-            <span style="font-size: 0.85rem; color: var(--text-muted);">Format updates dynamically. No registration required for basic exports.</span>
         </div>
     </div>
 

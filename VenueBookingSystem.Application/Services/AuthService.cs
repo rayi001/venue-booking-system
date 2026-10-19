@@ -1,6 +1,8 @@
 using System;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
 using VenueBookingSystem.Application.Common.Models;
+using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Application.Interfaces.Repositories;
 using VenueBookingSystem.Application.Interfaces.Security;
@@ -15,20 +17,22 @@ namespace VenueBookingSystem.Application.Services
         private readonly IEmailVerificationService _emailVerificationService;
         private readonly IJwtTokenService _jwtTokenService;
         private readonly IRefreshTokenService _refreshTokenService;
-
+        private readonly EmailSettings _emailSettings;
 
         public AuthService(
             IUserRepository userRepository,
             IPasswordHasher passwordHasher,
             IEmailVerificationService emailVerificationService,
             IJwtTokenService jwtTokenService,
-            IRefreshTokenService refreshTokenService)
+            IRefreshTokenService refreshTokenService,
+            IOptions<EmailSettings>? emailSettings = null)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
             _emailVerificationService = emailVerificationService;
             _jwtTokenService = jwtTokenService;
             _refreshTokenService = refreshTokenService;
+            _emailSettings = emailSettings?.Value ?? new EmailSettings();
         }
 
 
@@ -38,7 +42,8 @@ namespace VenueBookingSystem.Application.Services
             string email,
             string password,
             string firstName,
-            string lastName)
+            string lastName,
+            string? role = null)
         {
             email = email.Trim().ToLower();
 
@@ -68,6 +73,8 @@ namespace VenueBookingSystem.Application.Services
             if (existingUser != null)
                 throw new InvalidOperationException("An account with this email already exists.");
 
+            int roleId = string.Equals(role, "Administrator", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+
             var user = new User
             {
                 Id = Guid.NewGuid(),
@@ -81,10 +88,8 @@ namespace VenueBookingSystem.Application.Services
 
                 LastName = lastName.Trim(),
 
-                RoleId = 2,
-                //false for all users except admin, which is 1
+                RoleId = roleId,
                 IsEmailVerified = false,
-                //null for all users except admin, which should begit DateTime.UtcNow
                 VerifiedAt = null,
 
                 MustChangePassword = false,
@@ -149,9 +154,6 @@ namespace VenueBookingSystem.Application.Services
             if (!user.IsEmailVerified)
             {
                 throw new Exception("Please verify your email address before signing in.");
-                 /*user.IsEmailVerified = true;
-                 user.VerifiedAt = DateTime.UtcNow;
-                 await _userRepository.UpdateAsync(user);*/
             }
 
 

@@ -12,9 +12,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css">
-    <script src="js/config.js?v=20261012_v111"></script>
-    <script src="js/app.js?v=20261012_v111"></script>
+    <link rel="stylesheet" href="css/styles.css?v=20261020_v302">
+    <script src="js/config.js?v=20261020_v302"></script>
+    <script src="js/app.js?v=20261020_v302"></script>
 </head>
 <body>
 
@@ -136,10 +136,9 @@
                     </div>
 
                     <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-                        <button class="btn-primary" style="padding: 12px 24px; font-size: 1rem; font-weight: 700;" onclick="executeTimetableExportFromTab()">
+                        <button id="btn-export-timetable-download" type="button" class="btn-primary" style="padding: 12px 24px; font-size: 1rem; font-weight: 700;" onclick="(window.executeTimetableExportFromTab || window.downloadTimetableSelectedExport)()">
                             📥 Download Timetable Schedule
                         </button>
-                        <span style="font-size: 0.85rem; color: var(--text-muted);">Format updates dynamically. No registration required for basic exports.</span>
                     </div>
                 </div>
 
@@ -854,6 +853,54 @@
                 <button type="button" class="btn-secondary" style="width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none; font-weight: 600; padding: 10px;" onclick="closeModal('import-timetable-modal'); window.requestOriginalSemesterTimetable();">
                     ⚡ Submit Request for Semester 3 2026 Timetable
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Email Verification Notice Modal -->
+    <div id="verify-email-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 550px;">
+            <div class="modal-header">
+                <h3 class="modal-title">📧 Verify Your Email Address</h3>
+                <button class="close-btn" onclick="closeModal('verify-email-modal')">&times;</button>
+            </div>
+            <div style="padding: 0.5rem 0 1rem 0; text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 0.6rem;">✉️</div>
+                <h4 style="margin: 0 0 0.5rem 0; font-size: 1.25rem; color: var(--text-main);">Registration Successful!</h4>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.2rem; line-height: 1.5;">
+                    We have generated a verification email for:<br>
+                    <strong id="verify-modal-email" style="color: #60a5fa; font-size: 1.05rem;">user@university.edu</strong>
+                </p>
+
+                <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 14px; margin-bottom: 1.5rem; text-align: left; font-size: 0.9rem; line-height: 1.5;">
+                    <div style="font-weight: 600; color: #93c5fd; margin-bottom: 6px;">💡 Verification Options:</div>
+                    <div style="color: var(--text-main); margin-bottom: 4px;">• Click <strong>"1-Click Instant Verify & Proceed"</strong> to verify and continue to Login.</div>
+                    <div style="color: var(--text-main); margin-bottom: 4px;">• Or click <strong>"Open Verification Link"</strong> to visit the official verification URL.</div>
+                    <div style="color: var(--text-main);">• Or click <strong>"View Generated Verification Email"</strong> to inspect the email message.</div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button type="button" id="verify-modal-quick-btn" class="btn-primary" style="padding: 12px; font-size: 1rem; font-weight: 700; background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%); border: none; cursor: pointer; border-radius: 6px;" onclick="window.quickVerifyFromModal()">
+                        ⚡ 1-Click Instant Verify & Proceed to Sign In
+                    </button>
+
+                    <a id="verify-modal-link-btn" href="#" target="_blank" class="btn-outline" style="padding: 11px; font-size: 0.95rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; border-color: #3b82f6; color: #60a5fa;">
+                        🔗 Open Verification Link (Official URL)
+                    </a>
+
+                    <a id="verify-modal-preview-btn" href="/sent-emails/latest-verification.html" target="_blank" class="btn-outline" style="padding: 10px; font-size: 0.9rem; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; border-color: #64748b; color: var(--text-muted);">
+                        📨 View Generated Verification Email Message
+                    </a>
+                </div>
+
+                <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
+                    <button type="button" class="btn-outline" style="padding: 6px 12px; font-size: 0.8rem;" onclick="window.resendVerificationFromModal()">
+                        🔄 Resend Email
+                    </button>
+                    <button type="button" class="btn-outline" style="padding: 6px 12px; font-size: 0.8rem;" onclick="closeModal('verify-email-modal'); openModal('login-modal');">
+                        Go to Login
+                    </button>
+                </div>
             </div>
         </div>
     </div>
