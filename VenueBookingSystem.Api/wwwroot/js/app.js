@@ -8,16 +8,7 @@
             .replace(/'/g, '&#039;');
     }
 
-    var API_BASE = 'http://localhost:5298/api';
-    (() => {
-        const configuredBase = (window.API_BASE_URL || '').trim();
-        if (configuredBase && !configuredBase.includes('7297')) {
-            API_BASE = configuredBase.replace(/\/$/, '');
-        } else {
-            API_BASE = 'http://localhost:5298/api';
-        }
-    })();
-
+var API_BASE = (window.API_BASE_URL || `${window.location.protocol}//${window.location.hostname}:5298/api`).replace(/\/$/, '');
 
     function resolveMediaUrl(url) {
         if (!url) return url;
@@ -833,7 +824,7 @@
         try {
             const res = await fetch(`${API_BASE}/Feature`);
             const data = await parseJsonResponse(res);
-            state.features = data;
+            state.features = Array.isArray(data) ? data : (data?.value || data?.items || data?.data || []);
             renderFeatureFilters();
         } catch (err) {
             console.error('Error loading features:', err);
@@ -843,7 +834,8 @@
     function renderFeatureFilters() {
         const container = document.getElementById('feature-filter-tags');
         if (!container) return;
-        container.innerHTML = state.features.map(f => `
+        const features = Array.isArray(state.features) ? state.features : [];
+        container.innerHTML = features.map(f => `
         <div class="check-tag ${state.selectedFeatures.has(f.id) ? 'selected' : ''}" onclick="toggleFeatureFilter('${f.id}')">
             <span>${f.name}</span>
         </div>
@@ -3048,7 +3040,12 @@ window.adminUploadTimetableDocument = adminImportTimetableDocument;
 window.adminUploadTimetableDocumentReal = adminImportTimetableDocument;
 window.adminImportOriginalTimetable = adminImportOriginalTimetable;
 window.adminImportOriginalTimetableReal = adminImportOriginalTimetable;
-
+window.applyFilters = loadVenues;
+window.executeTimetableExportFromTab = downloadTimetableSelectedExport;
+window.loadExportTabPreview = loadExportTabPreview;
+window.setVenueViewMode = setVenueViewMode;
+window.triggerBatchReminders = triggerBatchReminders;
+window.filterMyBookings = filterMyBookings;
 
 
 

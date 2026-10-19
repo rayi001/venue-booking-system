@@ -379,7 +379,7 @@ app.MapFallbackToFile("index.html");
 
 app.Run();
 
-static DateTime NormalizeUtcTimestamp(DateTime timestamp)
+/*static DateTime NormalizeUtcTimestamp(DateTime timestamp)
 {
     var utc = timestamp.Kind == DateTimeKind.Utc
         ? timestamp
@@ -387,4 +387,4 @@ static DateTime NormalizeUtcTimestamp(DateTime timestamp)
 
     var normalizedTicks = utc.Ticks - (utc.Ticks % 10);
     return new DateTime(normalizedTicks, DateTimeKind.Utc);
-}
+}*/

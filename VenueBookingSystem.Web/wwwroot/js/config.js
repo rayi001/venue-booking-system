@@ -1,12 +1,26 @@
 (() => {
     const apiBaseMeta = document.querySelector('meta[name="api-base-url"]');
     const configuredBase = apiBaseMeta?.content?.trim();
-    if (configuredBase && !configuredBase.includes('7297')) {
-        window.API_BASE_URL = configuredBase.replace(/\/$/, '');
-    } else {
-        window.API_BASE_URL = 'http://localhost:5298/api';
-    }
 
+    const resolveApiBaseUrl = (value) => {
+        const defaultApiBase = `${window.location.protocol}//${window.location.hostname}:5298/api`;
+
+        if (!value) {
+            return defaultApiBase;
+        }
+
+        if (/^https?:\/\//i.test(value)) {
+            return value.replace(/\/$/, '');
+        }
+
+        if (value.startsWith('/')) {
+            return `${window.location.protocol}//${window.location.hostname}:5298${value}`.replace(/\/$/, '');
+        }
+
+        return new URL(value, window.location.origin).toString().replace(/\/$/, '');
+    };
+
+    window.API_BASE_URL = resolveApiBaseUrl(configuredBase);
     // Safety Early Window Function Guards to prevent ReferenceErrors if HTML buttons are clicked before app.js completes load
     window.switchTab = window.switchTab || function(tabId) {
         if (typeof window.switchTabReal === 'function') {

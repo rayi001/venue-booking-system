@@ -1,11 +1,7 @@
 const API = (() => {
-  const configuredBase = (window.API_BASE_URL || '').trim();
-  if (configuredBase && !configuredBase.includes('7297')) {
+  const configuredBase = (window.API_BASE_URL || `${window.location.protocol}//${window.location.hostname}:5298/api`).trim();
     return configuredBase.replace(/\/$/, '');
-  }
-  return 'http://localhost:5298/api';
 })();
-
 
 async function apiPost(path, body) {
   const res = await fetch(`${API}${path}`, {
