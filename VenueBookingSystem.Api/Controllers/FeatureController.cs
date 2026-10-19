@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Application.Security;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -24,7 +25,7 @@ namespace VenueBookingSystem.Api.Controllers
             return Ok(features);
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.Features.Manage)]
         [HttpPost]
         public async Task<IActionResult> CreateFeature([FromBody] CreateFeatureDto request)
         {

@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Web.Services;
 using Serilog;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,7 @@ builder.Services.AddHttpContextAccessor();
 
 // Configure HTTP Client for API Integration
 var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5298/api/";
+
 builder.Services.AddHttpClient<IVenueService, ApiVenueService>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
@@ -97,6 +99,14 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
+
+app.MapGet("/app-config.js", (IConfiguration configuration) =>
+{
+    var apiBaseUrl = configuration["FrontendSettings:ApiBaseUrl"] ?? "/api";
+    var script = $"window.API_BASE_URL = {JsonSerializer.Serialize(apiBaseUrl.TrimEnd('/'))};";
+
+    return Results.Text(script, "application/javascript");
+});
 
 app.Logger.LogInformation(
     "Starting VenueBookingSystem Web in {Environment} environment.",

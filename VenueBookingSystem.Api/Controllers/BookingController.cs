@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Application.Security;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -89,7 +90,7 @@ namespace VenueBookingSystem.Api.Controllers
                 return Unauthorized(new { message = "Invalid user claims." });
             }
 
-            var isAdmin = User.IsInRole("Administrator");
+            var isAdmin = User.HasClaim(AppPermissions.ClaimType, AppPermissions.Bookings.Manage);
             var bookings = isAdmin
                 ? await _bookingService.GetAllBookingsAsync()
                 : await _bookingService.GetUserBookingsAsync(userId);
@@ -106,7 +107,7 @@ namespace VenueBookingSystem.Api.Controllers
             return Ok(bookings);
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.Bookings.Manage)]
         [HttpGet("all")]
         public async Task<IActionResult> GetAllBookings([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 100)
         {

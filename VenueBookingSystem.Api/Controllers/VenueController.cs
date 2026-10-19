@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Application.Security;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -49,7 +50,7 @@ namespace VenueBookingSystem.Api.Controllers
             return Ok(venue);
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.Venues.Manage)]
         [HttpPost]
         public async Task<IActionResult> CreateVenue([FromBody] CreateVenueRequest request)
         {
@@ -66,7 +67,7 @@ namespace VenueBookingSystem.Api.Controllers
             }
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.Venues.Manage)]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateVenue(Guid id, [FromBody] UpdateVenueRequest request)
         {
@@ -83,7 +84,7 @@ namespace VenueBookingSystem.Api.Controllers
             }
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.Venues.Manage)]
         [HttpPut("{id}/toggle-maintenance")]
         public async Task<IActionResult> ToggleMaintenance(Guid id)
         {
@@ -101,7 +102,7 @@ namespace VenueBookingSystem.Api.Controllers
             }
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.Venues.Manage)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteVenue(Guid id)
         {
@@ -114,7 +115,7 @@ namespace VenueBookingSystem.Api.Controllers
             return Ok(new { message = "Room deleted successfully." });
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.Venues.Manage)]
         [HttpPost("upload-image")]
         public async Task<IActionResult> UploadImage(IFormFile file)
         {

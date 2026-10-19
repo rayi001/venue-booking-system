@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using VenueBookingSystem.Application.Security;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -21,7 +22,9 @@ namespace VenueBookingSystem.Api.Controllers
                     ClaimTypes.Email),
 
                 Role = User.FindFirstValue(
-                    ClaimTypes.Role)
+                    ClaimTypes.Role),
+
+                Permissions = User.FindAll(AppPermissions.ClaimType).Select(c => c.Value).ToArray()
             });
         }
     }

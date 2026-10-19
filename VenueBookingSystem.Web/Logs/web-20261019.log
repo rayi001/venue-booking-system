@@ -1,75 +1,31 @@
 [2026-10-19 14:06:42.555 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
 [2026-10-19 14:07:09.625 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 125.1321 ms
-[2026-10-19 16:24:43.736 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
-[2026-10-19 16:26:01.897 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 20.6714 ms
-[2026-10-19 16:35:19.246 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 387.5344 ms
-[2026-10-19 21:11:29.235 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
-[2026-10-19 21:15:52.422 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 125.9455 ms
-[2026-10-19 21:22:16.618 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 3.9368 ms
-[2026-10-19 21:22:36.856 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 4.9209 ms
-[2026-10-19 21:24:42.185 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 24.3218 ms
-[2026-10-19 21:24:42.220 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 4.7005 ms
-[2026-10-19 21:24:42.228 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 12.6188 ms
-[2026-10-19 21:24:42.235 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 26.8364 ms
-[2026-10-19 21:24:42.987 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 4.1228 ms
-[2026-10-19 21:34:44.162 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 327.7539 ms
-[2026-10-19 21:34:44.254 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 26.3386 ms
-[2026-10-19 21:34:44.276 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 79.8022 ms
-[2026-10-19 21:34:44.327 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 110.3259 ms
-[2026-10-19 21:34:45.978 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 2.0986 ms
-[2026-10-19 21:35:10.970 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 31.8723 ms
-[2026-10-19 21:35:11.026 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 8.2914 ms
-[2026-10-19 21:35:11.048 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 14.3624 ms
-[2026-10-19 21:35:11.051 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 18.4684 ms
-[2026-10-19 21:35:15.690 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 198.9860 ms
-[2026-10-19 22:11:18.398 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
-[2026-10-19 22:13:36.250 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 112.4304 ms
-[2026-10-19 22:13:36.304 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 8.7814 ms
-[2026-10-19 22:13:45.729 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 0.6781 ms
-[2026-10-19 22:15:00.686 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 35.7187 ms
-[2026-10-19 22:15:00.709 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 1.3288 ms
-[2026-10-19 22:15:00.709 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 4.6803 ms
-[2026-10-19 22:15:00.720 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 12.7711 ms
-[2026-10-19 22:15:01.769 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 12.4472 ms
-[2026-10-19 22:15:29.370 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 13.5020 ms
-[2026-10-19 22:15:29.427 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 16.2761 ms
-[2026-10-19 22:15:29.428 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 0.9921 ms
-[2026-10-19 22:15:29.431 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 3.0694 ms
-[2026-10-19 22:15:30.320 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 3.3298 ms
-[2026-10-19 22:31:06.137 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
-[2026-10-19 22:32:08.285 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 499.7164 ms
-[2026-10-19 22:32:08.472 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 71.5345 ms
-[2026-10-19 22:32:08.491 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 90.5842 ms
-[2026-10-19 22:32:08.506 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 106.2514 ms
-[2026-10-19 22:32:09.995 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 143.3467 ms
-[2026-10-19 22:33:30.470 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 7.5515 ms
-[2026-10-19 22:33:30.490 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 3.6286 ms
-[2026-10-19 22:33:30.587 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 102.9016 ms
-[2026-10-19 22:33:30.621 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 133.7512 ms
-[2026-10-19 22:33:31.846 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 52.4472 ms
-[2026-10-19 22:34:12.346 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 7.3413 ms
-[2026-10-19 22:34:12.375 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 10.8729 ms
-[2026-10-19 22:34:12.375 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 3.2450 ms
-[2026-10-19 22:34:12.425 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 53.4412 ms
-[2026-10-19 22:34:13.482 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 14.5109 ms
-[2026-10-19 23:15:09.806 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
-[2026-10-19 23:16:25.222 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 707.7405 ms
-[2026-10-19 23:16:25.337 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 90.4394 ms
-[2026-10-19 23:16:25.350 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 104.4790 ms
-[2026-10-19 23:16:25.367 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 119.9943 ms
-[2026-10-19 23:16:26.378 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 18.0537 ms
-[2026-10-19 23:17:04.104 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 19.5181 ms
-[2026-10-19 23:17:04.135 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 4.5732 ms
-[2026-10-19 23:17:04.143 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 13.9163 ms
-[2026-10-19 23:17:04.220 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 87.0694 ms
-[2026-10-19 23:17:05.839 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 86.9650 ms
-[2026-10-19 23:17:35.824 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 3.1541 ms
-[2026-10-19 23:17:46.607 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 0.7933 ms
-[2026-10-19 23:20:27.576 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /Home/EmailVerified responded 200 in 70.8822 ms
-[2026-10-19 23:20:27.644 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 2.3929 ms
-[2026-10-19 23:20:27.645 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 5.9093 ms
-[2026-10-19 23:20:27.652 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 8.9442 ms
-[2026-10-19 23:20:34.304 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 6.3074 ms
-[2026-10-19 23:21:39.049 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /Home/EmailVerificationFailed responded 200 in 25.2841 ms
-[2026-10-19 23:21:39.104 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 304 in 4.5832 ms
-[2026-10-19 23:21:43.684 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 2.9925 ms
+[2026-10-19 21:34:13.587 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-19 21:34:37.679 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 2279.2503 ms
+[2026-10-19 21:34:37.696 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 14.3425 ms
+[2026-10-19 21:34:37.696 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 14.6664 ms
+[2026-10-19 21:34:37.697 +13:00 WRN] Microsoft.WebTools.BrowserLink.Net.BrowserLinkMiddleware Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+[2026-10-19 21:34:37.717 +13:00 WRN] Microsoft.AspNetCore.Watch.BrowserRefresh.BrowserRefreshMiddleware Unable to configure browser refresh script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+[2026-10-19 21:40:22.489 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-19 21:40:32.325 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 206.1498 ms
+[2026-10-19 21:40:32.334 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 7.9487 ms
+[2026-10-19 21:40:32.335 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 10.9955 ms
+[2026-10-19 21:40:32.339 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 12.8166 ms
+[2026-10-19 21:40:32.344 +13:00 WRN] Microsoft.WebTools.BrowserLink.Net.BrowserLinkMiddleware Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+[2026-10-19 21:40:32.353 +13:00 WRN] Microsoft.AspNetCore.Watch.BrowserRefresh.BrowserRefreshMiddleware Unable to configure browser refresh script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+[2026-10-19 21:41:05.139 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /.well-known/appspecific/com.chrome.devtools.json responded 404 in 10.3750 ms
+[2026-10-19 21:53:24.143 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-19 21:53:33.252 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 3063.8892 ms
+[2026-10-19 21:53:33.260 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 304 in 3.4232 ms
+[2026-10-19 21:53:33.277 +13:00 WRN] Microsoft.WebTools.BrowserLink.Net.BrowserLinkMiddleware Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+[2026-10-19 21:53:33.285 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /.well-known/appspecific/com.chrome.devtools.json responded 404 in 4.9845 ms
+[2026-10-19 21:53:33.288 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 27.0307 ms
+[2026-10-19 21:53:33.297 +13:00 WRN] Microsoft.AspNetCore.Watch.BrowserRefresh.BrowserRefreshMiddleware Unable to configure browser refresh script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+[2026-10-19 21:53:33.376 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 4.6913 ms
+[2026-10-19 22:21:10.446 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-19 22:21:43.985 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 2457.7697 ms
+[2026-10-19 22:21:43.999 +13:00 WRN] Microsoft.WebTools.BrowserLink.Net.BrowserLinkMiddleware Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+[2026-10-19 22:21:44.006 +13:00 WRN] Microsoft.AspNetCore.Watch.BrowserRefresh.BrowserRefreshMiddleware Unable to configure browser refresh script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+[2026-10-19 22:21:44.006 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /.well-known/appspecific/com.chrome.devtools.json responded 404 in 3.8140 ms
+[2026-10-19 22:21:44.006 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 304 in 3.9257 ms
+[2026-10-19 22:21:44.020 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 17.4439 ms
