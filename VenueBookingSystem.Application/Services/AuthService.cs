@@ -1,6 +1,8 @@
 using System;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
 using VenueBookingSystem.Application.Common.Models;
+using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Application.Interfaces.Repositories;
 using VenueBookingSystem.Application.Interfaces.Security;
@@ -17,7 +19,7 @@ namespace VenueBookingSystem.Application.Services
         private readonly IEmailVerificationService _emailVerificationService;
         private readonly IJwtTokenService _jwtTokenService;
         private readonly IRefreshTokenService _refreshTokenService;
-
+        private readonly EmailSettings _emailSettings;
 
         public AuthService(
             IUserRepository userRepository,
@@ -25,7 +27,8 @@ namespace VenueBookingSystem.Application.Services
             IRoleRepository roleRepository,
             IEmailVerificationService emailVerificationService,
             IJwtTokenService jwtTokenService,
-            IRefreshTokenService refreshTokenService)
+            IRefreshTokenService refreshTokenService,
+            IOptions<EmailSettings>? emailSettings = null)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
@@ -33,6 +36,7 @@ namespace VenueBookingSystem.Application.Services
             _emailVerificationService = emailVerificationService;
             _jwtTokenService = jwtTokenService;
             _refreshTokenService = refreshTokenService;
+            _emailSettings = emailSettings?.Value ?? new EmailSettings();
         }
 
 
@@ -42,7 +46,8 @@ namespace VenueBookingSystem.Application.Services
             string email,
             string password,
             string firstName,
-            string lastName)
+            string lastName,
+            string? role = null)
         {
             email = email.Trim().ToLower();
 
@@ -155,9 +160,6 @@ namespace VenueBookingSystem.Application.Services
             if (!user.IsEmailVerified)
             {
                 throw new Exception("Please verify your email address before signing in.");
-                 /*user.IsEmailVerified = true;
-                 user.VerifiedAt = DateTime.UtcNow;
-                 await _userRepository.UpdateAsync(user);*/
             }
 
 

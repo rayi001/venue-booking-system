@@ -175,8 +175,21 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
             }
         }
 
-        // Auto-open Login modal on initial page load for quick authentication
-        if (!state.token || !state.user) {
+        // Check for verification redirect parameters or auto-open login modal
+        const urlParams = new URLSearchParams(window.location.search);
+        const actionParam = urlParams.get('action');
+        const verificationParam = urlParams.get('verification');
+        const emailParam = urlParams.get('email');
+
+        if (actionParam === 'login' || verificationParam === 'success') {
+            openModal('login-modal');
+            if (emailParam) {
+                fillCredentials(emailParam, '');
+            }
+            if (verificationParam === 'success') {
+                showToast('🎉 Email verified successfully! Please enter your password to sign in.', 'success', 7000);
+            }
+        } else if (!state.token || !state.user) {
             fillCredentials('admin@university.edu', 'Admin@123');
             openModal('login-modal');
         }
@@ -375,12 +388,13 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
         const lastName = (document.getElementById('reg-lastname')?.value || '').trim();
         const email = (document.getElementById('reg-email')?.value || '').trim();
         const password = (document.getElementById('reg-password')?.value || '').trim();
+        const role = (document.getElementById('reg-role')?.value || 'Lecturer').trim();
 
         if (!firstName || !lastName || !email || !password) {
             showToast('Please fill out all required fields.', 'error');
             return;
         }
-        handleRegister(firstName, lastName, email, password);
+        handleRegister(firstName, lastName, email, password, role);
     }
 
     // API: Login
@@ -392,7 +406,12 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
                 body: JSON.stringify({ email, password })
             });
             const data = await parseJsonResponse(res);
-            if (!res.ok) throw new Error(data.message || 'Login failed.');
+            if (!res.ok) {
+                if (data && (data.isEmailVerified === false || (data.message && data.message.includes('verify your email')))) {
+                    showVerificationActionDialog(email, data.verificationUrl);
+                }
+                throw new Error(data.message || 'Login failed.');
+            }
 
             state.token = data.accessToken || data.token;
             state.user = data.user || {
@@ -481,39 +500,168 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
     window.handleSsoLogin = handleSsoLogin;
     window.handleSsoLoginReal = handleSsoLogin;
 
+    let currentPendingVerificationEmail = '';
+
+    // Show dedicated Verification Modal on Register
+    function showVerificationModal(email, verificationUrl, emailPreviewUrl) {
+        currentPendingVerificationEmail = email;
+        const emailEl = document.getElementById('verify-modal-email');
+        if (emailEl) emailEl.textContent = email;
+
+        const linkBtn = document.getElementById('verify-modal-link-btn');
+        if (linkBtn) {
+            if (verificationUrl) {
+                linkBtn.href = verificationUrl;
+            } else {
+                linkBtn.href = `${API_BASE}/emailverification/verify`;
+            }
+        }
+
+        const previewBtn = document.getElementById('verify-modal-preview-btn');
+        if (previewBtn) {
+            if (emailPreviewUrl) {
+                previewBtn.href = emailPreviewUrl;
+            } else {
+                previewBtn.href = '/sent-emails/latest-verification.html';
+            }
+        }
+
+        openModal('verify-email-modal');
+    }
+    window.showVerificationModal = showVerificationModal;
+
+    async function quickVerifyFromModal() {
+        if (!currentPendingVerificationEmail) {
+            showToast('No pending verification email found.', 'error');
+            return;
+        }
+        await quickVerifyAccount(currentPendingVerificationEmail);
+        closeModal('verify-email-modal');
+        openModal('login-modal');
+        fillCredentials(currentPendingVerificationEmail, '');
+    }
+    window.quickVerifyFromModal = quickVerifyFromModal;
+
+    async function resendVerificationFromModal() {
+        if (!currentPendingVerificationEmail) {
+            showToast('No pending email address specified.', 'warning');
+            return;
+        }
+        try {
+            showToast('Resending verification email...', 'info');
+            const res = await fetch(`${API_BASE}/emailverification/resend`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: currentPendingVerificationEmail })
+            });
+            const data = await parseJsonResponse(res);
+            if (res.ok) {
+                showToast(data.message || 'Verification email resent successfully.', 'success');
+            } else {
+                showToast(data.message || 'Failed to resend verification email.', 'error');
+            }
+        } catch (err) {
+            showToast(err.message || 'Failed to resend verification email.', 'error');
+        }
+    }
+    window.resendVerificationFromModal = resendVerificationFromModal;
+
+    async function quickVerifyAccount(email) {
+        try {
+            showToast('Verifying account...', 'info');
+            const res = await fetch(`${API_BASE}/Auth/quick-verify?emailQuery=${encodeURIComponent(email)}`);
+            const data = await parseJsonResponse(res);
+            if (res.ok) {
+                showToast(data.message || 'Email verified successfully! You can now log in.', 'success', 7000);
+                const prompt = document.getElementById('login-verification-prompt');
+                if (prompt) {
+                    prompt.style.background = '#f0fdf4';
+                    prompt.style.border = '1px solid #86efac';
+                    prompt.innerHTML = `
+                        <div style="font-size: 0.92rem; color: #166534; font-weight: 700;">
+                            🎉 Account verified successfully! Enter your password and click Log In.
+                        </div>
+                    `;
+                }
+            } else {
+                showToast(data.message || 'Verification failed.', 'error');
+            }
+        } catch (err) {
+            showToast(err.message || 'Verification error.', 'error');
+        }
+    }
+    window.quickVerifyAccount = quickVerifyAccount;
+
+    function showVerificationActionDialog(email, verificationUrl) {
+        currentPendingVerificationEmail = email;
+        let verifyContainer = document.getElementById('login-verification-prompt');
+        if (!verifyContainer) {
+            const loginForm = document.getElementById('login-modal')?.querySelector('form');
+            if (loginForm) {
+                verifyContainer = document.createElement('div');
+                verifyContainer.id = 'login-verification-prompt';
+                verifyContainer.style.margin = '1rem 0';
+                verifyContainer.style.padding = '14px';
+                verifyContainer.style.borderRadius = '8px';
+                verifyContainer.style.background = '#fef2f2';
+                verifyContainer.style.border = '1px solid #f87171';
+                loginForm.prepend(verifyContainer);
+            }
+        }
+        if (verifyContainer) {
+            verifyContainer.style.background = '#fef2f2';
+            verifyContainer.style.border = '1px solid #f87171';
+            verifyContainer.innerHTML = `
+                <div style="font-size: 0.92rem; color: #991b1b; margin-bottom: 8px;">
+                    <strong>⚠️ Please verify your email before signing in</strong><br>
+                    <span>Account: <b>${escapeHtml(email)}</b></span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                    <button type="button" class="btn-primary" style="padding: 7px 14px; font-size: 0.85rem; background: #16a34a; font-weight: 700; border: none; cursor: pointer; border-radius: 4px;" onclick="quickVerifyAccount('${escapeHtml(email)}')">
+                        ⚡ 1-Click Instant Verify
+                    </button>
+                    ${verificationUrl ? `
+                    <a href="${verificationUrl}" target="_blank" class="btn-outline" style="padding: 7px 14px; font-size: 0.85rem; text-decoration: none; display: inline-block;">
+                        🔗 Open Verification Link
+                    </a>` : ''}
+                    <a href="/sent-emails/latest-verification.html" target="_blank" class="btn-outline" style="padding: 7px 14px; font-size: 0.85rem; text-decoration: none; display: inline-block; color: #475569;">
+                        📨 View Email
+                    </a>
+                </div>
+            `;
+        }
+    }
+    window.showVerificationActionDialog = showVerificationActionDialog;
+
     // API: Register
-    async function handleRegister(firstName, lastName, email, password) {
+    async function handleRegister(firstName, lastName, email, password, role = 'Lecturer') {
         try {
             const res = await fetch(`${API_BASE}/Auth/register`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ firstName, lastName, email, password })
+                body: JSON.stringify({ firstName, lastName, email, password, role })
             });
             const data = await parseJsonResponse(res);
             if (!res.ok) throw new Error(data.message || 'Registration failed.');
 
-            showToast(
-                data.message || 'Registration successful. Please check your email to verify your account.',
-                'success'
-            );
             closeModal('register-modal');
-            openModal('login-modal');
-            /* state.token = data.accessToken || data.token;
-             state.user = data.user || {
-                 id: data.userId || data.id,
-                 email: data.email,
-                 firstName: firstName,
-                 lastName: lastName,
-                 roleName: 'Lecturer'
-             };
-     
-             localStorage.setItem('token', state.token);
-             localStorage.setItem('user', JSON.stringify(state.user));
-             localStorage.setItem('ais_session_start', Date.now().toString());
-     
-             showToast('Registration successful! You are now logged in.', 'success');
-             closeModal('register-modal');
-             initAuthUI();*/
+
+            if (data.isEmailVerified) {
+                openModal('login-modal');
+                fillCredentials(email, '');
+                showToast(
+                    data.message || 'Registration successful! Your account is active and verified. Please sign in.',
+                    'success',
+                    7000
+                );
+            } else {
+                showToast(
+                    'Registration successful! Please verify your email to activate your account.',
+                    'info',
+                    8000
+                );
+                showVerificationModal(email, data.verificationUrl, data.emailPreviewUrl);
+            }
         } catch (err) {
             showToast(err.message, 'error');
         }
@@ -2512,60 +2660,109 @@ function getBadgeHtml(status) {
         }
     }
 
-    async function downloadTimetableExport(format) {
-        try {
-            const res = await fetch(`${API_BASE}/Timetable/export?format=${encodeURIComponent(format)}`, {
-                headers: state.token ? { 'Authorization': `Bearer ${state.token}` } : {}
-            });
+    let isTimetableExportInProgress = false;
+    async function executeTimetableExportFromTab(optionalFormat) {
+        if (isTimetableExportInProgress) {
+            console.warn('Timetable export already in progress. Ignoring duplicate trigger.');
+            return;
+        }
+        isTimetableExportInProgress = true;
+        setTimeout(() => { isTimetableExportInProgress = false; }, 2500);
 
+        const formatSelect = document.getElementById('export-tab-format-select') || document.getElementById('timetable-export-format');
+        const format = (optionalFormat || (formatSelect ? formatSelect.value : 'ics')).toLowerCase().trim() || 'ics';
+        const venueSelect = document.getElementById('export-tab-venue-select');
+        const venueId = (venueSelect ? venueSelect.value : '').trim();
+
+        try {
+            if (typeof showToast === 'function') {
+                showToast(`Preparing ${format.toUpperCase()} timetable download...`, 'info', 2500);
+            }
+
+            let url = `${API_BASE}/Timetable/export?format=${encodeURIComponent(format)}`;
+            if (venueId) {
+                url += `&venueId=${encodeURIComponent(venueId)}`;
+            }
+
+            const headers = {};
+            if (typeof state !== 'undefined' && state.token) {
+                headers['Authorization'] = `Bearer ${state.token}`;
+            }
+
+            const res = await fetch(url, { headers });
             if (!res.ok) {
-                const data = await parseJsonResponse(res);
-                throw new Error(data.message || 'Timetable export failed.');
+                let errText = 'Export failed.';
+                try {
+                    const errData = await res.json();
+                    errText = errData.message || errText;
+                } catch (_) {
+                    errText = await res.text() || errText;
+                }
+                throw new Error(errText);
             }
 
             const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
+            const blobUrl = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
-            const extension = (format || 'ics').toLowerCase();
-            a.download = `timetable.${extension}`;
+            a.style.display = 'none';
+            a.href = blobUrl;
+            a.download = `timetable.${format}`;
             document.body.appendChild(a);
             a.click();
-            a.remove();
-            window.URL.revokeObjectURL(url);
-            showToast('Timetable exported successfully.', 'success');
+            setTimeout(() => {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                window.URL.revokeObjectURL(blobUrl);
+            }, 1000);
+
+            if (typeof showToast === 'function') {
+                showToast(`✅ Timetable exported successfully (${format.toUpperCase()})`, 'success', 5000);
+            }
         } catch (err) {
-            showToast(err.message, 'error');
+            console.error('Export error, attempting direct fallback download:', err);
+            try {
+                let fallbackUrl = `${API_BASE}/Timetable/export?format=${encodeURIComponent(format)}`;
+                if (venueId) fallbackUrl += `&venueId=${encodeURIComponent(venueId)}`;
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = fallbackUrl;
+                a.download = `timetable.${format}`;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+            } catch (fallbackErr) {
+                if (typeof showToast === 'function') {
+                    showToast(err.message || 'Timetable export failed.', 'error');
+                }
+            }
+        } finally {
+            setTimeout(() => { isTimetableExportInProgress = false; }, 1200);
         }
     }
-
-    async function downloadTimetableIcs() {
-        return downloadTimetableExport('ics');
-    }
-
-    async function downloadTimetableSelectedExport() {
-        const formatSelect = document.getElementById('timetable-export-format');
-        const format = formatSelect?.value || 'ics';
-        const venueId = document.getElementById('export-tab-venue-select')?.value || '';
-        let url = `${API_BASE}/Timetable/export?format=${encodeURIComponent(format)}`;
-        if (venueId) {
-            url += `&venueId=${encodeURIComponent(venueId)}`;
-        }
-        showToast(`Downloading timetable schedule in ${format.toUpperCase()} format...`, 'info');
-        window.location.href = url;
-    }
+    window.executeTimetableExportFromTab = executeTimetableExportFromTab;
+    window.executeTimetableExportFromTabReal = executeTimetableExportFromTab;
+    window.downloadTimetableSelectedExport = executeTimetableExportFromTab;
+    window.downloadTimetableExport = executeTimetableExportFromTab;
+    window.downloadTimetableIcs = function() { return executeTimetableExportFromTab('ics'); };
 
     async function loadExportTabPreview() {
         const tbody = document.getElementById('export-tab-preview-tbody');
         const venueSelect = document.getElementById('export-tab-venue-select');
 
-        if (venueSelect && venueSelect.options.length <= 1 && state.venues && state.venues.length > 0) {
-            state.venues.forEach(v => {
-                const opt = document.createElement('option');
-                opt.value = v.id;
-                opt.textContent = `${v.name} (${v.code} - ${v.location})`;
-                venueSelect.appendChild(opt);
-            });
+        if (venueSelect && venueSelect.options.length <= 1) {
+            try {
+                if (!state.venues || state.venues.length === 0) {
+                    const vRes = await fetch(`${API_BASE}/Venue`);
+                    state.venues = await parseJsonResponse(vRes);
+                }
+                if (Array.isArray(state.venues)) {
+                    state.venues.forEach(v => {
+                        const opt = document.createElement('option');
+                        opt.value = v.id;
+                        opt.textContent = `${v.name} (${v.code} - ${v.location})`;
+                        venueSelect.appendChild(opt);
+                    });
+                }
+            } catch (_) {}
         }
 
         try {

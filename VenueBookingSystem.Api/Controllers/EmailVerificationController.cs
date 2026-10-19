@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using VenueBookingSystem.Api.DTOs;
 using VenueBookingSystem.Application.Common.Settings;
@@ -12,15 +12,18 @@ namespace VenueBookingSystem.Api.Controllers
     public class EmailVerificationController : ControllerBase
     {
         private readonly IEmailVerificationService _emailVerificationService;
+        private readonly IEmailVerificationTokenRepository _tokenRepository;
         private readonly IUserRepository _userRepository;
         private readonly EmailSettings _emailSettings;
 
         public EmailVerificationController(
             IEmailVerificationService emailVerificationService,
+            IEmailVerificationTokenRepository tokenRepository,
             IUserRepository userRepository,
             IOptions<EmailSettings> settings)
         {
             _emailVerificationService = emailVerificationService;
+            _tokenRepository = tokenRepository;
             _userRepository = userRepository;
             _emailSettings = settings.Value;
         }
@@ -31,29 +34,35 @@ namespace VenueBookingSystem.Api.Controllers
             [FromQuery] string token)
         {
             var successUrl = _emailSettings.EmailVerifiedRedirectUrl;
-
             var failedUrl =  _emailSettings.EmailVerificationFailedRedirectUrl;
 
             if (string.IsNullOrWhiteSpace(token))
             {
-                //return Redirect(failedUrl);
                 return Redirect(AppendQueryString(failedUrl, "verification", "failed"));
             }
 
+            string? userEmail = null;
+            try
+            {
+                var tokenEntity = await _tokenRepository.GetByTokenAsync(token);
+                userEmail = tokenEntity?.User?.Email;
+            }
+            catch { }
 
             var result =
                 await _emailVerificationService
                     .VerifyEmailAsync(token);
 
-
             if (result)
             {
-                //return Redirect(successUrl);
-                return Redirect(AppendQueryString(successUrl, "verification", "success"));
+                var redirectUrl = successUrl;
+                if (!string.IsNullOrWhiteSpace(userEmail))
+                {
+                    redirectUrl = AppendQueryString(redirectUrl, "email", userEmail);
+                }
+                return Redirect(AppendQueryString(redirectUrl, "verification", "success"));
             }
 
-
-            //return Redirect(failedUrl);
             return Redirect(AppendQueryString(failedUrl, "verification", "failed"));
         }
 

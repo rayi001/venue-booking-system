@@ -9,7 +9,8 @@ namespace VenueBookingSystem.Application.Interfaces
             string email,
             string password,
             string firstName,
-            string lastName);
+            string lastName,
+            string? role = null);
 
 
         Task<AuthenticationResult> LoginAsync(
