@@ -6,5 +6,11 @@ namespace VenueBookingSystem.Api.DTOs
         public string Password { get; set; } = string.Empty;
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
+        public string Role { get; set; } = "Lecturer";
+    }
+
+    public class QuickVerifyRequest
+    {
+        public string Email { get; set; } = string.Empty;
     }
 }
