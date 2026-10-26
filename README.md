@@ -41,3 +41,22 @@ Services:
 - API: `http://localhost:5298`
 - Web: `http://localhost:5000`
 - MySQL: `localhost:3306`
+
+## Vercel frontend deployment
+
+The frontend loads `/app-config.js` before `js/config.js` to initialize `window.API_BASE_URL`.
+
+- In the ASP.NET Web host, `/app-config.js` is generated at runtime from `FrontendSettings:ApiBaseUrl`.
+- In static hosting (for example Vercel), `VenueBookingSystem.Web/wwwroot/app-config.js` provides a safe default of `/api`.
+- The static file uses a guard and does not overwrite an already-set runtime value.
+
+### Required API routing on Vercel
+
+For Vercel static deployment, `/api/*` must be rewritten to the real backend API host. Do not leave placeholder domains in production config.
+
+Use **Project Settings → Rewrites** and add:
+
+- Source: `/api/:path*`
+- Destination: `https://<your-real-api-host>/api/:path*`
+
+Keep `app-config.js` at `/api` unless you intentionally need a direct cross-origin API base URL.
