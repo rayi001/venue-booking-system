@@ -100,12 +100,19 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 
-app.MapGet("/app-config.js", (IConfiguration configuration) =>
+app.Use(async (context, next) =>
 {
-    var apiBaseUrl = configuration["FrontendSettings:ApiBaseUrl"] ?? "/api";
-    var script = $"window.API_BASE_URL = {JsonSerializer.Serialize(apiBaseUrl.TrimEnd('/'))};";
+    if (context.Request.Path.Equals("/app-config.js", StringComparison.OrdinalIgnoreCase))
+    {
+        var apiBaseUrl = app.Configuration["FrontendSettings:ApiBaseUrl"] ?? "/api";
+        var script = $"window.API_BASE_URL = {JsonSerializer.Serialize(apiBaseUrl.TrimEnd('/'))};";
 
-    return Results.Text(script, "application/javascript");
+        context.Response.ContentType = "application/javascript; charset=utf-8";
+        await context.Response.WriteAsync(script);
+        return;
+    }
+
+    await next();
 });
 
 app.Logger.LogInformation(
