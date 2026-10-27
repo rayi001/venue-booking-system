@@ -982,6 +982,12 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
         try {
             const res = await fetch(`${API_BASE}/Feature`);
             const data = await parseJsonResponse(res);
+            if (!res.ok) {
+                throw new Error(data.message || `Feature request failed with status ${res.status}.`);
+            }
+            if (!Array.isArray(data)) {
+                throw new Error('Feature API returned an invalid response.');
+            }
             state.features = data;
             renderFeatureFilters();
         } catch (err) {
