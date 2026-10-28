@@ -1,0 +1,33 @@
+
+version: 2.1
+
+jobs:
+  build:
+    machine:
+      image: ubuntu-2404:current
+
+    steps:
+      - checkout
+
+      - run:
+          name: Check Docker versions
+          command: |
+            docker --version
+            docker compose version
+
+      - run:
+          name: Validate Docker Compose configuration
+          command: |
+            export MYSQL_ROOT_PASSWORD=ci_only_dummy_password
+            docker compose config -q
+
+      - run:
+          name: Build API and Web images
+          command: |
+            export MYSQL_ROOT_PASSWORD=ci_only_dummy_password
+            docker compose build api web
+
+workflows:
+  venue-booking-ci:
+    jobs:
+      - build
