@@ -1,0 +1,8 @@
+[2026-10-29 09:42:28.730 +13:00 INF] VenueBookingSystem.Web Starting VenueBookingSystem Web in Development environment.
+[2026-10-29 15:55:44.336 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /Home/EmailVerified responded 200 in 363.5890 ms
+[2026-10-29 15:55:44.396 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 13.5639 ms
+[2026-10-29 15:55:44.407 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 24.1942 ms
+[2026-10-29 15:55:44.420 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 39.7636 ms
+[2026-10-29 15:55:44.765 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 304 in 2.6891 ms
+[2026-10-29 15:55:55.778 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /Home/EmailVerificationFailed responded 200 in 25.4143 ms
+[2026-10-29 15:56:00.674 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET / responded 200 in 74.1831 ms

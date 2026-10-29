@@ -1,0 +1,80 @@
+[2026-10-29 09:42:28.055 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-10-29 09:42:31.832 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-10-29 09:42:32.823 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom M316
+[2026-10-29 09:42:32.860 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: avishkavinod1@gmail.com, Subject: Upcoming room booking reminder: Classroom M316
+[2026-10-29 09:42:33.027 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom M213
+[2026-10-29 09:42:33.100 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: avishkavinod1@gmail.com, Subject: Upcoming room booking reminder: Classroom M412
+[2026-10-29 09:42:33.169 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom R103
+[2026-10-29 09:42:33.235 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom M415
+[2026-10-29 09:42:33.241 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom R101
+[2026-10-29 09:42:33.300 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom R101
+[2026-10-29 09:42:33.884 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Automated 24-Hour Reminder Service sent 8 booking reminder email(s).
+[2026-10-29 09:43:14.566 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /health responded 200 in 308.9756 ms
+[2026-10-29 09:46:15.523 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 46.5242 ms
+[2026-10-29 09:46:15.704 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 59.4240 ms
+[2026-10-29 09:46:15.713 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 68.5381 ms
+[2026-10-29 09:46:15.722 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 77.5727 ms
+[2026-10-29 09:46:16.893 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 304 in 1.2983 ms
+[2026-10-29 09:46:16.903 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 495.8747 ms
+[2026-10-29 09:46:16.903 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 496.4695 ms
+[2026-10-29 09:46:16.961 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 554.8696 ms
+[2026-10-29 09:46:16.980 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 573.5045 ms
+[2026-10-29 09:46:17.545 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 121.3612 ms
+[2026-10-29 09:46:26.887 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 1882.3606 ms
+[2026-10-29 09:46:31.597 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 131.1220 ms
+[2026-10-29 15:28:00.572 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 608.8021 ms
+[2026-10-29 15:45:53.987 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 1433.7885 ms
+[2026-10-29 15:45:53.992 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 1684.0908 ms
+[2026-10-29 15:45:59.850 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 1312.6226 ms
+[2026-10-29 15:46:13.511 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/export responded 200 in 710.9437 ms
+[2026-10-29 15:46:47.443 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 62.5672 ms
+[2026-10-29 15:46:58.705 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 307.8623 ms
+[2026-10-29 15:47:03.691 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 740.6842 ms
+[2026-10-29 15:53:17.878 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 45.2422 ms
+[2026-10-29 15:53:21.806 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 385.5945 ms
+[2026-10-29 15:53:21.807 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 392.5272 ms
+[2026-10-29 15:53:21.820 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 395.5201 ms
+[2026-10-29 15:53:21.870 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 113.2212 ms
+[2026-10-29 15:53:21.943 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 497.3318 ms
+[2026-10-29 15:53:24.091 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 127.5652 ms
+[2026-10-29 15:53:28.783 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 92.3342 ms
+[2026-10-29 15:54:19.663 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 173.0205 ms
+[2026-10-29 15:54:57.931 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService ============================================================
+📧 EMAIL VERIFICATION GENERATED FOR avishkavinodcgl@gmail.com:
+🔗 VERIFICATION LINK: http://localhost:5298/api/emailverification/verify?token=kLAvqyQF2u5t3rAfTZykDCn5xcN2ev-mZOt_kcud8pmSo169F0YD6zUNQ9hGGzQ7fB-OnScix7UKKrw9b6Cs8g
+============================================================
+[2026-10-29 15:54:58.339 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: avishkavinodcgl@gmail.com, Subject: Verify your email address
+[2026-10-29 15:54:58.423 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/register responded 200 in 1773.4580 ms
+[2026-10-29 15:55:23.325 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /sent-emails/latest-verification.html responded 200 in 26.0472 ms
+[2026-10-29 15:55:23.591 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.ico responded 200 in 5.5941 ms
+[2026-10-29 15:55:43.737 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/emailverification/verify responded 302 in 100.3600 ms
+[2026-10-29 15:55:44.564 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 2.4664 ms
+[2026-10-29 15:55:44.564 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 4.9283 ms
+[2026-10-29 15:55:44.571 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 11.0121 ms
+[2026-10-29 15:55:44.590 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 28.7402 ms
+[2026-10-29 15:55:55.746 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/emailverification/verify responded 302 in 7.1208 ms
+[2026-10-29 15:55:55.934 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 2.1705 ms
+[2026-10-29 15:55:55.935 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 4.1042 ms
+[2026-10-29 15:55:55.935 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 3.4474 ms
+[2026-10-29 15:55:55.960 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 28.7225 ms
+[2026-10-29 15:56:00.711 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.7513 ms
+[2026-10-29 15:56:00.714 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 4.9649 ms
+[2026-10-29 15:56:00.715 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 6.7449 ms
+[2026-10-29 15:56:00.729 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 19.6739 ms
+[2026-10-29 15:57:01.995 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 137.4605 ms
+[2026-10-29 15:57:07.686 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 404.4685 ms
+[2026-10-29 15:57:14.418 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 131.9344 ms
+[2026-10-29 15:57:15.891 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 96.8059 ms
+[2026-10-29 15:57:20.519 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 86.2902 ms
+[2026-10-29 15:57:21.614 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 133.1350 ms
+[2026-10-29 15:57:31.917 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 193.7951 ms
+[2026-10-29 15:57:37.639 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 91.2824 ms
+[2026-10-29 15:57:48.817 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 94.6264 ms
+[2026-10-29 15:58:14.907 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 223.5216 ms
+[2026-10-29 15:58:16.236 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 149.1410 ms
+[2026-10-29 15:58:22.449 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 145.0320 ms
+[2026-10-29 15:58:28.266 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 173.0589 ms
+[2026-10-29 15:58:30.180 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 133.3121 ms
+[2026-10-29 15:58:31.666 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 165.4992 ms
+[2026-10-29 15:58:36.192 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 72.6693 ms
+[2026-10-29 15:58:40.590 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 83.5985 ms
