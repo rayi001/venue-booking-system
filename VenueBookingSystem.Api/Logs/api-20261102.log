@@ -1,0 +1,469 @@
+[2026-11-02 11:10:32.074 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-02 11:10:32.809 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database '' on server '127.0.0.1'.
+[2026-11-02 11:10:32.823 +13:00 ERR] Program An error occurred while initializing or seeding the database.
+MySqlConnector.MySqlException (0x80004005): Access denied for user 'root'@'localhost' (using password: YES)
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 885
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 527
+   at MySqlConnector.Core.ConnectionPool.ConnectSessionAsync(MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 427
+   at MySqlConnector.Core.ConnectionPool.ConnectSessionAsync(MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 432
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 109
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 142
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1056
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 556
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlRelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlDatabaseCreator.<>c__DisplayClass20_0.<<ExistsAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlDatabaseCreator.<>c__DisplayClass20_0.<<ExistsAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Migrations.HistoryRepository.ExistsAsync(CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Migrations.Internal.Migrator.MigrateAsync(String targetMigration, CancellationToken cancellationToken)
+   at Program.<Main>$(String[] args) in C:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Api\Program.cs:line 281
+[2026-11-02 11:10:32.994 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-11-02 11:10:33.247 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database 'vbs01' on server '127.0.0.1'.
+[2026-11-02 11:10:33.258 +13:00 ERR] Microsoft.EntityFrameworkCore.Query An exception occurred while iterating over the results of a query for context type 'VenueBookingSystem.Infrastructure.Data.ApplicationDbContext'.
+MySqlConnector.MySqlException (0x80004005): Access denied for user 'root'@'localhost' (using password: YES)
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 885
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 527
+   at MySqlConnector.Core.ConnectionPool.ConnectSessionAsync(MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 427
+   at MySqlConnector.Core.ConnectionPool.ConnectSessionAsync(MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 432
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 109
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 142
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1056
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 556
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlRelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+MySqlConnector.MySqlException (0x80004005): Access denied for user 'root'@'localhost' (using password: YES)
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 885
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 527
+   at MySqlConnector.Core.ConnectionPool.ConnectSessionAsync(MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 427
+   at MySqlConnector.Core.ConnectionPool.ConnectSessionAsync(MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 432
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 109
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 142
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1056
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 556
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlRelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+[2026-11-02 11:10:33.262 +13:00 ERR] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Error occurred while executing Booking Reminder Background Service.
+MySqlConnector.MySqlException (0x80004005): Access denied for user 'root'@'localhost' (using password: YES)
+   at MySqlConnector.Core.ServerSession.ReceiveReplyAsync(IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 885
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 527
+   at MySqlConnector.Core.ConnectionPool.ConnectSessionAsync(MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 427
+   at MySqlConnector.Core.ConnectionPool.ConnectSessionAsync(MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 432
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 109
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 142
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1056
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 556
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlRelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at VenueBookingSystem.Infrastructure.Services.BookingService.SendUpcomingBookingRemindersAsync() in C:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Infrastructure\Services\BookingService.cs:line 730
+   at VenueBookingSystem.Api.Services.BookingReminderBackgroundService.ExecuteAsync(CancellationToken stoppingToken) in C:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Api\Services\BookingReminderBackgroundService.cs:line 36
+[2026-11-02 11:12:18.864 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-02 11:12:20.024 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-11-02 11:12:58.888 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /health responded 200 in 141.6365 ms
+[2026-11-02 11:13:07.958 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 258.6473 ms
+[2026-11-02 11:14:30.795 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 6.4020 ms
+[2026-11-02 11:14:30.829 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 304 in 2.9529 ms
+[2026-11-02 11:14:30.850 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 23.4915 ms
+[2026-11-02 11:14:30.855 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 23.6136 ms
+[2026-11-02 11:14:30.912 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 31.5495 ms
+[2026-11-02 11:14:30.953 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 72.2065 ms
+[2026-11-02 11:14:30.959 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 78.3519 ms
+[2026-11-02 11:14:30.978 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 97.3545 ms
+[2026-11-02 11:14:39.044 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 3573.8055 ms
+[2026-11-02 11:14:45.464 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 203.5623 ms
+[2026-11-02 11:14:47.328 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 89.4251 ms
+[2026-11-02 11:14:50.983 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 123.2352 ms
+[2026-11-02 11:15:50.100 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 2.6298 ms
+[2026-11-02 11:15:50.103 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 10.7814 ms
+[2026-11-02 11:15:50.103 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 10.2414 ms
+[2026-11-02 11:15:50.135 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 39.5656 ms
+[2026-11-02 11:15:50.197 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 401 in 78.3595 ms
+[2026-11-02 11:15:51.394 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 208.8148 ms
+[2026-11-02 11:17:12.169 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 24.4579 ms
+[2026-11-02 11:17:12.227 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 152.8187 ms
+[2026-11-02 11:17:12.233 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 173.4017 ms
+[2026-11-02 11:17:12.263 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 193.7427 ms
+[2026-11-02 11:17:17.090 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 1035.0441 ms
+[2026-11-02 11:18:09.846 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 45.9339 ms
+[2026-11-02 11:18:10.660 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 11.7176 ms
+[2026-11-02 11:18:10.681 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 33.7293 ms
+[2026-11-02 11:18:10.681 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 32.1995 ms
+[2026-11-02 11:18:10.781 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 128.1526 ms
+[2026-11-02 11:18:11.844 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 1184.4971 ms
+[2026-11-02 11:18:14.130 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 246.7468 ms
+[2026-11-02 11:18:23.536 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 271.6410 ms
+[2026-11-02 11:18:30.243 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 171.7686 ms
+[2026-11-02 11:18:37.749 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 322.7757 ms
+[2026-11-02 11:18:51.337 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 2.5199 ms
+[2026-11-02 11:18:51.857 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.4746 ms
+[2026-11-02 11:18:51.872 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 19.1738 ms
+[2026-11-02 11:18:51.887 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 29.3329 ms
+[2026-11-02 11:18:51.888 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 34.8513 ms
+[2026-11-02 11:18:52.054 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 197.0591 ms
+[2026-11-02 11:18:55.093 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 234.5963 ms
+[2026-11-02 11:19:03.709 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/9f8eadd0-b8ee-4baf-bea9-b8baa97ff9f1 responded 200 in 286.4253 ms
+[2026-11-02 11:19:08.348 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 152.7240 ms
+[2026-11-02 11:19:11.128 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 2.7442 ms
+[2026-11-02 11:19:11.383 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.9419 ms
+[2026-11-02 11:19:11.386 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 8.3437 ms
+[2026-11-02 11:19:11.392 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 13.8481 ms
+[2026-11-02 11:19:11.413 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 31.4899 ms
+[2026-11-02 11:19:15.588 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 124.8414 ms
+[2026-11-02 11:19:17.745 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 187.4335 ms
+[2026-11-02 11:19:22.564 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 209.8322 ms
+[2026-11-02 11:19:27.858 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 3.7808 ms
+[2026-11-02 11:19:28.030 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 3.4717 ms
+[2026-11-02 11:19:28.044 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.9029 ms
+[2026-11-02 11:19:28.044 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 5.3720 ms
+[2026-11-02 11:19:28.073 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 33.0112 ms
+[2026-11-02 11:19:34.452 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 141.5660 ms
+[2026-11-02 11:19:36.784 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 184.4561 ms
+[2026-11-02 11:19:49.209 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 160.8652 ms
+[2026-11-02 11:20:09.211 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 6.4685 ms
+[2026-11-02 11:20:09.211 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 6.6735 ms
+[2026-11-02 11:20:09.211 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 2.7648 ms
+[2026-11-02 11:20:09.244 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 38.9263 ms
+[2026-11-02 11:20:13.370 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 100.7561 ms
+[2026-11-02 11:20:16.028 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 90.4593 ms
+[2026-11-02 11:20:19.907 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 211.3090 ms
+[2026-11-02 11:20:53.951 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 55.9464 ms
+[2026-11-02 11:20:53.984 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 22.8874 ms
+[2026-11-02 11:20:53.993 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 53.9349 ms
+[2026-11-02 11:20:54.053 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 156.0016 ms
+[2026-11-02 11:20:58.208 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 98.7066 ms
+[2026-11-02 11:21:00.696 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 69.0696 ms
+[2026-11-02 11:21:10.294 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 158.8005 ms
+[2026-11-02 11:21:16.890 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 128.0486 ms
+[2026-11-02 11:23:35.429 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 31.0515 ms
+[2026-11-02 11:23:35.429 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 31.2604 ms
+[2026-11-02 11:23:35.429 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 31.2590 ms
+[2026-11-02 11:23:35.442 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 43.6797 ms
+[2026-11-02 11:23:35.503 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 88.9480 ms
+[2026-11-02 11:23:38.309 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 236.3487 ms
+[2026-11-02 11:23:47.485 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.0064 ms
+[2026-11-02 11:23:47.488 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 4.0196 ms
+[2026-11-02 11:23:47.489 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 4.8382 ms
+[2026-11-02 11:23:47.516 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 32.0107 ms
+[2026-11-02 11:24:07.421 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 3.3442 ms
+[2026-11-02 11:24:07.421 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 3.2022 ms
+[2026-11-02 11:24:07.425 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 2.9647 ms
+[2026-11-02 11:24:07.478 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 57.1199 ms
+[2026-11-02 11:24:07.577 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 152.0020 ms
+[2026-11-02 11:24:11.777 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 110.0969 ms
+[2026-11-02 11:24:13.394 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 12.6170 ms
+[2026-11-02 11:24:13.580 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.4938 ms
+[2026-11-02 11:24:13.581 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 9.1629 ms
+[2026-11-02 11:24:13.587 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 12.0179 ms
+[2026-11-02 11:24:13.613 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 34.1906 ms
+[2026-11-02 11:24:17.151 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 152.8408 ms
+[2026-11-02 11:24:19.405 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 164.2989 ms
+[2026-11-02 11:28:53.946 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 46.1392 ms
+[2026-11-02 11:28:54.927 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 68.8483 ms
+[2026-11-02 11:28:54.927 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 45.4975 ms
+[2026-11-02 11:28:54.929 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 64.2369 ms
+[2026-11-02 11:28:55.030 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 158.6976 ms
+[2026-11-02 11:28:55.117 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 235.5677 ms
+[2026-11-02 11:33:22.565 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 64.1843 ms
+[2026-11-02 11:33:22.596 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 12.0147 ms
+[2026-11-02 11:33:22.597 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 10.2223 ms
+[2026-11-02 11:33:22.687 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 100.2177 ms
+[2026-11-02 11:33:23.239 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 17.8878 ms
+[2026-11-02 11:33:23.311 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 96.3955 ms
+[2026-11-02 11:33:23.313 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 114.0638 ms
+[2026-11-02 11:33:23.334 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 115.5920 ms
+[2026-11-02 11:33:23.939 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 81.8827 ms
+[2026-11-02 11:35:08.435 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 15.9856 ms
+[2026-11-02 11:38:15.244 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 19.6581 ms
+[2026-11-02 11:38:15.244 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 19.6580 ms
+[2026-11-02 11:38:15.244 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 14.4884 ms
+[2026-11-02 11:38:15.297 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 73.0218 ms
+[2026-11-02 11:38:19.997 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 740.3272 ms
+[2026-11-02 11:38:20.953 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 931.4462 ms
+[2026-11-02 11:38:21.025 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 73.9008 ms
+[2026-11-02 11:38:24.225 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 56.3699 ms
+[2026-11-02 11:38:24.363 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 76.9196 ms
+[2026-11-02 11:38:24.419 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 60.8514 ms
+[2026-11-02 11:38:24.703 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 285.1321 ms
+[2026-11-02 11:38:26.984 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 28.2161 ms
+[2026-11-02 11:38:27.030 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 72.4918 ms
+[2026-11-02 11:38:27.080 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 98.7304 ms
+[2026-11-02 11:38:27.015 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/statistics responded 500 in 32.5057 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-02 11:38:27.015 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/utilization-report responded 500 in 31.8278 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-02 11:38:27.128 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-02 11:38:27.127 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-02 11:38:27.169 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for GET /api/Booking/utilization-report.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-02 11:38:27.170 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for GET /api/Booking/statistics.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-02 11:38:27.188 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 114.3341 ms
+[2026-11-02 11:38:27.306 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/AuditLog responded 200 in 324.5386 ms
+[2026-11-02 11:40:50.443 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 20.5092 ms
+[2026-11-02 11:40:50.798 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 2.8876 ms
+[2026-11-02 11:40:50.799 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 6.8579 ms
+[2026-11-02 11:40:50.799 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 7.3893 ms
+[2026-11-02 11:40:50.827 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 32.7543 ms
+[2026-11-02 11:40:55.298 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 183.7692 ms
+[2026-11-02 11:40:57.265 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 223.0448 ms
+[2026-11-02 11:41:03.001 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 0.6719 ms
+[2026-11-02 11:41:03.254 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 7.8025 ms
+[2026-11-02 11:41:03.256 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 0.8840 ms
+[2026-11-02 11:41:03.257 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 2.7283 ms
+[2026-11-02 11:41:03.286 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 31.9120 ms
+[2026-11-02 11:41:03.319 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 61.5074 ms
+[2026-11-02 11:41:05.764 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 185.7670 ms
+[2026-11-02 11:41:06.229 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 216.5085 ms
+[2026-11-02 11:41:06.476 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 249.1079 ms
+[2026-11-02 11:41:18.515 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 29.4305 ms
+[2026-11-02 11:41:19.501 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 35.4091 ms
+[2026-11-02 11:41:19.502 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 66.4473 ms
+[2026-11-02 11:41:19.532 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 93.0457 ms
+[2026-11-02 11:41:21.649 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 15.1879 ms
+[2026-11-02 11:41:21.650 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 6.4896 ms
+[2026-11-02 11:41:21.654 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 13.3095 ms
+[2026-11-02 11:41:21.716 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 73.5584 ms
+[2026-11-02 11:41:22.112 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 200 in 19.8618 ms
+[2026-11-02 11:41:28.816 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 161.9269 ms
+[2026-11-02 11:41:31.069 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 129.9305 ms
+[2026-11-02 11:42:11.897 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 2.9826 ms
+[2026-11-02 11:42:11.963 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /http://localhost:5298/js/config.js responded 404 in 4.5610 ms
+[2026-11-02 11:42:11.963 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /http://localhost:5298/css/styles.css responded 404 in 6.3080 ms
+[2026-11-02 11:42:11.963 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /http://localhost:5298/js/app.js responded 404 in 4.4968 ms
+[2026-11-02 11:42:12.338 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /http://localhost:5298/favicon.png responded 404 in 0.2295 ms
+[2026-11-02 11:42:18.844 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 304 in 0.8647 ms
+[2026-11-02 11:42:18.850 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 6.7329 ms
+[2026-11-02 11:42:19.018 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 3.3392 ms
+[2026-11-02 11:42:19.027 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 3.8143 ms
+[2026-11-02 11:42:19.028 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 8.0255 ms
+[2026-11-02 11:42:19.047 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 24.1806 ms
+[2026-11-02 11:42:23.522 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 79.3911 ms
+[2026-11-02 11:42:26.355 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 12.4671 ms
+[2026-11-02 11:42:26.441 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 2.8152 ms
+[2026-11-02 11:42:26.442 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.2371 ms
+[2026-11-02 11:42:26.443 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 4.9944 ms
+[2026-11-02 11:42:26.460 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 21.0824 ms
+[2026-11-02 11:42:26.607 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 1.9967 ms
+[2026-11-02 11:42:26.684 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.0409 ms
+[2026-11-02 11:42:26.686 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 3.4240 ms
+[2026-11-02 11:42:26.686 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 3.4428 ms
+[2026-11-02 11:42:26.696 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 12.6236 ms
+[2026-11-02 11:42:26.936 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 0.3389 ms
+[2026-11-02 11:42:26.975 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 0.8888 ms
+[2026-11-02 11:42:26.976 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 4.3039 ms
+[2026-11-02 11:42:26.977 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 4.9615 ms
+[2026-11-02 11:42:26.985 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 11.2212 ms
+[2026-11-02 11:42:28.255 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 247.1416 ms
+[2026-11-02 11:42:42.025 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 99.5618 ms
+[2026-11-02 11:42:47.004 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 193.9980 ms
+[2026-11-02 11:42:50.849 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 205.3491 ms
+[2026-11-02 11:43:01.911 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 105.6297 ms
+[2026-11-02 11:44:24.818 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 8.0170 ms
+[2026-11-02 11:44:25.532 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 11.2270 ms
+[2026-11-02 11:44:25.585 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 8.5171 ms
+[2026-11-02 11:44:25.601 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 57.7880 ms
+[2026-11-02 11:44:25.617 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 88.7523 ms
+[2026-11-02 11:44:25.645 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 10.5377 ms
+[2026-11-02 11:44:25.875 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 293.4843 ms
+[2026-11-02 11:44:25.972 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.8957 ms
+[2026-11-02 11:44:25.976 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 9.3939 ms
+[2026-11-02 11:44:25.974 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 6.6699 ms
+[2026-11-02 11:44:26.021 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 51.4536 ms
+[2026-11-02 11:44:26.038 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 69.0282 ms
+[2026-11-02 11:44:29.153 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 207.3184 ms
+[2026-11-02 11:44:32.027 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 76.6971 ms
+[2026-11-02 11:45:07.669 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 175.4585 ms
+[2026-11-02 11:45:08.207 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 247.2339 ms
+[2026-11-02 11:51:29.046 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 120.6967 ms
+[2026-11-02 11:59:54.671 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-02 11:59:56.167 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-11-02 12:00:41.929 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /health responded 200 in 133.1155 ms
+[2026-11-02 12:01:23.258 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 374.7383 ms
+[2026-11-02 12:01:23.491 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 188.7344 ms
+[2026-11-02 12:01:23.608 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 36.0461 ms
+[2026-11-02 12:01:23.646 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 32.4166 ms
+[2026-11-02 12:01:23.730 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 24.1950 ms
+[2026-11-02 12:01:23.827 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 95.1145 ms
+[2026-11-02 12:01:23.877 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 23.8022 ms
+[2026-11-02 12:01:23.929 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 50.6523 ms
+[2026-11-02 12:07:32.881 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-02 12:07:34.400 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-11-02 12:07:56.860 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /health responded 200 in 129.3638 ms
+[2026-11-02 12:08:19.288 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 351.0782 ms
+[2026-11-02 12:08:19.488 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 150.2587 ms
+[2026-11-02 12:08:19.624 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 30.0583 ms
+[2026-11-02 12:08:19.674 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 47.5964 ms
+[2026-11-02 12:08:19.761 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 27.4894 ms
+[2026-11-02 12:08:19.796 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 33.8891 ms
+[2026-11-02 12:08:19.827 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 27.2832 ms
+[2026-11-02 12:08:19.863 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 35.6563 ms
+[2026-11-02 12:10:53.309 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-02 12:10:55.206 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-11-02 12:11:21.148 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /health responded 200 in 143.3877 ms
+[2026-11-02 12:13:35.618 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 888.3238 ms
+[2026-11-02 12:13:35.913 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 241.5649 ms
+[2026-11-02 12:13:36.046 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 35.4517 ms
+[2026-11-02 12:13:36.123 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 73.3888 ms
+[2026-11-02 12:13:36.194 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 27.6339 ms
+[2026-11-02 12:13:36.262 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 66.1741 ms
+[2026-11-02 12:13:36.301 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 36.5389 ms
+[2026-11-02 12:13:36.402 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 96.8250 ms
+[2026-11-02 12:14:38.851 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 41.2590 ms
+[2026-11-02 12:14:38.992 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 82.3710 ms
+[2026-11-02 12:14:39.151 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 24.4070 ms
+[2026-11-02 12:14:39.236 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 82.1853 ms
+[2026-11-02 12:14:39.312 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 18.9583 ms
+[2026-11-02 12:14:39.352 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 38.6782 ms
+[2026-11-02 12:14:39.390 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 33.9815 ms
+[2026-11-02 12:14:39.425 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 33.7454 ms
+[2026-11-02 12:14:39.506 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 17.7549 ms
+[2026-11-02 12:14:39.555 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 46.1231 ms
+[2026-11-02 12:15:01.099 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 31.4647 ms
+[2026-11-02 12:15:01.183 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 35.0234 ms
+[2026-11-02 12:15:01.277 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 18.4538 ms
+[2026-11-02 12:15:01.306 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 24.8448 ms
+[2026-11-02 12:15:01.383 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 18.7040 ms
+[2026-11-02 12:15:01.405 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 19.9790 ms
+[2026-11-02 12:15:01.435 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 27.4149 ms
+[2026-11-02 12:15:01.466 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 29.5592 ms
+[2026-11-02 12:15:01.632 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 43.9560 ms
+[2026-11-02 12:15:01.670 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 30.7840 ms
+[2026-11-02 12:15:01.692 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 18.0952 ms
+[2026-11-02 12:15:01.780 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 86.3301 ms
+[2026-11-02 12:15:02.059 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: test.user.live@university.edu, Subject: Booking confirmed: Classroom M213
+[2026-11-02 12:15:02.098 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Booking responded 200 in 311.2671 ms
+[2026-11-02 12:15:02.146 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 44.3789 ms
+[2026-11-02 12:15:02.263 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: test.user.live@university.edu, Subject: Booking cancelled: Classroom M213
+[2026-11-02 12:15:02.280 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Booking/08715b45-8049-4663-bc01-e1719cec19b2/cancel responded 200 in 84.7618 ms
+[2026-11-02 12:16:48.301 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 41.7401 ms
+[2026-11-02 12:16:48.414 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 3.5919 ms
+[2026-11-02 12:16:48.698 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 304 in 4.1767 ms
+[2026-11-02 12:16:48.744 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 49.2057 ms
+[2026-11-02 12:16:48.796 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.ico responded 200 in 6.5710 ms
+[2026-11-02 12:16:48.919 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 30.1050 ms
+[2026-11-02 12:16:48.938 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 50.3284 ms
+[2026-11-02 12:16:48.943 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 55.5668 ms
+[2026-11-02 12:16:48.997 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 107.1931 ms
+[2026-11-02 12:16:51.771 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 59.5489 ms
+[2026-11-02 12:16:53.829 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 250.2765 ms
+[2026-11-02 12:17:13.339 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 137.8525 ms
+[2026-11-02 12:17:17.292 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 99.7899 ms
+[2026-11-02 12:17:19.718 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 304.8901 ms
+[2026-11-02 12:17:26.737 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 1218.7953 ms
+[2026-11-02 12:17:40.101 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 165.5287 ms
+[2026-11-02 12:17:52.436 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 61.2109 ms
+[2026-11-02 12:17:55.432 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 196.4143 ms
+[2026-11-02 12:18:10.909 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 249.9304 ms
+[2026-11-02 12:18:15.660 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 419.1524 ms
+[2026-11-02 12:18:19.620 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 49.6697 ms
+[2026-11-02 12:18:19.825 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 230.5336 ms
+[2026-11-02 12:18:20.105 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 510.6740 ms
+[2026-11-02 12:18:20.137 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 565.2408 ms
+[2026-11-02 12:18:20.208 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/AuditLog responded 200 in 589.0228 ms
+[2026-11-02 12:18:20.222 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/utilization-report responded 200 in 550.0416 ms
+[2026-11-02 12:18:20.289 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 120.3659 ms
+[2026-11-02 12:18:20.499 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/statistics responded 200 in 929.4045 ms
+[2026-11-02 12:18:35.677 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP PUT /api/user/708d9768-559e-444c-8f32-0e68e7e6b435/role responded 200 in 338.1045 ms
+[2026-11-02 12:18:35.872 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 172.1894 ms
+[2026-11-02 12:18:39.652 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 123.4841 ms
+[2026-11-02 12:18:42.162 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 1.3720 ms
+[2026-11-02 12:18:46.480 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 0.3507 ms
+[2026-11-02 12:18:46.530 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 304 in 0.4597 ms
+[2026-11-02 12:18:46.541 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 7.6342 ms
+[2026-11-02 12:18:46.625 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 4.4676 ms
+[2026-11-02 12:18:46.630 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 6.0091 ms
+[2026-11-02 12:18:46.631 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 10.1971 ms
+[2026-11-02 12:18:46.657 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 35.8529 ms
+[2026-11-02 12:19:00.818 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 107.0749 ms
+[2026-11-02 12:19:03.510 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 158.2313 ms
+[2026-11-02 12:19:15.474 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 156.3170 ms

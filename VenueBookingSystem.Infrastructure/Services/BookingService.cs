@@ -217,33 +217,79 @@ namespace VenueBookingSystem.Infrastructure.Services
                 .Include(b => b.User)
                 .Include(b => b.Venue);
 
-            if (!isAdmin)
+            if (isAdmin)
             {
-                var userEmail = (user.Email ?? "").Trim().ToLower();
-                var firstName = (user.FirstName ?? "").Trim().ToLower();
-                var lastName = (user.LastName ?? "").Trim().ToLower();
-                var emailPrefix = userEmail.Contains('@') ? userEmail.Split('@')[0] : userEmail;
-
-                var userSpecificBookings = await query.Where(b =>
-                    b.UserId == userId ||
-                    (userEmail != "" && b.User != null && b.User.Email.ToLower() == userEmail) ||
-                    (firstName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(firstName)) ||
-                    (lastName.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(lastName)) ||
-                    (emailPrefix.Length >= 2 && b.Purpose != null && b.Purpose.ToLower().Contains(emailPrefix)))
+                var allBookings = await query
                     .OrderByDescending(b => b.StartTime)
                     .ToListAsync();
-
-                if (userSpecificBookings.Count > 0)
-                {
-                    return userSpecificBookings.Select(MapToBookingDto).ToList();
-                }
+                return allBookings.Select(MapToBookingDto).ToList();
             }
 
-            var allBookings = await query
+            // Lecturer isolation: strictly match bookings for the logged-in lecturer using First Name, Last Name, or Email
+            var userEmail = (user.Email ?? "").Trim().ToLowerInvariant();
+            var firstName = (user.FirstName ?? "").Trim().ToLowerInvariant();
+            var lastName = (user.LastName ?? "").Trim().ToLowerInvariant();
+
+            var candidateBookings = await query
                 .OrderByDescending(b => b.StartTime)
                 .ToListAsync();
 
-            return allBookings.Select(MapToBookingDto).ToList();
+            var userSpecificBookings = candidateBookings
+                .Where(b => IsBookingForLecturer(b, userId, userEmail, firstName, lastName))
+                .ToList();
+
+            // Strictly return this lecturer's bookings only (if 0 bookings, return empty list - NEVER return all bookings!)
+            return userSpecificBookings.Select(MapToBookingDto).ToList();
+        }
+
+        private static bool IsBookingForLecturer(Booking b, Guid userId, string email, string firstName, string lastName)
+        {
+            if (b.UserId == userId) return true;
+            if (!string.IsNullOrEmpty(email) && b.User?.Email != null && string.Equals(b.User.Email.Trim(), email, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            var purpose = (b.Purpose ?? "").Trim();
+            if (string.IsNullOrEmpty(purpose)) return false;
+
+            // Direct email match in purpose
+            if (!string.IsNullOrEmpty(email) && purpose.IndexOf(email, StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+
+            // Full name match anywhere in purpose
+            var fullName = $"{firstName} {lastName}".Trim();
+            if (fullName.Length >= 4 && purpose.IndexOf(fullName, StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+
+            // Check lecturer name inside parentheses at the end of purpose e.g. "Lecture: SOFT708 ... (Havea Fonua)"
+            int lastOpenParen = purpose.LastIndexOf('(');
+            int lastCloseParen = purpose.LastIndexOf(')');
+            if (lastOpenParen >= 0 && lastCloseParen > lastOpenParen)
+            {
+                var lecturerInParen = purpose.Substring(lastOpenParen + 1, lastCloseParen - lastOpenParen - 1).Trim();
+                if (lecturerInParen.Length > 0)
+                {
+                    // Full name match in parentheses
+                    if (fullName.Length >= 4 && lecturerInParen.IndexOf(fullName, StringComparison.OrdinalIgnoreCase) >= 0)
+                        return true;
+
+                    // Both first name and last name match inside lecturer parenthesis
+                    if (firstName.Length >= 2 && lastName.Length >= 2 &&
+                        lecturerInParen.IndexOf(firstName, StringComparison.OrdinalIgnoreCase) >= 0 &&
+                        lecturerInParen.IndexOf(lastName, StringComparison.OrdinalIgnoreCase) >= 0)
+                        return true;
+
+                    // Last name match within lecturer parenthesis
+                    if (lastName.Length >= 3 && lecturerInParen.IndexOf(lastName, StringComparison.OrdinalIgnoreCase) >= 0)
+                        return true;
+
+                    // Email prefix match within lecturer parenthesis
+                    var emailPrefix = email.Contains('@') ? email.Split('@')[0] : email;
+                    if (emailPrefix.Length >= 3 && lecturerInParen.IndexOf(emailPrefix, StringComparison.OrdinalIgnoreCase) >= 0)
+                        return true;
+                }
+            }
+
+            return false;
         }
 
         public async Task<List<BookingDto>> GetAllBookingsAsync()
