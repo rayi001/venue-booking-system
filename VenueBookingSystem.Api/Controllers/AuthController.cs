@@ -5,6 +5,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using VenueBookingSystem.Api.DTOs;
 using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Application.Security;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -80,7 +81,8 @@ namespace VenueBookingSystem.Api.Controllers
                         email = result.Email,
                         firstName = result.FirstName,
                         lastName = result.LastName,
-                        roleName = result.Role
+                        roleName = result.Role,
+                        permissions = result.Permissions
                     }
                 });
             }
@@ -132,8 +134,11 @@ namespace VenueBookingSystem.Api.Controllers
                         email = user.Email,
                         firstName = user.FirstName,
                         lastName = user.LastName,
-                        roleName = user.Role?.Name ?? (request.Role ?? "Lecturer"),
-                        isEmailVerified = isVerified
+                        roleName = user.Role?.Name ?? "Lecturer",
+                        permissions = user.Role == null
+                            ? Array.Empty<string>()
+                            : RolePermissionMap.GetPermissionsForRole(user.Role.Name),
+                        isEmailVerified = user.IsEmailVerified
                     }
                 });
             }
@@ -215,7 +220,8 @@ namespace VenueBookingSystem.Api.Controllers
                         email = result.Email,
                         firstName = result.FirstName,
                         lastName = result.LastName,
-                        roleName = result.Role
+                        roleName = result.Role,
+                        permissions = result.Permissions
                     }
                 });
             }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VenueBookingSystem.Application.Common.Models;
 using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Application.Security;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -35,7 +36,7 @@ namespace VenueBookingSystem.Api.Controllers
             return Ok(type);
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.DocumentTypes.Manage)]
         [HttpPost]
         public async Task<IActionResult> CreateDocumentType([FromBody] CreateDocumentTypeRequest request)
         {
@@ -52,7 +53,7 @@ namespace VenueBookingSystem.Api.Controllers
             }
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.DocumentTypes.Manage)]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateDocumentType(Guid id, [FromBody] UpdateDocumentTypeRequest request)
         {
@@ -69,7 +70,7 @@ namespace VenueBookingSystem.Api.Controllers
             }
         }
 
-        [Authorize(Policy = "AdministratorOnly")]
+        [Authorize(Policy = AppPermissions.DocumentTypes.Manage)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteDocumentType(Guid id)
         {

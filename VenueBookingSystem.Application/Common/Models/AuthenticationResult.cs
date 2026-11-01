@@ -1,4 +1,6 @@
-﻿namespace VenueBookingSystem.Application.Common.Models
+using System.Collections.Generic;
+
+namespace VenueBookingSystem.Application.Common.Models
 {
     public class AuthenticationResult
     {
@@ -17,5 +19,7 @@
         public string LastName { get; set; } = string.Empty;
 
         public string Role { get; set; } = string.Empty;
+
+        public List<string> Permissions { get; set; } = new();
     }
 }

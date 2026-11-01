@@ -7,6 +7,7 @@ using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Application.Interfaces.Repositories;
 using VenueBookingSystem.Application.Interfaces.Security;
 using VenueBookingSystem.Application.Services;
+using VenueBookingSystem.Application.Security;
 using VenueBookingSystem.Domain.Entities;
 using Xunit;
 
@@ -16,6 +17,9 @@ public class AuthServiceTests
 {
     private readonly IPasswordHasher _hasher =
         new FakePasswordHasher();
+
+    private readonly IRoleRepository _roleRepository =
+        new FakeRoleRepository();
 
     private readonly IEmailVerificationService
         _emailVerificationService =
@@ -222,6 +226,7 @@ public class AuthServiceTests
         return new AuthService(
             repository,
             _hasher,
+            _roleRepository,
             _emailVerificationService,
             _jwtTokenService,
             _refreshTokenService);
@@ -309,8 +314,8 @@ public class FakeUserRepository : IUserRepository
             new Role
             {
                 Id = user.RoleId,
-                Name = "Lecturer",
-                Description = "Lecturer"
+                Name = user.RoleId == 1 ? RolePermissionMap.RoleNames.Administrator : RolePermissionMap.RoleNames.Lecturer,
+                Description = user.RoleId == 1 ? "System administrator" : "Lecturer"
             };
 
 
@@ -407,7 +412,11 @@ public class FakeJwtTokenService
                 user.LastName,
 
             Role =
-                user.Role?.Name ?? "Lecturer"
+                user.Role?.Name ?? RolePermissionMap.RoleNames.Lecturer,
+
+            Permissions = user.Role == null
+                ? new List<string>()
+                : RolePermissionMap.GetPermissionsForRole(user.Role.Name).ToList()
         };
     }
 
@@ -416,6 +425,25 @@ public class FakeJwtTokenService
     {
         return "fake-refresh-token";
     }
+}
+
+public class FakeRoleRepository : IRoleRepository
+{
+    private readonly List<Role> _roles = new()
+    {
+        new Role { Id = 1, Name = RolePermissionMap.RoleNames.Administrator, Description = "System administrator" },
+        new Role { Id = 2, Name = RolePermissionMap.RoleNames.Lecturer, Description = "Lecturer" },
+        new Role { Id = 3, Name = RolePermissionMap.RoleNames.JuniorAdmin, Description = "Junior administrator" }
+    };
+
+    public Task<Role?> GetByIdAsync(int id)
+        => Task.FromResult(_roles.FirstOrDefault(r => r.Id == id));
+
+    public Task<Role?> GetByNameAsync(string name)
+        => Task.FromResult(_roles.FirstOrDefault(r => string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)));
+
+    public Task<List<Role>> GetAllAsync()
+        => Task.FromResult(_roles.OrderBy(r => r.Name).ToList());
 }
 
 

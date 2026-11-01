@@ -1,30 +1,31 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
+using System.Threading.RateLimiting;
+using VenueBookingSystem.Api.HealthChecks;
+using VenueBookingSystem.Api.Services;
+using VenueBookingSystem.Application.Common.Settings;
 using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Application.Interfaces.Email;
 using VenueBookingSystem.Application.Interfaces.Repositories;
 using VenueBookingSystem.Application.Interfaces.Security;
+using VenueBookingSystem.Application.Security;
 using VenueBookingSystem.Application.Services;
+using VenueBookingSystem.Infrastructure.Common.Settings;
 using VenueBookingSystem.Infrastructure.Data;
 using VenueBookingSystem.Infrastructure.Data.Seed;
+using VenueBookingSystem.Infrastructure.Email;
 using VenueBookingSystem.Infrastructure.Repositories;
 using VenueBookingSystem.Infrastructure.Security;
-using VenueBookingSystem.Application.Interfaces.Email;
-using VenueBookingSystem.Infrastructure.Email;
-using VenueBookingSystem.Application.Common.Settings;
-using VenueBookingSystem.Infrastructure.Common.Settings;
 using VenueBookingSystem.Infrastructure.Services;
-using VenueBookingSystem.Api.Services;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using VenueBookingSystem.Api.HealthChecks;
-using Serilog;
-
-using Microsoft.AspNetCore.RateLimiting;
-using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -246,12 +247,25 @@ builder.Services
 // Authorization Policies
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("AdministratorOnly", policy => policy.RequireRole("Administrator"));
-    options.AddPolicy("LecturerOnly", policy => policy.RequireRole("Lecturer"));
-    options.AddPolicy("BookingRequester", policy => policy.RequireRole("Administrator", "Lecturer"));
+    foreach (var permission in AppPermissions.All)
+    {
+        options.AddPolicy(permission, policy => policy.RequireClaim(AppPermissions.ClaimType, permission));
+    }
+
+    options.AddPolicy("BookingRequester", policy =>
+        policy.RequireAssertion(context =>
+            context.User.HasClaim(AppPermissions.ClaimType, AppPermissions.Bookings.Manage)));
 });
 
 var app = builder.Build();
+
+app.MapGet("/app-config.js", (IConfiguration configuration) =>
+{
+    var apiBaseUrl = configuration["FrontendSettings:ApiBaseUrl"] ?? "/api";
+    var script = $"window.API_BASE_URL = {JsonSerializer.Serialize(apiBaseUrl.TrimEnd('/'))};";
+
+    return Results.Text(script, "application/javascript");
+});
 
 app.Logger.LogInformation(
     "Starting VenueBookingSystem API in {Environment} environment.",
@@ -379,7 +393,7 @@ app.MapFallbackToFile("index.html");
 
 app.Run();
 
-static DateTime NormalizeUtcTimestamp(DateTime timestamp)
+/*static DateTime NormalizeUtcTimestamp(DateTime timestamp)
 {
     var utc = timestamp.Kind == DateTimeKind.Utc
         ? timestamp
@@ -387,4 +401,4 @@ static DateTime NormalizeUtcTimestamp(DateTime timestamp)
 
     var normalizedTicks = utc.Ticks - (utc.Ticks % 10);
     return new DateTime(normalizedTicks, DateTimeKind.Utc);
-}
+}*/

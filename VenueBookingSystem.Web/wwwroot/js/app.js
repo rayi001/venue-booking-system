@@ -8,17 +8,8 @@
             .replace(/'/g, '&#039;');
     }
 
-    var API_BASE = 'http://localhost:5298/api';
-    (() => {
-        const configuredBase = (window.API_BASE_URL || '').trim();
-        if (configuredBase && !configuredBase.includes('7297')) {
-            API_BASE = configuredBase.replace(/\/$/, '');
-        } else {
-            API_BASE = 'http://localhost:5298/api';
-        }
-    })();
-
-
+//var API_BASE = (window.API_BASE_URL || new URL('/api', window.location.origin).toString()).replace(/\/$/, '');
+var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
     function resolveMediaUrl(url) {
         if (!url) return url;
         if (/^https?:\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
@@ -168,7 +159,7 @@
         setupEventListeners();
 
         if (document.getElementById('admin-bookings-tbody')) {
-            if (state.token && state.user && (state.user.roleName === 'Administrator' || state.user.role === 'Administrator' || state.user.RoleName === 'Administrator')) {
+            if (state.token && state.user && hasPermission('bookings.manage')) {
                 loadAllBookingsAdmin();
             } else {
                 const tbody = document.getElementById('admin-bookings-tbody');
@@ -240,6 +231,16 @@
         return headers;
     }
 
+    function hasPermission(permission) {
+        const permissions = state.user?.permissions || state.user?.Permissions || [];
+        if (Array.isArray(permissions) && permissions.some(p => String(p).toLowerCase() === String(permission).toLowerCase())) {
+            return true;
+        }
+
+        const role = (state.user?.roleName || state.user?.RoleName || state.user?.role || state.user?.Role || '').toString();
+        return role === 'Administrator';
+    }
+
     // Auth UI Updates
     function initAuthUI() {
         const userPill = document.getElementById('user-pill');
@@ -252,7 +253,7 @@
             const role = state.user.roleName || state.user.RoleName || state.user.role || state.user.Role || 'User';
             const avatar = resolveMediaUrl(state.user.profileImageUrl || state.user.ProfileImageUrl) || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80';
 
-            const isAdmin = role === 'Administrator';
+            const isAdmin = hasPermission('bookings.manage');
             const adminPortalBtn = isAdmin ? `<button onclick="switchTab('admin-tab')" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; border-color: #6366f1; color: #818cf8; margin-left: 2px;">⚙️ Admin Portal</button>` : '';
 
             userPill.style.display = 'flex';
@@ -991,6 +992,12 @@
         try {
             const res = await fetch(`${API_BASE}/Feature`);
             const data = await parseJsonResponse(res);
+            if (!res.ok) {
+                throw new Error(data.message || `Feature request failed with status ${res.status}.`);
+            }
+            if (!Array.isArray(data)) {
+                throw new Error('Feature API returned an invalid response.');
+            }
             state.features = data;
             renderFeatureFilters();
         } catch (err) {
@@ -1240,8 +1247,8 @@ async function loadVenues() {
         return;
     }
 
-        const isAdmin = state.user && (state.user.roleName === 'Administrator' || state.user.role === 'Administrator');
-
+        //const isAdmin = state.user && (state.user.roleName === 'Administrator' || state.user.role === 'Administrator');
+        const isAdmin = hasPermission('bookings.manage');
         tbody.innerHTML = state.venues.map(v => `
         <tr>
             <td><strong>${escapeHtml(v.name)}</strong></td>
@@ -1586,7 +1593,7 @@ async function loadVenues() {
         const tbody = document.getElementById('my-bookings-tbody');
         if (!tbody) return;
 
-        const isAdmin = state.user && (
+       /* const isAdmin = state.user && (
             state.user.roleName === 'Administrator' ||
             state.user.RoleName === 'Administrator' ||
             state.user.role === 'Administrator' ||
@@ -1774,17 +1781,28 @@ async function loadVenues() {
                 return;
             }
 
-            document.getElementById('booking-id').value = bookingId;
-            document.getElementById('booking-venue-id').value = venueId;
-            document.getElementById('booking-venue-name').innerText = currentVenueForBooking.name;
-            document.getElementById('booking-venue-code').innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
+            const bookingIdInput = document.getElementById('booking-id');
+            const venueIdInput = document.getElementById('booking-venue-id');
+            const venueNameEl = document.getElementById('booking-venue-name');
+            const venueCodeEl = document.getElementById('booking-venue-code');
+            const startInput = document.getElementById('booking-start-time') || document.getElementById('booking-start');
+            const endInput = document.getElementById('booking-end-time') || document.getElementById('booking-end');
+            const purposeInput = document.getElementById('booking-purpose');
+            const docTypeInput = document.getElementById('booking-doc-type');
+            const availabilityBox = document.getElementById('availability-status-box') || document.getElementById('conflict-warning-badge');
+            const confirmBtn = document.getElementById('confirm-booking-btn');
 
-            document.getElementById('booking-start-time').value = toLocalInputValue(booking.startTime);
-            document.getElementById('booking-end-time').value = toLocalInputValue(booking.endTime);
-            document.getElementById('booking-purpose').value = booking.purpose || '';
-            document.getElementById('booking-doc-type').value = booking.documentType || 'Academic Lecture';
-            document.getElementById('availability-status-box').style.display = 'none';
-            document.getElementById('confirm-booking-btn').innerText = 'Update Booking';
+            if (bookingIdInput) bookingIdInput.value = bookingId;
+            if (venueIdInput) venueIdInput.value = venueId;
+            if (venueNameEl) venueNameEl.innerText = currentVenueForBooking.name;
+            if (venueCodeEl) venueCodeEl.innerText = `${currentVenueForBooking.code} (${currentVenueForBooking.location})`;
+
+            if (startInput) startInput.value = toLocalInputValue(booking.startTime);
+            if (endInput) endInput.value = toLocalInputValue(booking.endTime);
+            if (purposeInput) purposeInput.value = booking.purpose || '';
+            if (docTypeInput) docTypeInput.value = booking.documentType || 'Academic Lecture';
+            if (availabilityBox) availabilityBox.style.display = 'none';
+            if (confirmBtn) confirmBtn.innerText = 'Update Booking';
 
             openModal('booking-modal');
         } catch (err) {
@@ -1843,7 +1861,7 @@ function getBadgeHtml(status) {
 
     // Admin Panel Dashboard
     async function loadAdminDashboard() {
-        if (!state.user || (state.user.roleName !== 'Administrator' && state.user.role !== 'Administrator')) return;
+        if (!state.user || !hasPermission('bookings.manage')) return;
 
         loadAdminStats();
         loadAdminUsers();
@@ -3342,19 +3360,12 @@ window.adminUploadTimetableDocument = adminImportTimetableDocument;
 window.adminUploadTimetableDocumentReal = adminImportTimetableDocument;
 window.adminImportOriginalTimetable = adminImportOriginalTimetable;
 window.adminImportOriginalTimetableReal = adminImportOriginalTimetable;
-window.executeTimetableExportFromTab = executeTimetableExportFromTab;
-window.executeTimetableExportFromTabReal = executeTimetableExportFromTab;
-window.downloadTimetableSelectedExport = executeTimetableExportFromTab;
-window.downloadTimetableExport = executeTimetableExportFromTab;
-window.downloadTimetableIcs = function() { return executeTimetableExportFromTab('ics'); };
+window.applyFilters = loadVenues;
+window.executeTimetableExportFromTab = downloadTimetableSelectedExport;
 window.loadExportTabPreview = loadExportTabPreview;
-window.loadExportTabPreviewReal = loadExportTabPreview;
-window.showVerificationModal = showVerificationModal;
-window.quickVerifyFromModal = quickVerifyFromModal;
-window.resendVerificationFromModal = resendVerificationFromModal;
-window.quickVerifyAccount = quickVerifyAccount;
-window.showVerificationActionDialog = showVerificationActionDialog;
-
+window.setVenueViewMode = setVenueViewMode;
+window.triggerBatchReminders = triggerBatchReminders;
+window.filterMyBookings = filterMyBookings;
 
 
 

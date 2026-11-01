@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using VenueBookingSystem.Application.Security;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -34,5 +35,14 @@ namespace VenueBookingSystem.Api.Controllers
             User.FindFirstValue(
                 ClaimTypes.Role)
             ?? string.Empty;
+
+        protected IReadOnlyCollection<string> CurrentUserPermissions =>
+            User.FindAll(AppPermissions.ClaimType)
+                .Select(claim => claim.Value)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+        protected bool HasPermission(string permission) =>
+            CurrentUserPermissions.Contains(permission, StringComparer.OrdinalIgnoreCase);
     }
 }

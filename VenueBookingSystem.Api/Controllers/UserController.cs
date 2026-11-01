@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using VenueBookingSystem.Api.DTOs;
 using VenueBookingSystem.Application.Interfaces;
+using VenueBookingSystem.Application.Security;
 
 namespace VenueBookingSystem.Api.Controllers
 {
@@ -32,7 +34,9 @@ namespace VenueBookingSystem.Api.Controllers
 
                 Name = CurrentUserName,
 
-                Role = CurrentUserRole
+                Role = CurrentUserRole,
+
+                Permissions = CurrentUserPermissions
             });
         }
 
@@ -40,7 +44,7 @@ namespace VenueBookingSystem.Api.Controllers
 
 
 
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Policy = AppPermissions.Users.View)]
         [HttpGet]
         public async Task<IActionResult> GetAllUsers()
         {
@@ -75,7 +79,7 @@ namespace VenueBookingSystem.Api.Controllers
 
 
 
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Policy = AppPermissions.Users.View)]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUser(
             Guid id)
@@ -106,7 +110,7 @@ namespace VenueBookingSystem.Api.Controllers
             [FromBody] UpdateUserRequest request)
         {
             if (id != CurrentUserId &&
-                !User.IsInRole("Administrator"))
+                !HasPermission(AppPermissions.Users.View))
             {
                 return Forbid();
             }
@@ -136,7 +140,7 @@ namespace VenueBookingSystem.Api.Controllers
 
 
 
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Policy = AppPermissions.Users.ManageRoles)]
         [HttpPut("{id}/role")]
         public async Task<IActionResult> UpdateRole(
             Guid id,
@@ -174,7 +178,7 @@ namespace VenueBookingSystem.Api.Controllers
 
 
 
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Policy = AppPermissions.Users.ManageStatus)]
         [HttpPut("{id}/status")]
         public async Task<IActionResult> UpdateStatus(
             Guid id,
@@ -212,7 +216,7 @@ namespace VenueBookingSystem.Api.Controllers
 
 
 
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Policy = AppPermissions.Users.Delete)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(
             Guid id)
@@ -238,7 +242,7 @@ namespace VenueBookingSystem.Api.Controllers
             }
         }
 
-        [Authorize(Roles = "Administrator")]
+        [Authorize(Policy = AppPermissions.Users.ManageStatus)]
         [HttpPost("/api/admin/users/{id}/verify-email")]
         //[HttpPost("/api/users/{id}/verify-email")]
         //[HttpPost("{id}/verify-email")]
@@ -259,6 +263,7 @@ namespace VenueBookingSystem.Api.Controllers
                     RoleName = user.Role?.Name ?? (user.RoleId == 1 ? "Administrator" : "Lecturer"),
                     user.IsActive,
                     user.IsEmailVerified,
+                    permissions = CurrentUserPermissions,
                     message = "User email verified successfully by Administrator."
                 });
             }
@@ -286,6 +291,7 @@ namespace VenueBookingSystem.Api.Controllers
                     user.LastName,
                     user.RoleId,
                     RoleName = user.Role?.Name ?? (user.RoleId == 1 ? "Administrator" : "Lecturer"),
+                    permissions = CurrentUserPermissions,
                     user.ProfileImageUrl
                 });
             }
@@ -313,6 +319,7 @@ namespace VenueBookingSystem.Api.Controllers
                     user.LastName,
                     user.RoleId,
                     RoleName = user.Role?.Name ?? (user.RoleId == 1 ? "Administrator" : "Lecturer"),
+                    permissions = CurrentUserPermissions,
                     user.ProfileImageUrl
                 });
             }

@@ -1,5 +1,4 @@
 services:
-services:
   db:
     image: mysql:8.0
     container_name: venue-booking-db
@@ -9,7 +8,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set}
       MYSQL_DATABASE: vbs01
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - venue-booking-db-data:/var/lib/mysql
     healthcheck:
@@ -55,7 +54,7 @@ services:
         condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ApiSettings__BaseUrl: http://api:8080/
+      ApiSettings__BaseUrl: http://api:8080/api/
       FrontendSettings__ApiBaseUrl: http://localhost:5298/api
       ConnectionStrings__DefaultConnection: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set};
       ConnectionStrings__MySql: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set};
