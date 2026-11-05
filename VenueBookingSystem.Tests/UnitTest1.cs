@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -33,7 +34,7 @@ public class AuthServiceTests
         _refreshTokenService =
             new FakeRefreshTokenService();
 
-    [Fact]
+    /*[Fact]
     public void CheckAppJsBraces()
     {
         string path = @"c:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Web\wwwroot\js\app.js";
@@ -54,6 +55,49 @@ public class AuthServiceTests
                 Assert.Fail($"Unmatched closing brace at line {i + 1}: {line}");
             }
         }
+        Assert.Equal(0, depth);
+    }*/
+
+    [Fact]
+    public void CheckAppJsBraces()
+    {
+        // Locate the repository root dynamically
+        string repositoryRoot = Path.GetFullPath(
+            Path.Combine(AppContext.BaseDirectory, "../../../../..")
+        );
+
+        // Construct the JavaScript file path
+        string path = Path.Combine(
+            repositoryRoot,
+            "VenueBookingSystem.Web",
+            "wwwroot",
+            "js",
+            "app.js"
+        );
+
+        // Ensure the file exists
+        Assert.True(File.Exists(path),
+            $"Could not find app.js at: {path}");
+
+        string[] lines = File.ReadAllLines(path);
+        int depth = 0;
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string line = lines[i];
+
+            foreach (char c in line)
+            {
+                if (c == '{') depth++;
+                if (c == '}') depth--;
+            }
+
+            if (depth < 0)
+            {
+                Assert.Fail($"Unmatched closing brace at line {i + 1}: {line}");
+            }
+        }
+
         Assert.Equal(0, depth);
     }
 
