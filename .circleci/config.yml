@@ -2,6 +2,31 @@
 version: 2.1
 
 jobs:
+  # --------------------------------
+  # Job 1: Run automated unit tests
+  # --------------------------------
+  test:
+    docker:
+      - image: mcr.microsoft.com/dotnet/sdk:8.0
+
+    steps:
+      - checkout
+
+      - run:
+          name: Restore .NET dependencies
+          command: |
+            dotnet restore ./VenueBookingSystem.sln
+
+      - run:
+          name: Run unit tests
+          command: |
+            dotnet test ./VenueBookingSystem.sln \
+              --configuration Release \
+              --no-restore
+
+  # --------------------------------
+  # Job 2: Build Docker images
+  # --------------------------------
   build:
     machine:
       image: ubuntu-2404:current
@@ -30,4 +55,8 @@ jobs:
 workflows:
   venue-booking-ci:
     jobs:
-      - build
+      - test
+
+      - build:
+          requires:
+            - test
