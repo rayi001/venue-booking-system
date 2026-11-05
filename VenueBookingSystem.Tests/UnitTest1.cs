@@ -61,10 +61,7 @@ public class AuthServiceTests
     [Fact]
     public void CheckAppJsBraces()
     {
-        // Locate the repository root dynamically
-        string repositoryRoot = Path.GetFullPath(
-            Path.Combine(AppContext.BaseDirectory, "../../../../..")
-        );
+        string repositoryRoot = FindRepositoryRoot();
 
         // Construct the JavaScript file path
         string path = Path.Combine(
@@ -99,6 +96,23 @@ public class AuthServiceTests
         }
 
         Assert.Equal(0, depth);
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        var currentDirectory = new DirectoryInfo(AppContext.BaseDirectory);
+
+        while (currentDirectory != null)
+        {
+            if (File.Exists(Path.Combine(currentDirectory.FullName, "VenueBookingSystem.sln")))
+            {
+                return currentDirectory.FullName;
+            }
+
+            currentDirectory = currentDirectory.Parent;
+        }
+
+        throw new DirectoryNotFoundException("Could not locate repository root from test base directory.");
     }
 
     [Fact]
