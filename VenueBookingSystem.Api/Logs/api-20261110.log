@@ -360,3 +360,18 @@ System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorO
 [2026-11-10 13:29:28.235 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 546.1202 ms
 [2026-11-10 13:29:28.300 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/AuditLog responded 200 in 600.6524 ms
 [2026-11-10 13:29:28.375 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 135.7833 ms
+[2026-11-10 13:35:03.502 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 71.2131 ms
+[2026-11-10 13:35:05.460 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 30.3734 ms
+[2026-11-10 13:35:05.469 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 38.8982 ms
+[2026-11-10 13:35:05.507 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 60.2221 ms
+[2026-11-10 13:35:05.580 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 125.2779 ms
+[2026-11-10 13:35:05.697 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 255.9847 ms
+[2026-11-10 13:37:00.810 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 19.7412 ms
+[2026-11-10 13:38:16.184 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService Sending password reset email to avishkavinod1@gmail.com
+[2026-11-10 13:38:16.381 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: avishkavinod1@gmail.com, Subject: Password reset request
+[2026-11-10 13:38:16.415 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/password-reset/request responded 200 in 855.4919 ms
+[2026-11-10 13:38:24.713 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 2.6963 ms
+[2026-11-10 13:38:24.893 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 4.5667 ms
+[2026-11-10 13:38:24.893 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 2.6454 ms
+[2026-11-10 13:38:24.899 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.5176 ms
+[2026-11-10 13:38:24.919 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 21.6579 ms
