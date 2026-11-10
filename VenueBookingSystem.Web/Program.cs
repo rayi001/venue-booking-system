@@ -93,7 +93,7 @@ builder.Services
 // Authorization Policies
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("AdministratorOnly", policy => policy.RequireRole("Administrator"));
+    options.AddPolicy("AdministratorOnly", policy => policy.RequireRole("Administrator", "JuniorAdmin"));
     options.AddPolicy("LecturerOnly", policy => policy.RequireRole("Lecturer"));
     options.AddPolicy("BookingRequester", policy => policy.RequireRole("Administrator", "Lecturer"));
 });

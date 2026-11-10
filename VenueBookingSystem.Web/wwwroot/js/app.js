@@ -159,7 +159,7 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
         setupEventListeners();
 
         if (document.getElementById('admin-bookings-tbody')) {
-            if (state.token && state.user && hasPermission('bookings.manage')) {
+            if (state.token && state.user && isCurrentUserAdmin()) {
                 loadAllBookingsAdmin();
             } else {
                 const tbody = document.getElementById('admin-bookings-tbody');
@@ -241,6 +241,12 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
         return role === 'Administrator';
     }
 
+    function isCurrentUserAdmin() {
+        if (!state.user) return false;
+        const role = (state.user.roleName || state.user.RoleName || state.user.role || state.user.Role || '').toString().trim().toLowerCase();
+        return role === 'administrator' || role === 'junioradmin' || role === 'admin';
+    }
+
     // Auth UI Updates
     function initAuthUI() {
         const userPill = document.getElementById('user-pill');
@@ -253,7 +259,7 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
             const role = state.user.roleName || state.user.RoleName || state.user.role || state.user.Role || 'User';
             const avatar = resolveMediaUrl(state.user.profileImageUrl || state.user.ProfileImageUrl) || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80';
 
-            const isAdmin = hasPermission('bookings.manage');
+            const isAdmin = isCurrentUserAdmin();
             const adminPortalBtn = isAdmin ? `<button onclick="switchTab('admin-tab')" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; border-color: #6366f1; color: #818cf8; margin-left: 2px;">⚙️ Admin Portal</button>` : '';
 
             userPill.style.display = 'flex';
@@ -442,7 +448,7 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
             initAuthUI();
 
             if (state.activeTab === 'my-bookings-tab') loadMyBookings();
-            if (state.activeTab === 'admin-tab') loadAdminDashboard();
+            if (state.activeTab === 'admin-tab') { if (isCurrentUserAdmin()) loadAdminDashboard(); else switchTab('venues-tab'); }
         } catch (err) {
             showToast(err.message, 'error');
         }
@@ -496,7 +502,7 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
             initAuthUI();
 
             if (state.activeTab === 'my-bookings-tab') loadMyBookings();
-            if (state.activeTab === 'admin-tab') loadAdminDashboard();
+            if (state.activeTab === 'admin-tab') { if (isCurrentUserAdmin()) loadAdminDashboard(); else switchTab('venues-tab'); }
         } catch (err) {
             showToast(err.message, 'error');
         }
@@ -854,6 +860,10 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
     }
 
     function switchTab(tabId) {
+        if (tabId === 'admin-tab' && !isCurrentUserAdmin()) {
+            showToast('Access restricted: System Administrator login required.', 'warning');
+            tabId = 'venues-tab';
+        }
         state.activeTab = tabId;
 
         // Hide all tab contents
@@ -1247,8 +1257,7 @@ async function loadVenues() {
         return;
     }
 
-        //const isAdmin = state.user && (state.user.roleName === 'Administrator' || state.user.role === 'Administrator');
-        const isAdmin = hasPermission('bookings.manage');
+        const isAdmin = isCurrentUserAdmin();
         tbody.innerHTML = state.venues.map(v => `
         <tr>
             <td><strong>${escapeHtml(v.name)}</strong></td>
@@ -1506,12 +1515,7 @@ async function loadVenues() {
             return;
         }
 
-        const isAdmin = state.user && (
-            state.user.roleName === 'Administrator' ||
-            state.user.RoleName === 'Administrator' ||
-            state.user.role === 'Administrator' ||
-            state.user.Role === 'Administrator'
-        );
+        const isAdmin = isCurrentUserAdmin();
 
         const tbody = document.getElementById('my-bookings-tbody');
         if (tbody && (!tbody.innerHTML || tbody.innerHTML.includes('Please log in') || tbody.innerHTML.includes('Loading your bookings') || tbody.innerHTML.includes('Loading reservations'))) {
@@ -1593,12 +1597,7 @@ async function loadVenues() {
         const tbody = document.getElementById('my-bookings-tbody');
         if (!tbody) return;
 
-       /* const isAdmin = state.user && (
-            state.user.roleName === 'Administrator' ||
-            state.user.RoleName === 'Administrator' ||
-            state.user.role === 'Administrator' ||
-            state.user.Role === 'Administrator'
-        );
+        const isAdmin = isCurrentUserAdmin();
 
         // Header Action column: Display for Admin ONLY, remove/hide for Lecturer
         const actionTh = document.getElementById('my-bookings-action-th');
@@ -1861,7 +1860,7 @@ function getBadgeHtml(status) {
 
     // Admin Panel Dashboard
     async function loadAdminDashboard() {
-        if (!state.user || !hasPermission('bookings.manage')) return;
+        if (!state.user || !isCurrentUserAdmin()) return;
 
         loadAdminStats();
         loadAdminUsers();
@@ -2046,14 +2045,32 @@ function getBadgeHtml(status) {
     async function loadAdminStats() {
         try {
             const res = await fetch(`${API_BASE}/Booking/statistics`, { headers: getAuthHeaders() });
+            if (!res.ok) {
+                console.error('Failed to fetch admin stats. HTTP status:', res.status);
+                return;
+            }
             const stats = await parseJsonResponse(res);
 
-            document.getElementById('stat-total-bookings').innerText = stats.totalBookings || 0;
+            const total = stats.totalBookings ?? stats.TotalBookings ?? 0;
+            const pending = stats.pendingBookings ?? stats.PendingBookings ?? 0;
+            const confirmed = stats.confirmedBookings ?? stats.ConfirmedBookings ?? 0;
+            const cancelled = stats.cancelledBookings ?? stats.CancelledBookings ?? 0;
+            const activeVenues = stats.activeVenues ?? stats.ActiveVenues ?? 0;
+
+            const totalEl = document.getElementById('stat-total-bookings');
+            if (totalEl) totalEl.innerText = total;
+
             const pendingEl = document.getElementById('stat-pending-bookings');
-            if (pendingEl) pendingEl.innerText = stats.pendingBookings || 0;
-            document.getElementById('stat-confirmed-bookings').innerText = stats.confirmedBookings || 0;
-            document.getElementById('stat-cancelled-bookings').innerText = stats.cancelledBookings || 0;
-            document.getElementById('stat-active-venues').innerText = stats.activeVenues || 0;
+            if (pendingEl) pendingEl.innerText = pending;
+
+            const confirmedEl = document.getElementById('stat-confirmed-bookings');
+            if (confirmedEl) confirmedEl.innerText = confirmed;
+
+            const cancelledEl = document.getElementById('stat-cancelled-bookings');
+            if (cancelledEl) cancelledEl.innerText = cancelled;
+
+            const activeEl = document.getElementById('stat-active-venues');
+            if (activeEl) activeEl.innerText = activeVenues;
         } catch (err) {
             console.error('Error loading admin stats:', err);
         }
@@ -2855,53 +2872,75 @@ function getBadgeHtml(status) {
     async function loadUtilizationReport() {
         try {
             const res = await fetch(`${API_BASE}/Booking/utilization-report`, { headers: getAuthHeaders() });
-            if (!res.ok) return;
+            if (!res.ok) {
+                console.error('Failed to fetch utilization report. HTTP status:', res.status);
+                return;
+            }
             const report = await parseJsonResponse(res);
             currentUtilizationReport = report;
+
+            const avg = report.overallAverageUtilizationPercentage ?? report.OverallAverageUtilizationPercentage ?? 0;
+            const peak = report.busiestPeakHour ?? report.BusiestPeakHour ?? '09:00 - 10:00';
+            const cancel = report.overallCancellationRatePercentage ?? report.OverallCancellationRatePercentage ?? 0;
 
             const avgUtilEl = document.getElementById('util-avg-rate');
             const peakHourEl = document.getElementById('util-peak-hour');
             const cancelRateEl = document.getElementById('util-cancel-rate');
 
-            if (avgUtilEl) avgUtilEl.innerText = `${report.overallAverageUtilizationPercentage}%`;
-            if (peakHourEl) peakHourEl.innerText = report.busiestPeakHour || '09:00 - 10:00';
-            if (cancelRateEl) cancelRateEl.innerText = `${report.overallCancellationRatePercentage}%`;
+            if (avgUtilEl) avgUtilEl.innerText = `${avg}%`;
+            if (peakHourEl) peakHourEl.innerText = peak;
+            if (cancelRateEl) cancelRateEl.innerText = `${cancel}%`;
 
+            const rooms = report.roomUtilization || report.RoomUtilization || [];
             const roomsTbody = document.getElementById('util-rooms-tbody');
-            if (roomsTbody && report.roomUtilization) {
-                if (report.roomUtilization.length === 0) {
+            if (roomsTbody) {
+                if (rooms.length === 0) {
                     roomsTbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No room utilization data available.</td></tr>`;
                 } else {
-                    roomsTbody.innerHTML = report.roomUtilization.map(ru => `
-                    <tr>
-                        <td><strong>${ru.venueName}</strong> (${ru.venueCode})</td>
-                        <td>${ru.location}</td>
-                        <td>${ru.totalHoursBooked} hrs (${ru.totalBookings} bookings)</td>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="flex: 1; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
-                                    <div style="width: ${Math.min(100, ru.utilizationPercentage)}%; background: ${ru.utilizationPercentage > 50 ? '#10b981' : ru.utilizationPercentage > 20 ? '#6366f1' : '#f59e0b'}; height: 100%;"></div>
+                    roomsTbody.innerHTML = rooms.map(ru => {
+                        const name = ru.venueName || ru.VenueName || '';
+                        const code = ru.venueCode || ru.VenueCode || '';
+                        const loc = ru.location || ru.Location || '';
+                        const hours = ru.totalHoursBooked ?? ru.TotalHoursBooked ?? 0;
+                        const bookings = ru.totalBookings ?? ru.TotalBookings ?? 0;
+                        const pct = ru.utilizationPercentage ?? ru.UtilizationPercentage ?? 0;
+                        return `
+                        <tr>
+                            <td><strong>${name}</strong> (${code})</td>
+                            <td>${loc}</td>
+                            <td>${hours} hrs (${bookings} bookings)</td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div style="flex: 1; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                                        <div style="width: ${Math.min(100, pct)}%; background: ${pct > 50 ? '#10b981' : pct > 20 ? '#6366f1' : '#f59e0b'}; height: 100%;"></div>
+                                    </div>
+                                    <span style="font-weight: 700; font-size: 0.82rem;">${pct}%</span>
                                 </div>
-                                <span style="font-weight: 700; font-size: 0.82rem;">${ru.utilizationPercentage}%</span>
-                            </div>
-                        </td>
-                    </tr>
-                `).join('');
+                            </td>
+                        </tr>
+                    `;
+                    }).join('');
                 }
             }
 
+            const peaks = report.peakHours || report.PeakHours || [];
             const peaksTbody = document.getElementById('util-peaks-tbody');
-            if (peaksTbody && report.peakHours) {
-                if (report.peakHours.length === 0) {
+            if (peaksTbody) {
+                if (peaks.length === 0) {
                     peaksTbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No peak slots data.</td></tr>`;
                 } else {
-                    peaksTbody.innerHTML = report.peakHours.map(ph => `
-                    <tr>
-                        <td><strong>${ph.hourSlot}</strong></td>
-                        <td>${ph.bookingCount} bookings</td>
-                        <td><span class="badge badge-success" style="background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3);">${ph.percentageOfTotalBookings}%</span></td>
-                    </tr>
-                `).join('');
+                    peaksTbody.innerHTML = peaks.map(ph => {
+                        const slot = ph.hourSlot || ph.HourSlot || '';
+                        const cnt = ph.bookingCount ?? ph.BookingCount ?? 0;
+                        const pct = ph.percentageOfTotalBookings ?? ph.PercentageOfTotalBookings ?? 0;
+                        return `
+                        <tr>
+                            <td><strong>${slot}</strong></td>
+                            <td>${cnt} bookings</td>
+                            <td><span class="badge badge-success" style="background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3);">${pct}%</span></td>
+                        </tr>
+                    `;
+                    }).join('');
                 }
             }
         } catch (err) {

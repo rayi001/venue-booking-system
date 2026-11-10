@@ -255,6 +255,22 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("BookingRequester", policy =>
         policy.RequireAssertion(context =>
             context.User.HasClaim(AppPermissions.ClaimType, AppPermissions.Bookings.Manage)));
+
+    options.AddPolicy("AdministratorOnly", policy =>
+        policy.RequireAssertion(context =>
+            context.User.IsInRole("Administrator") ||
+            context.User.IsInRole("JuniorAdmin") ||
+            context.User.HasClaim(ClaimTypes.Role, "Administrator") ||
+            context.User.HasClaim(ClaimTypes.Role, "JuniorAdmin") ||
+            context.User.HasClaim("role", "Administrator") ||
+            context.User.HasClaim("role", "JuniorAdmin") ||
+            context.User.HasClaim(AppPermissions.ClaimType, AppPermissions.Bookings.ViewStatistics)));
+
+    options.AddPolicy("LecturerOnly", policy =>
+        policy.RequireAssertion(context =>
+            context.User.IsInRole("Lecturer") ||
+            context.User.HasClaim(ClaimTypes.Role, "Lecturer") ||
+            context.User.HasClaim("role", "Lecturer")));
 });
 
 var app = builder.Build();
