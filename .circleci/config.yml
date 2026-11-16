@@ -43,13 +43,11 @@ jobs:
       - run:
           name: Validate Docker Compose configuration
           command: |
-            export MYSQL_ROOT_PASSWORD=ci_only_dummy_password
             docker compose config -q
 
       - run:
           name: Build API and Web images
           command: |
-            export MYSQL_ROOT_PASSWORD=ci_only_dummy_password
             docker compose build api web
 
 workflows:
