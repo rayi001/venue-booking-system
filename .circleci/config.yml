@@ -41,7 +41,7 @@ jobs:
             umask 077
 
             # MySQL CI credentials
-            cat > .env <<'EOF'
+            cat > .env \<<'EOF'
             MYSQL_DATABASE=venuebooking_ci
             MYSQL_USER=venueuser_ci
             MYSQL_PASSWORD=ci_only_password
@@ -49,7 +49,7 @@ jobs:
             EOF
 
             # API CI configuration
-            cat > .env.api <<'EOF'
+            cat > .env.api \<<'EOF'
             ASPNETCORE_ENVIRONMENT=Production
             ASPNETCORE_URLS=http://+:8080
             JwtSettings__SecretKey=CI_ONLY_TEST_SECRET_KEY_12345678901234567890123456789012
@@ -63,7 +63,7 @@ jobs:
             EOF
 
             # Web CI configuration
-            cat > .env.web <<'EOF'
+            cat > .env.web \<<'EOF'
             ASPNETCORE_ENVIRONMENT=Production
             ASPNETCORE_URLS=http://+:8080
             ApiSettings__BaseUrl=http://api:8080
