@@ -9,3 +9,7 @@
 README.md
 docs/
 VenueBookingSystem-application/
+.env
+.env.*
+!.env.example
+!.env.*.example

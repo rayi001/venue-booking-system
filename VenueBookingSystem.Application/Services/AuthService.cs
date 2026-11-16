@@ -255,14 +255,12 @@ namespace VenueBookingSystem.Application.Services
                 throw new Exception("Enterprise SSO email address is required.");
 
             email = email.Trim().ToLower();
-
             var user = await _userRepository.GetByEmailAsync(email);
 
             if (user == null)
             {
                 var givenName = !string.IsNullOrWhiteSpace(firstName) ? firstName.Trim() : email.Split('@')[0];
                 var surName = !string.IsNullOrWhiteSpace(lastName) ? lastName.Trim() : "User";
-
                 var defaultRole = await _roleRepository.GetByNameAsync(RolePermissionMap.RoleNames.Lecturer)
                     ?? throw new InvalidOperationException($"Default role '{RolePermissionMap.RoleNames.Lecturer}' was not found.");
 
@@ -275,8 +273,8 @@ namespace VenueBookingSystem.Application.Services
                     PasswordHash = _passwordHasher.HashPassword(Guid.NewGuid().ToString("N")),
                     RoleId = defaultRole.Id,
                     Role = defaultRole,
-                    IsEmailVerified = true,
-                    VerifiedAt = DateTime.UtcNow,
+                    IsEmailVerified = false,
+                    VerifiedAt = null,
                     MustChangePassword = false,
                     PasswordChangedAt = DateTime.UtcNow,
                     IsActive = true,
@@ -285,17 +283,17 @@ namespace VenueBookingSystem.Application.Services
                 };
 
                 await _userRepository.AddAsync(user);
+                await _emailVerificationService.CreateVerificationTokenAsync(user);
+                throw new InvalidOperationException("Please verify your email address before signing in. A verification email has been sent.");
             }
-            else
-            {
-                if (!user.IsActive)
-                    throw new Exception("This enterprise account has been disabled.");
 
-                if (!user.IsEmailVerified)
-                {
-                    user.IsEmailVerified = true;
-                    user.VerifiedAt = DateTime.UtcNow;
-                }
+            if (!user.IsActive)
+                throw new Exception("This enterprise account has been disabled.");
+
+            if (!user.IsEmailVerified)
+            {
+                await _emailVerificationService.CreateVerificationTokenAsync(user);
+                throw new InvalidOperationException("Please verify your email address before signing in. A new verification email has been sent.");
             }
 
             user.FailedLoginAttempts = 0;
@@ -307,14 +305,11 @@ namespace VenueBookingSystem.Application.Services
             await _userRepository.UpdateAsync(user);
             await _refreshTokenService.RevokeAllUserTokensAsync(user.Id);
 
-            var authenticatedUser = await _userRepository.GetByIdAsync(user.Id);
-            if (authenticatedUser == null)
-                throw new Exception("Unable to load authenticated enterprise user.");
-
+            var authenticatedUser = await _userRepository.GetByIdAsync(user.Id)
+                ?? throw new Exception("Unable to load authenticated enterprise user.");
             var authenticationResult = _jwtTokenService.GenerateToken(authenticatedUser, sessionStartedAt);
             var refreshToken = await _refreshTokenService.CreateRefreshTokenAsync(authenticatedUser, null);
             authenticationResult.RefreshToken = refreshToken.Token;
-
             return authenticationResult;
         }
 

@@ -41,6 +41,8 @@ builder.Services.AddControllersWithViews()
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
     });
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<SsoTokenValidator>();
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;

@@ -8,3 +8,6 @@ obj/
 **/appsettings.Development.json
 **/appsettings.Local.json
 **/.vercel/
+.env
+.env.*
+!.env.example

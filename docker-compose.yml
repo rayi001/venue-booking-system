@@ -2,17 +2,25 @@ services:
   db:
     image: mysql:8.0
     container_name: venue-booking-db
+    env_file:
+      - .env
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     restart: unless-stopped
     command: --default-authentication-plugin=mysql_native_password
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set}
-      MYSQL_DATABASE: vbs01
     ports:
       - "3307:3306"
     volumes:
       - venue-booking-db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set}"]
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h localhost -u root -p\"$${MYSQL_ROOT_PASSWORD}\""
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -22,47 +30,39 @@ services:
       context: .
       dockerfile: VenueBookingSystem.Api/Dockerfile
     container_name: venue-booking-api
+    env_file:
+      - .env.api
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db;Port=3306;Database=${MYSQL_DATABASE};Uid=${MYSQL_USER};Pwd=${MYSQL_PASSWORD}"
+      ConnectionStrings__MySql: "Server=db;Port=3306;Database=${MYSQL_DATABASE};Uid=${MYSQL_USER};Pwd=${MYSQL_PASSWORD}"
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set};
-      ConnectionStrings__MySql: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set};
-      FrontendSettings__ApiBaseUrl: /api
-      EmailSettings__VerificationBaseUrl: http://localhost:5298/api/emailverification/verify
-      EmailSettings__EmailVerifiedRedirectUrl: http://localhost:5000/Home/EmailVerified
-      EmailSettings__EmailVerificationFailedRedirectUrl: http://localhost:5000/Home/EmailVerificationFailed
-      EmailSettings__PasswordResetBaseUrl: http://localhost:5000/reset-password
-      JwtSettings__SecretKey: VenueBookingSystem_Development_Key_2026_Secure_123456
-      JwtSettings__Issuer: VenueBookingSystem.Api
-      JwtSettings__Audience: VenueBookingSystem.Client
-      JwtSettings__ExpiryMinutes: 5
-      JwtSettings__RefreshTokenExpiryDays: 7
     ports:
       - "5298:8080"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl --fail --silent http://localhost:8080/api/health || exit 1"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
   web:
     build:
       context: .
       dockerfile: VenueBookingSystem.Web/Dockerfile
     container_name: venue-booking-web
+    env_file:
+      - .env.web
     restart: unless-stopped
     depends_on:
       api:
-        condition: service_started
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ApiSettings__BaseUrl: http://api:8080/api/
-      FrontendSettings__ApiBaseUrl: http://localhost:5298/api
-      ConnectionStrings__DefaultConnection: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set};
-      ConnectionStrings__MySql: Server=db;Port=3306;Database=vbs01;Uid=root;Pwd=${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set};
-      JwtSettings__SecretKey: VenueBookingSystem_Development_Key_2026_Secure_123456
-      JwtSettings__Issuer: VenueBookingSystem.Api
-      JwtSettings__Audience: VenueBookingSystem.Client
-      JwtSettings__ExpiryMinutes: 5
-      JwtSettings__RefreshTokenExpiryDays: 7
+        condition: service_healthy
     ports:
       - "5000:8080"
     volumes:
