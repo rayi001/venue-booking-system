@@ -1,0 +1,571 @@
+[2026-11-18 18:51:58.368 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-18 18:52:00.576 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-11-18 18:52:00.957 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom M316
+[2026-11-18 18:52:00.988 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom M316
+[2026-11-18 18:52:01.019 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: avishkavinod1@gmail.com, Subject: Upcoming room booking reminder: Classroom M408
+[2026-11-18 18:52:01.046 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom M412
+[2026-11-18 18:52:01.082 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom R103
+[2026-11-18 18:52:01.116 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: lecturer1@university.edu, Subject: Upcoming room booking reminder: Classroom R103
+[2026-11-18 18:52:01.157 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom M415
+[2026-11-18 18:52:01.201 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: pethmi@university.edu, Subject: Upcoming room booking reminder: Classroom R101
+[2026-11-18 18:52:01.232 +13:00 INF] VenueBookingSystem.Infrastructure.Email.EmailService SMTP is not configured. Email preview saved to wwwroot/sent-emails/latest-verification.html. Recipient: admin@university.edu, Subject: Upcoming room booking reminder: Classroom R101
+[2026-11-18 18:52:01.380 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Automated 24-Hour Reminder Service sent 9 booking reminder email(s).
+[2026-11-18 18:52:17.060 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /health responded 200 in 135.9877 ms
+[2026-11-18 18:52:46.661 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 28.2038 ms
+[2026-11-18 18:52:46.772 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 304 in 3.5765 ms
+[2026-11-18 18:52:46.780 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 10.6297 ms
+[2026-11-18 18:52:46.842 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 72.3213 ms
+[2026-11-18 18:52:47.535 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 120.8010 ms
+[2026-11-18 18:52:47.535 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 120.8012 ms
+[2026-11-18 18:52:47.612 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 197.3936 ms
+[2026-11-18 18:52:47.613 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 158.5343 ms
+[2026-11-18 18:52:47.710 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 304 in 0.5453 ms
+[2026-11-18 18:53:01.494 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 16.3032 ms
+[2026-11-18 18:53:01.676 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 7.8529 ms
+[2026-11-18 18:53:01.684 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/config.js responded 200 in 16.4267 ms
+[2026-11-18 18:53:01.741 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /css/styles.css responded 200 in 74.2872 ms
+[2026-11-18 18:53:03.134 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 38.6465 ms
+[2026-11-18 18:53:03.285 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 129.0389 ms
+[2026-11-18 18:53:03.335 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 192.5511 ms
+[2026-11-18 18:53:03.353 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 188.8398 ms
+[2026-11-18 18:53:05.186 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /favicon.png responded 304 in 337.0421 ms
+[2026-11-18 18:53:15.259 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 5043.1651 ms
+[2026-11-18 18:53:23.852 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 1377.9642 ms
+[2026-11-18 18:53:33.169 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 721.4549 ms
+[2026-11-18 18:53:38.621 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 219.3514 ms
+[2026-11-18 18:53:46.683 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 274.2913 ms
+[2026-11-18 18:54:12.372 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 677.5371 ms
+[2026-11-18 18:54:29.233 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 902.1573 ms
+[2026-11-18 18:55:03.889 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 322.6688 ms
+[2026-11-18 18:58:56.877 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 56.0039 ms
+[2026-11-18 18:58:57.282 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 304 in 15.4363 ms
+[2026-11-18 18:58:58.337 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 167.0062 ms
+[2026-11-18 18:58:58.398 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 257.9683 ms
+[2026-11-18 18:58:58.409 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 254.4083 ms
+[2026-11-18 18:58:58.428 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 339.3814 ms
+[2026-11-18 18:59:02.582 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 340.4209 ms
+[2026-11-18 18:59:08.021 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 588.0019 ms
+[2026-11-18 18:59:08.388 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/utilization-report responded 500 in 813.5379 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 18:59:08.469 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 18:59:08.501 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for GET /api/Booking/utilization-report.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 18:59:08.770 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 1290.6215 ms
+[2026-11-18 18:59:07.458 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/statistics responded 500 in 112.8269 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 18:59:09.191 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 18:59:09.927 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for GET /api/Booking/statistics.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 18:59:10.779 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 1772.9098 ms
+[2026-11-18 18:59:13.003 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 5620.4624 ms
+[2026-11-18 18:59:13.014 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/AuditLog responded 200 in 5496.0747 ms
+[2026-11-18 18:59:13.246 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 201.2050 ms
+[2026-11-18 18:59:42.931 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/admin/import-document responded 500 in 27.5323 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 18:59:42.946 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 18:59:42.950 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for POST /api/Timetable/admin/import-document.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 18:59:49.618 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/admin/import-document responded 500 in 40.8695 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 18:59:49.624 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 18:59:49.633 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for POST /api/Timetable/admin/import-document.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:02:05.428 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/admin/import-document responded 500 in 310.0397 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 19:02:05.625 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:02:05.636 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for POST /api/Timetable/admin/import-document.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:02:13.095 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/admin/import-document responded 500 in 59.5644 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 19:02:13.103 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:02:13.111 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for POST /api/Timetable/admin/import-document.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:02:29.521 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 152.4700 ms
+[2026-11-18 19:02:33.794 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/statistics responded 500 in 37.5909 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 19:02:33.795 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:02:33.796 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 8.4167 ms
+[2026-11-18 19:02:33.797 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for GET /api/Booking/statistics.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:02:33.871 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 81.6204 ms
+[2026-11-18 19:02:33.874 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 83.7867 ms
+[2026-11-18 19:02:33.876 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/AuditLog responded 200 in 87.2474 ms
+[2026-11-18 19:02:33.888 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 100.9014 ms
+[2026-11-18 19:02:33.892 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/utilization-report responded 500 in 84.7981 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 19:02:33.898 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:02:33.901 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for GET /api/Booking/utilization-report.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:02:34.024 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 120.0854 ms
+[2026-11-18 19:03:00.266 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/admin/import-document responded 500 in 24.2163 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 19:03:00.274 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:03:00.277 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for POST /api/Timetable/admin/import-document.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:04:31.110 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/admin/import-document responded 500 in 239.0474 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 19:04:31.119 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:04:31.140 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for POST /api/Timetable/admin/import-document.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:04:54.156 +13:00 ERR] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/admin/import-document responded 500 in 51.0489 ms
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+[2026-11-18 19:04:54.161 +13:00 ERR] Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:04:54.168 +13:00 ERR] VenueBookingSystem.Api Unhandled exception for POST /api/Timetable/admin/import-document.
+System.InvalidOperationException: The AuthorizationPolicy named: 'AdministratorOnly' was not found.
+   at Microsoft.AspNetCore.Authorization.AuthorizationPolicy.CombineAsync(IAuthorizationPolicyProvider policyProvider, IEnumerable`1 authorizeData, IEnumerable`1 policies)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at Serilog.AspNetCore.RequestLoggingMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+[2026-11-18 19:11:04.546 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-18 19:11:11.159 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-11-18 19:11:53.053 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 598.2111 ms
+[2026-11-18 19:11:53.311 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/statistics responded 200 in 168.3701 ms
+[2026-11-18 19:11:53.353 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 29.1152 ms
+[2026-11-18 19:11:53.430 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/utilization-report responded 200 in 59.9221 ms
+[2026-11-18 19:12:29.887 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 205.1427 ms
+[2026-11-18 19:42:00.841 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-18 19:42:01.748 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database '' on server '127.0.0.1'.
+[2026-11-18 19:42:01.755 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database '' on server '127.0.0.1'.
+[2026-11-18 19:42:02.854 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database '' on server '127.0.0.1'.
+[2026-11-18 19:42:06.059 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database '' on server '127.0.0.1'.
+[2026-11-18 19:42:11.079 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database '' on server '127.0.0.1'.
+[2026-11-18 19:42:16.095 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database '' on server '127.0.0.1'.
+[2026-11-18 19:42:16.104 +13:00 ERR] Program An error occurred while initializing or seeding the database.
+Microsoft.EntityFrameworkCore.Storage.RetryLimitExceededException: The maximum number of retries (5) was exceeded while executing database operations with 'MySqlRetryingExecutionStrategy'. See the inner exception for the most recent failure.
+ ---> MySqlConnector.MySqlException (0x80004005): Unable to connect to any of the specified MySQL hosts.
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnectorSemanticConventionsKinds conventionsKinds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1415
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 481
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 768
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 773
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1097
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 563
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlRelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlDatabaseCreator.<>c__DisplayClass20_0.<<ExistsAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlDatabaseCreator.<>c__DisplayClass20_0.<<ExistsAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlDatabaseCreator.<>c__DisplayClass20_0.<<ExistsAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Migrations.HistoryRepository.ExistsAsync(CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Migrations.Internal.Migrator.MigrateAsync(String targetMigration, CancellationToken cancellationToken)
+   at Program.<Main>$(String[] args) in C:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Api\Program.cs:line 299
+[2026-11-18 19:42:16.467 +13:00 ERR] Microsoft.AspNetCore.DataProtection.KeyManagement.KeyRingProvider An error occurred while reading the key ring.
+System.UnauthorizedAccessException: Access to the path is denied.
+   at System.IO.FileSystem.MoveFile(String sourceFullPath, String destFullPath, Boolean overwrite)
+   at Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository.StoreElementCore(XElement element, String filename)
+   at Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository.StoreElement(XElement element, String friendlyName)
+   at Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager.Microsoft.AspNetCore.DataProtection.KeyManagement.Internal.IInternalXmlKeyManager.CreateNewKey(Guid keyId, DateTimeOffset creationDate, DateTimeOffset activationDate, DateTimeOffset expirationDate)
+   at Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager.CreateNewKey(DateTimeOffset activationDate, DateTimeOffset expirationDate)
+   at Microsoft.AspNetCore.DataProtection.KeyManagement.KeyRingProvider.CreateCacheableKeyRingCore(DateTimeOffset now, IKey keyJustAdded)
+   at Microsoft.AspNetCore.DataProtection.KeyManagement.KeyRingProvider.GetCurrentKeyRingCore(DateTime utcNow, Boolean forceRefresh)
+[2026-11-18 19:42:16.472 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-11-18 19:42:16.950 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database 'vbs01' on server '127.0.0.1'.
+[2026-11-18 19:42:16.955 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database 'vbs01' on server '127.0.0.1'.
+[2026-11-18 19:42:18.017 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database 'vbs01' on server '127.0.0.1'.
+[2026-11-18 19:42:21.191 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database 'vbs01' on server '127.0.0.1'.
+[2026-11-18 19:42:26.198 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database 'vbs01' on server '127.0.0.1'.
+[2026-11-18 19:42:31.204 +13:00 ERR] Microsoft.EntityFrameworkCore.Database.Connection An error occurred using the connection to database 'vbs01' on server '127.0.0.1'.
+[2026-11-18 19:42:31.223 +13:00 ERR] Microsoft.EntityFrameworkCore.Query An exception occurred while iterating over the results of a query for context type 'VenueBookingSystem.Infrastructure.Data.ApplicationDbContext'.
+Microsoft.EntityFrameworkCore.Storage.RetryLimitExceededException: The maximum number of retries (5) was exceeded while executing database operations with 'MySqlRetryingExecutionStrategy'. See the inner exception for the most recent failure.
+ ---> MySqlConnector.MySqlException (0x80004005): Unable to connect to any of the specified MySQL hosts.
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnectorSemanticConventionsKinds conventionsKinds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1415
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 481
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 768
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 773
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 116
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 150
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1090
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 563
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlRelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+Microsoft.EntityFrameworkCore.Storage.RetryLimitExceededException: The maximum number of retries (5) was exceeded while executing database operations with 'MySqlRetryingExecutionStrategy'. See the inner exception for the most recent failure.
+ ---> MySqlConnector.MySqlException (0x80004005): Unable to connect to any of the specified MySQL hosts.
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnectorSemanticConventionsKinds conventionsKinds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1415
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 481
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 768
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 773
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 116
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 150
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1090
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 563
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlRelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+[2026-11-18 19:42:31.234 +13:00 ERR] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Error occurred while executing Booking Reminder Background Service.
+Microsoft.EntityFrameworkCore.Storage.RetryLimitExceededException: The maximum number of retries (5) was exceeded while executing database operations with 'MySqlRetryingExecutionStrategy'. See the inner exception for the most recent failure.
+ ---> MySqlConnector.MySqlException (0x80004005): Unable to connect to any of the specified MySQL hosts.
+   at MySqlConnector.Core.ServerSession.OpenTcpSocketAsync(ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnectorSemanticConventionsKinds conventionsKinds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 1415
+   at MySqlConnector.Core.ServerSession.ConnectAsync(ConnectionSettings cs, MySqlConnection connection, Int64 startingTimestamp, ILoadBalancer loadBalancer, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 481
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 768
+   at MySqlConnector.Core.ServerSession.ConnectAndRedirectAsync(ILogger connectionLogger, ILogger poolLogger, IConnectionPoolMetadata pool, ConnectionSettings cs, ILoadBalancer loadBalancer, MySqlConnection connection, Action`4 logMessage, Int64 startingTimestamp, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ServerSession.cs:line 773
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 116
+   at MySqlConnector.Core.ConnectionPool.GetSessionAsync(MySqlConnection connection, Int64 startingTimestamp, Int32 timeoutMilliseconds, Activity activity, IOBehavior ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/Core/ConnectionPool.cs:line 150
+   at MySqlConnector.MySqlConnection.CreateSessionAsync(ConnectionPool pool, Int64 startingTimestamp, Activity activity, Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 1090
+   at MySqlConnector.MySqlConnection.OpenAsync(Nullable`1 ioBehavior, CancellationToken cancellationToken) in /_/src/MySqlConnector/MySqlConnection.cs:line 563
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Pomelo.EntityFrameworkCore.MySql.Storage.Internal.MySqlRelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+   at VenueBookingSystem.Infrastructure.Services.BookingService.SendUpcomingBookingRemindersAsync() in C:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Infrastructure\Services\BookingService.cs:line 776
+   at VenueBookingSystem.Api.Services.BookingReminderBackgroundService.ExecuteAsync(CancellationToken stoppingToken) in C:\xampp\htdocs\venue-booking-system\VenueBookingSystem.Api\Services\BookingReminderBackgroundService.cs:line 36
+[2026-11-18 19:46:09.671 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-18 19:46:11.817 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.
+[2026-11-18 19:51:32.673 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /health responded 200 in 298.5952 ms
+[2026-11-18 19:53:36.847 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 200 in 413.5327 ms
+[2026-11-18 19:53:37.393 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /js/app.js responded 200 in 335.8512 ms
+[2026-11-18 19:53:38.153 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 352.2625 ms
+[2026-11-18 19:53:39.962 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 2161.4190 ms
+[2026-11-18 19:53:40.417 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 2616.5159 ms
+[2026-11-18 19:53:40.489 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 2687.6774 ms
+[2026-11-18 19:53:44.752 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 3539.4205 ms
+[2026-11-18 19:54:40.452 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 351.0722 ms
+[2026-11-18 19:54:40.857 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 806.9898 ms
+[2026-11-18 19:54:40.864 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 600.5593 ms
+[2026-11-18 19:54:41.104 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 239.1819 ms
+[2026-11-18 19:54:41.107 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/utilization-report responded 200 in 885.9683 ms
+[2026-11-18 19:54:41.165 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 1093.6546 ms
+[2026-11-18 19:54:41.683 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/AuditLog responded 200 in 957.3704 ms
+[2026-11-18 19:54:41.716 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/statistics responded 200 in 1716.6394 ms
+[2026-11-18 19:55:11.442 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Timetable/admin/import-document responded 200 in 5304.8479 ms
+[2026-11-18 19:55:12.067 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 563.4526 ms
+[2026-11-18 19:55:13.872 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 498.2955 ms
+[2026-11-18 19:55:15.528 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /index.html responded 304 in 1.1863 ms
+[2026-11-18 19:55:19.312 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Feature responded 200 in 18.5517 ms
+[2026-11-18 19:55:19.315 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue/daily-availability responded 200 in 1.5795 ms
+[2026-11-18 19:55:19.322 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 11.6548 ms
+[2026-11-18 19:55:19.536 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 225.2898 ms
+[2026-11-18 19:55:19.561 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 242.9040 ms
+[2026-11-18 19:55:24.355 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 516.8611 ms
+[2026-11-18 19:55:27.847 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 325.8273 ms
+[2026-11-18 19:55:35.207 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 185.3966 ms
+[2026-11-18 19:55:35.587 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 565.5012 ms
+[2026-11-18 19:55:35.641 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/AuditLog responded 200 in 523.4752 ms
+[2026-11-18 19:55:35.674 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/statistics responded 200 in 651.5573 ms
+[2026-11-18 19:55:36.098 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 982.7649 ms
+[2026-11-18 19:55:36.479 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/utilization-report responded 200 in 1224.0584 ms
+[2026-11-18 19:55:36.513 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 434.5667 ms
+[2026-11-18 19:55:36.636 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 1529.1828 ms
+[2026-11-18 19:55:37.546 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/DocumentType responded 200 in 45.1617 ms
+[2026-11-18 19:55:37.873 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 373.4701 ms
+[2026-11-18 19:55:38.085 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 572.3853 ms
+[2026-11-18 19:55:38.247 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/AuditLog responded 200 in 700.6772 ms
+[2026-11-18 19:55:38.360 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/all responded 200 in 856.4822 ms
+[2026-11-18 19:55:38.392 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/user responded 200 in 355.6665 ms
+[2026-11-18 19:55:38.419 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/utilization-report responded 200 in 750.6670 ms
+[2026-11-18 19:55:38.466 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/statistics responded 200 in 966.6035 ms
+[2026-11-18 19:55:55.116 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 371.9014 ms
+[2026-11-18 19:56:02.655 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 237.1055 ms
+[2026-11-18 19:56:06.113 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Timetable/all responded 200 in 139.2028 ms
+[2026-11-18 19:56:11.619 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Booking/my-bookings responded 200 in 512.7022 ms
