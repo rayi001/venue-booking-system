@@ -33,7 +33,48 @@ jobs:
 
     steps:
       - checkout
+      
+      - run:
+          name: Generate CI environment files
+          command: |
+            set +x
+            umask 077
 
+            # MySQL CI credentials
+            cat > .env \<<'EOF'
+            MYSQL_DATABASE=venuebooking_ci
+            MYSQL_USER=venueuser_ci
+            MYSQL_PASSWORD=ci_only_password
+            MYSQL_ROOT_PASSWORD=ci_only_root_password
+            EOF
+
+            # API CI configuration
+            cat > .env.api \<<'EOF'
+            ASPNETCORE_ENVIRONMENT=Production
+            ASPNETCORE_URLS=http://+:8080
+            JwtSettings__SecretKey=CI_ONLY_TEST_SECRET_KEY_12345678901234567890123456789012
+            JwtSettings__Issuer=VenueBooking-CI
+            JwtSettings__Audience=VenueBooking-CI
+            JwtSettings__ExpiryMinutes=30
+            JwtSettings__RefreshTokenExpiryDays=7
+            SsoSettings__Enabled=false
+            SsoSettings__Microsoft__Enabled=false
+            SsoSettings__Google__Enabled=false
+            EOF
+
+            # Web CI configuration
+            cat > .env.web \<<'EOF'
+            ASPNETCORE_ENVIRONMENT=Production
+            ASPNETCORE_URLS=http://+:8080
+            ApiSettings__BaseUrl=http://api:8080
+            FrontendSettings__ApiBaseUrl=http://api:8080
+            JwtSettings__SecretKey=CI_ONLY_TEST_SECRET_KEY_12345678901234567890123456789012
+            JwtSettings__Issuer=VenueBooking-CI
+            JwtSettings__Audience=VenueBooking-CI
+            JwtSettings__ExpiryMinutes=30
+            JwtSettings__RefreshTokenExpiryDays=7
+            EOF
+            
       - run:
           name: Check Docker versions
           command: |
@@ -43,13 +84,11 @@ jobs:
       - run:
           name: Validate Docker Compose configuration
           command: |
-            export MYSQL_ROOT_PASSWORD=ci_only_dummy_password
             docker compose config -q
 
       - run:
           name: Build API and Web images
           command: |
-            export MYSQL_ROOT_PASSWORD=ci_only_dummy_password
             docker compose build api web
 
 workflows:

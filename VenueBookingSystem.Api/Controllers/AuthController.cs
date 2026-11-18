@@ -4,6 +4,7 @@ using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using VenueBookingSystem.Api.DTOs;
+using VenueBookingSystem.Api.Services;
 using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Application.Security;
 
@@ -18,19 +19,22 @@ namespace VenueBookingSystem.Api.Controllers
         private readonly VenueBookingSystem.Application.Interfaces.Repositories.IEmailVerificationTokenRepository _tokenRepository;
         private readonly VenueBookingSystem.Application.Interfaces.Repositories.IUserRepository _userRepository;
         private readonly VenueBookingSystem.Application.Common.Settings.EmailSettings _emailSettings;
+        private readonly SsoTokenValidator _ssoTokenValidator;
 
         public AuthController(
             IAuthService authService,
             Microsoft.Extensions.Configuration.IConfiguration configuration,
             VenueBookingSystem.Application.Interfaces.Repositories.IEmailVerificationTokenRepository tokenRepository,
             VenueBookingSystem.Application.Interfaces.Repositories.IUserRepository userRepository,
-            Microsoft.Extensions.Options.IOptions<VenueBookingSystem.Application.Common.Settings.EmailSettings> emailSettings)
+            Microsoft.Extensions.Options.IOptions<VenueBookingSystem.Application.Common.Settings.EmailSettings> emailSettings,
+            SsoTokenValidator ssoTokenValidator)
         {
             _authService = authService;
             _configuration = configuration;
             _tokenRepository = tokenRepository;
             _userRepository = userRepository;
             _emailSettings = emailSettings.Value;
+            _ssoTokenValidator = ssoTokenValidator;
         }
 
         [AllowAnonymous]
@@ -59,16 +63,21 @@ namespace VenueBookingSystem.Api.Controllers
         [Consumes("application/json")]
         public async Task<IActionResult> SsoLogin([FromBody] SsoLoginRequest request)
         {
-            if (request == null || string.IsNullOrWhiteSpace(request.Email))
-                return BadRequest(new { message = "Email is required for enterprise SSO login." });
+            if (request == null || string.IsNullOrWhiteSpace(request.IdToken))
+                return BadRequest(new { message = "A valid identity-provider token is required for enterprise SSO login." });
 
             try
             {
+                var identity = await _ssoTokenValidator.ValidateAsync(
+                    request.Provider,
+                    request.IdToken,
+                    HttpContext.RequestAborted);
+
                 var result = await _authService.SsoLoginAsync(
                     request.Provider ?? "Microsoft",
-                    request.Email,
-                    request.FirstName,
-                    request.LastName,
+                    identity.Email,
+                    identity.FirstName,
+                    identity.LastName,
                     request.IdToken);
 
                 return Ok(new
@@ -149,50 +158,6 @@ namespace VenueBookingSystem.Api.Controllers
         }
 
 
-
-        [AllowAnonymous]
-        [HttpGet("quick-verify")]
-        [HttpPost("quick-verify")]
-        public async Task<IActionResult> QuickVerify([FromQuery] string? emailQuery, [FromBody] QuickVerifyRequest? bodyRequest)
-        {
-            var email = (!string.IsNullOrWhiteSpace(emailQuery) ? emailQuery : bodyRequest?.Email)?.Trim().ToLowerInvariant();
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                return BadRequest(new { message = "Email is required." });
-            }
-
-            var user = await _userRepository.GetByEmailAsync(email);
-            if (user == null)
-            {
-                return NotFound(new { message = $"No account found with email '{email}'." });
-            }
-
-            user.IsEmailVerified = true;
-            user.VerifiedAt = DateTime.UtcNow;
-            await _userRepository.UpdateAsync(user);
-
-            var activeToken = await _tokenRepository.GetActiveTokenAsync(user.Id);
-            if (activeToken != null)
-            {
-                activeToken.UsedAt = DateTime.UtcNow;
-                await _tokenRepository.UpdateAsync(activeToken);
-            }
-
-            return Ok(new
-            {
-                message = $"Email {user.Email} has been successfully verified! You can now sign in.",
-                isEmailVerified = true,
-                user = new
-                {
-                    id = user.Id,
-                    email = user.Email,
-                    firstName = user.FirstName,
-                    lastName = user.LastName,
-                    roleName = user.Role?.Name ?? "Lecturer",
-                    isEmailVerified = true
-                }
-            });
-        }
 
         [AllowAnonymous]
         [HttpPost("login")]

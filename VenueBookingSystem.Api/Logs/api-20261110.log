@@ -1002,3 +1002,5 @@ MySqlConnector.MySqlException (0x80004005): Access denied for user 'root'@'local
 [2026-11-10 17:24:31.528 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 90.8432 ms
 [2026-11-10 17:24:35.335 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP POST /api/Auth/login responded 200 in 144.2313 ms
 [2026-11-10 17:24:37.876 +13:00 INF] Serilog.AspNetCore.RequestLoggingMiddleware HTTP GET /api/Venue responded 200 in 70.9537 ms
+[2026-11-10 17:41:43.777 +13:00 INF] VenueBookingSystem.Api Starting VenueBookingSystem API in Development environment.
+[2026-11-10 17:41:46.739 +13:00 INF] VenueBookingSystem.Api.Services.BookingReminderBackgroundService Booking Reminder Background Service started.

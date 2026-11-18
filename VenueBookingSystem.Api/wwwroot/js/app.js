@@ -167,8 +167,8 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
                     tbody.innerHTML = `
                     <tr>
                         <td colspan="7" style="text-align: center; padding: 2rem;">
-                            <div style="color: var(--text-muted); margin-bottom: 0.8rem;">🔒 Administrator authentication required to view system reservations.</div>
-                            <button class="btn-primary" onclick="fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">🔑 Log In as Administrator</button>
+                            <div style="color: var(--text-muted); margin-bottom: 0.8rem;">\uD83D\uDD12 Administrator authentication required to view system reservations.</div>
+                            <button class="btn-primary" onclick="fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">\uD83D\uDD11 Log In as Administrator</button>
                         </td>
                     </tr>`;
                 }
@@ -187,7 +187,7 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
                 fillCredentials(emailParam, '');
             }
             if (verificationParam === 'success') {
-                showToast('🎉 Email verified successfully! Please enter your password to sign in.', 'success', 7000);
+                showToast('\uD83C\uDF89 Email verified successfully! Please enter your password to sign in.', 'success', 7000);
             }
         } else if (!state.token || !state.user) {
             fillCredentials('admin@university.edu', 'Admin@123');
@@ -210,11 +210,17 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
         if (!container) return;
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
-        let icon = 'ℹ️';
-        if (type === 'success') icon = '✅';
-        if (type === 'error') icon = '⚠️';
+        let icon = '\u2139\uFE0F';
+        if (type === 'success') icon = '\u2705';
+        if (type === 'error') icon = '\u26A0\uFE0F';
 
-        toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+        const iconElement = document.createElement('span');
+        iconElement.textContent = icon;
+
+        const messageElement = document.createElement('span');
+        messageElement.textContent = String(message ?? '');
+
+        toast.append(iconElement, document.createTextNode(' '), messageElement);
         container.appendChild(toast);
         setTimeout(() => {
             toast.style.opacity = '0';
@@ -269,8 +275,8 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
             <img src="${avatar}" alt="${fn}" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--accent-primary);">
             <span><strong>${fn} ${ln}</strong> <span class="brand-badge" style="font-size: 0.7rem; padding: 2px 6px;">${role}</span></span>
             ${adminPortalBtn}
-            <button onclick="openEditProfileModal()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; margin-left: 4px;">✏️ Edit Profile</button>
-            <button onclick="openModal('change-password-modal')" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;">🔑 Change Password</button>
+            <button onclick="openEditProfileModal()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem; margin-left: 4px;">\u270F\uFE0F Edit Profile</button>
+            <button onclick="openModal('change-password-modal')" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;">\uD83D\uDD11 Change Password</button>
             <button onclick="logout()" class="btn-outline" style="padding: 2px 8px; font-size: 0.75rem;">Logout</button>
         `;
             authBtns.style.display = 'none';
@@ -389,30 +395,6 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
         }
     }
 
-    function submitLogin() {
-        const email = (document.getElementById('login-email')?.value || '').trim();
-        const password = (document.getElementById('login-password')?.value || '').trim();
-        if (!email || !password) {
-            showToast('Please enter your email and password.', 'error');
-            return;
-        }
-        handleLogin(email, password);
-    }
-
-    function submitRegister() {
-        const firstName = (document.getElementById('reg-firstname')?.value || '').trim();
-        const lastName = (document.getElementById('reg-lastname')?.value || '').trim();
-        const email = (document.getElementById('reg-email')?.value || '').trim();
-        const password = (document.getElementById('reg-password')?.value || '').trim();
-        const role = (document.getElementById('reg-role')?.value || 'Lecturer').trim();
-
-        if (!firstName || !lastName || !email || !password) {
-            showToast('Please fill out all required fields.', 'error');
-            return;
-        }
-        handleRegister(firstName, lastName, email, password, role);
-    }
-
     // API: Login
     async function handleLogin(email, password) {
         try {
@@ -454,52 +436,27 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
         }
     }
 
-    // API: Enterprise Single Sign-On (SSO) Login
-    async function handleSsoLogin(provider, targetEmail) {
+    async function triggerSsoLogin(provider) {
+        const idToken = window.prompt(`Paste the ${provider} ID token returned by the provider:`);
+        if (!idToken) return;
+
         try {
-            let email = targetEmail;
-            if (!email || typeof email !== 'string' || !email.trim()) {
-                email = 'lecturer.sso@university.edu';
-            }
-            email = email.trim().toLowerCase();
-            const nameParts = email.split('@')[0].split('.');
-            const firstName = nameParts[0] ? nameParts[0].charAt(0).toUpperCase() + nameParts[0].slice(1) : 'Enterprise';
-            const lastName = nameParts[1] ? nameParts[1].charAt(0).toUpperCase() + nameParts[1].slice(1) : 'User';
-
-            showToast(`Authenticating with ${provider || 'Enterprise SSO'} Identity Provider...`, 'info');
-
             const res = await fetch(`${API_BASE}/Auth/sso-login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    provider: provider || 'Microsoft Entra ID',
-                    idToken: 'mock_sso_id_token_' + Date.now(),
-                    email: email,
-                    firstName: firstName,
-                    lastName: lastName
-                })
+                body: JSON.stringify({ provider, idToken })
             });
-
             const data = await parseJsonResponse(res);
-            if (!res.ok) throw new Error(data.message || 'Enterprise SSO Login failed.');
+            if (!res.ok) throw new Error(data.message || 'SSO login failed.');
 
             state.token = data.accessToken || data.token;
-            state.user = data.user || {
-                id: data.userId || data.id,
-                email: data.email,
-                firstName: data.firstName,
-                lastName: data.lastName,
-                roleName: data.role || data.roleName
-            };
-
+            state.user = data.user;
             localStorage.setItem('token', state.token);
             localStorage.setItem('user', JSON.stringify(state.user));
             localStorage.setItem('ais_session_start', Date.now().toString());
-
-            const fn = state.user.firstName || 'Enterprise User';
-            showToast(`Welcome ${fn}! Authenticated via ${provider || 'Enterprise'} Single Sign-On.`, 'success');
             closeModal('login-modal');
             initAuthUI();
+            showToast(`Welcome back, ${state.user.firstName || 'User'}!`, 'success');
 
             if (state.activeTab === 'my-bookings-tab') loadMyBookings();
             if (state.activeTab === 'admin-tab') { if (isCurrentUserAdmin()) loadAdminDashboard(); else switchTab('venues-tab'); }
@@ -507,20 +464,14 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
             showToast(err.message, 'error');
         }
     }
-
-    function triggerSsoLogin(provider, email) {
-        handleSsoLogin(provider, email);
-    }
     window.triggerSsoLogin = triggerSsoLogin;
-    window.triggerSsoLoginReal = triggerSsoLogin;
-    window.handleSsoLogin = handleSsoLogin;
-    window.handleSsoLoginReal = handleSsoLogin;
 
     let currentPendingVerificationEmail = '';
-
+    let currentPendingVerificationUrl = '';
     // Show dedicated Verification Modal on Register
     function showVerificationModal(email, verificationUrl, emailPreviewUrl) {
         currentPendingVerificationEmail = email;
+        currentPendingVerificationUrl = verificationUrl || '';
         const emailEl = document.getElementById('verify-modal-email');
         if (emailEl) emailEl.textContent = email;
 
@@ -546,15 +497,18 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
     }
     window.showVerificationModal = showVerificationModal;
 
-    async function quickVerifyFromModal() {
-        if (!currentPendingVerificationEmail) {
-            showToast('No pending verification email found.', 'error');
+    function quickVerifyAccount(email, verificationUrl) {
+        if (!verificationUrl) {
+            showToast('Open the verification email and use its verification link.', 'warning');
             return;
         }
-        await quickVerifyAccount(currentPendingVerificationEmail);
-        closeModal('verify-email-modal');
-        openModal('login-modal');
-        fillCredentials(currentPendingVerificationEmail, '');
+
+        window.location.assign(verificationUrl);
+    }
+    window.quickVerifyAccount = quickVerifyAccount;
+
+    function quickVerifyFromModal() {
+        quickVerifyAccount(currentPendingVerificationEmail, currentPendingVerificationUrl);
     }
     window.quickVerifyFromModal = quickVerifyFromModal;
 
@@ -582,34 +536,9 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
     }
     window.resendVerificationFromModal = resendVerificationFromModal;
 
-    async function quickVerifyAccount(email) {
-        try {
-            showToast('Verifying account...', 'info');
-            const res = await fetch(`${API_BASE}/Auth/quick-verify?emailQuery=${encodeURIComponent(email)}`);
-            const data = await parseJsonResponse(res);
-            if (res.ok) {
-                showToast(data.message || 'Email verified successfully! You can now log in.', 'success', 7000);
-                const prompt = document.getElementById('login-verification-prompt');
-                if (prompt) {
-                    prompt.style.background = '#f0fdf4';
-                    prompt.style.border = '1px solid #86efac';
-                    prompt.innerHTML = `
-                        <div style="font-size: 0.92rem; color: #166534; font-weight: 700;">
-                            🎉 Account verified successfully! Enter your password and click Log In.
-                        </div>
-                    `;
-                }
-            } else {
-                showToast(data.message || 'Verification failed.', 'error');
-            }
-        } catch (err) {
-            showToast(err.message || 'Verification error.', 'error');
-        }
-    }
-    window.quickVerifyAccount = quickVerifyAccount;
-
     function showVerificationActionDialog(email, verificationUrl) {
         currentPendingVerificationEmail = email;
+        currentPendingVerificationUrl = verificationUrl || '';
         let verifyContainer = document.getElementById('login-verification-prompt');
         if (!verifyContainer) {
             const loginForm = document.getElementById('login-modal')?.querySelector('form');
@@ -629,19 +558,19 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
             verifyContainer.style.border = '1px solid #f87171';
             verifyContainer.innerHTML = `
                 <div style="font-size: 0.92rem; color: #991b1b; margin-bottom: 8px;">
-                    <strong>⚠️ Please verify your email before signing in</strong><br>
+                    <strong>\u26A0\uFE0F Please verify your email before signing in</strong><br>
                     <span>Account: <b>${escapeHtml(email)}</b></span>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                    <button type="button" class="btn-primary" style="padding: 7px 14px; font-size: 0.85rem; background: #16a34a; font-weight: 700; border: none; cursor: pointer; border-radius: 4px;" onclick="quickVerifyAccount('${escapeHtml(email)}')">
-                        ⚡ 1-Click Instant Verify
+                    <button type="button" class="btn-primary" style="padding: 7px 14px; font-size: 0.85rem; background: #16a34a; font-weight: 700; border: none; cursor: pointer; border-radius: 4px;" onclick="quickVerifyAccount('${escapeHtml(email)}', decodeURIComponent('${encodeURIComponent(verificationUrl || '')}'))">
+                        \u26A1\uFE0F 1-Click Instant Verify
                     </button>
                     ${verificationUrl ? `
                     <a href="${verificationUrl}" target="_blank" class="btn-outline" style="padding: 7px 14px; font-size: 0.85rem; text-decoration: none; display: inline-block;">
-                        🔗 Open Verification Link
+                        \uD83D\uDD17 Open Verification Link
                     </a>` : ''}
                     <a href="/sent-emails/latest-verification.html" target="_blank" class="btn-outline" style="padding: 7px 14px; font-size: 0.85rem; text-decoration: none; display: inline-block; color: #475569;">
-                        📨 View Email
+                        \uD83D\uDCE8 View Email
                     </a>
                 </div>
             `;
@@ -816,7 +745,7 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
             if (remainingSec <= 60 && remainingSec > 0) {
                 if (!sessionWarned) {
                     sessionWarned = true;
-                    showToast('⚠️ Auto-logout warning: Your 10-minute session will expire in 60 seconds.', 'error');
+                    showToast('\u26A0\uFE0F Auto-logout warning: Your 10-minute session will expire in 60 seconds.', 'error');
                 }
             }
 
@@ -844,7 +773,7 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
         initAuthUI();
         switchTab('venues-tab');
         openModal('autologout-modal');
-        showToast(`🔒 ${reason}`, 'error');
+        showToast(`\uD83D\uDD12 ${reason}`, 'error');
     }
 
     function logout() {
@@ -954,12 +883,12 @@ var API_BASE = (window.API_BASE_URL || '').toString().replace(/\/$/, '');
             }
 
             let html = '';
-            const icons = { api: '🚀', database: '🗄️', cache: '⚡' };
+            const icons = { api: '\uD83D\uDE80', database: '\uD83D\uDDC4\uFE0F', cache: '\u26A1\uFE0F' };
             const labels = { api: 'API Runtime Service', database: 'MySQL Database', cache: 'Caching Service (MemoryCache)' };
 
             serviceKeys.forEach(key => {
                 const svc = services[key];
-                const icon = icons[key] || '🔧';
+                const icon = icons[key] || '\uD83D\uDD27';
                 const label = labels[key] || key;
                 const statusClass = (svc.status || 'Unhealthy').toLowerCase();
 
@@ -1113,12 +1042,12 @@ async function loadVenues() {
                     <img src="${coverImg}" alt="${v.name}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                     
                     <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;">
-                        ${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Available</span>'}
+                        ${v.isUnderMaintenance ? '<span class="badge badge-warning">\uD83D\uDEE0\uFE0F Maintenance</span>' : '<span class="badge badge-success">\u2705 Available</span>'}
                     </div>
 
                     ${imgCount > 0 ? `
                     <button onclick="openGalleryLightbox('${v.id}')" style="position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); color: #fff; border: 1px solid var(--border-color); border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
-                        📷 ${imgCount} Photo${imgCount > 1 ? 's' : ''}
+                        \uD83D\uDCF7 ${imgCount} Photo${imgCount > 1 ? 's' : ''}
                     </button>` : ''}
                 </div>
 
@@ -1128,17 +1057,17 @@ async function loadVenues() {
                         <div class="room-code">${v.code}</div>
                     </div>
                     <div class="room-meta">
-                        <span>📍 ${v.location}</span>
-                        <span>🏢 ${v.type}</span>
+                        <span>\uD83D\uDCCD ${v.location}</span>
+                        <span>\uD83C\uDFE2 ${v.type}</span>
                     </div>
                     <div class="room-tags" style="margin-top: 0.5rem;">
-                        ${v.features ? v.features.map(f => `<span class="feature-pill">⚙️ ${f.name}</span>`).join('') : ''}
+                        ${v.features ? v.features.map(f => `<span class="feature-pill">\u2699\uFE0F ${f.name}</span>`).join('') : ''}
                     </div>
                 </div>
                 <div style="margin-top: 1rem; display: flex; gap: 8px;">
-                    ${imgCount > 0 ? `<button class="btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openGalleryLightbox('${v.id}')">📷 Gallery</button>` : ''}
+                    ${imgCount > 0 ? `<button class="btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openGalleryLightbox('${v.id}')">\uD83D\uDCF7 Gallery</button>` : ''}
                     <button class="btn-primary" style="flex: 1;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
-                        📅 Book Room
+                        \uD83D\uDCC5 Book Room
                     </button>
                 </div>
             </div>
@@ -1159,9 +1088,9 @@ async function loadVenues() {
                 <div style="position: relative; height: 130px; border-radius: 8px; overflow: hidden; background: #000;">
                     <img src="${coverImg}" alt="${v.name}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.88;">
                     <div style="position: absolute; top: 6px; left: 6px;">
-                        ${v.isUnderMaintenance ? '<span class="badge badge-warning" style="font-size:0.7rem;">🛠️ Maintenance</span>' : '<span class="badge badge-success" style="font-size:0.7rem;">✅ Available</span>'}
+                        ${v.isUnderMaintenance ? '<span class="badge badge-warning" style="font-size:0.7rem;">\uD83D\uDEE0\uFE0F Maintenance</span>' : '<span class="badge badge-success" style="font-size:0.7rem;">\u2705 Available</span>'}
                     </div>
-                    ${imgCount > 0 ? `<button onclick="openGalleryLightbox('${v.id}')" style="position: absolute; bottom: 6px; right: 6px; background: rgba(15, 23, 42, 0.85); color: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 2px 8px; font-size: 0.7rem; cursor: pointer;">📷 ${imgCount}</button>` : ''}
+                    ${imgCount > 0 ? `<button onclick="openGalleryLightbox('${v.id}')" style="position: absolute; bottom: 6px; right: 6px; background: rgba(15, 23, 42, 0.85); color: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 2px 8px; font-size: 0.7rem; cursor: pointer;">\uD83D\uDCF7 ${imgCount}</button>` : ''}
                 </div>
 
                 <div>
@@ -1170,19 +1099,19 @@ async function loadVenues() {
                         <code style="background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 4px; color: var(--accent-primary); font-weight: 700; font-size: 0.85rem;">${v.code}</code>
                     </div>
                     <div style="display: flex; gap: 14px; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;">
-                        <span>📍 ${v.location}</span>
-                        <span>🏢 ${v.type}</span>
+                        <span>\uD83D\uDCCD ${v.location}</span>
+                        <span>\uD83C\uDFE2 ${v.type}</span>
                     </div>
                     <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                        ${v.features ? v.features.map(f => `<span class="feature-pill" style="font-size: 0.75rem;">⚙️ ${f.name}</span>`).join('') : '<span style="color:var(--text-muted); font-size:0.8rem;">Standard classroom features</span>'}
+                        ${v.features ? v.features.map(f => `<span class="feature-pill" style="font-size: 0.75rem;">\u2699\uFE0F ${f.name}</span>`).join('') : '<span style="color:var(--text-muted); font-size:0.8rem;">Standard classroom features</span>'}
                     </div>
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 8px; min-width: 140px; text-align: right;">
                     <button class="btn-primary" style="padding: 10px 16px; font-weight: 600;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
-                        📅 Book Room
+                        \uD83D\uDCC5 Book Room
                     </button>
-                    ${imgCount > 0 ? `<button class="btn-outline" style="padding: 5px 12px; font-size: 0.8rem;" onclick="openGalleryLightbox('${v.id}')">📷 View Photos</button>` : ''}
+                    ${imgCount > 0 ? `<button class="btn-outline" style="padding: 5px 12px; font-size: 0.8rem;" onclick="openGalleryLightbox('${v.id}')">\uD83D\uDCF7 View Photos</button>` : ''}
                 </div>
             </div>
             `;
@@ -1202,14 +1131,14 @@ async function loadVenues() {
                     <div style="min-width: 0;">
                         <strong style="color: var(--text-main); font-size: 0.95rem;">${v.name}</strong>
                         <span style="color: var(--accent-primary); font-weight: 700; font-size: 0.82rem; margin-left: 6px;">[${v.code}]</span>
-                        <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">📍 ${v.location} &bull; 🏢 ${v.type}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">\uD83D\uDCCD ${v.location} &bull; \uD83C\uDFE2 ${v.type}</div>
                     </div>
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 12px;">
-                    ${v.isUnderMaintenance ? '<span class="badge badge-warning" style="font-size:0.75rem;">🛠️ Maintenance</span>' : '<span class="badge badge-success" style="font-size:0.75rem;">✅ Available</span>'}
+                    ${v.isUnderMaintenance ? '<span class="badge badge-warning" style="font-size:0.75rem;">\uD83D\uDEE0\uFE0F Maintenance</span>' : '<span class="badge badge-success" style="font-size:0.75rem;">\u2705 Available</span>'}
                     <button class="btn-primary" style="padding: 6px 14px; font-size: 0.82rem;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
-                        📅 Book
+                        \uD83D\uDCC5 Book
                     </button>
                 </div>
             </div>
@@ -1233,7 +1162,7 @@ async function loadVenues() {
             const statusPill = document.getElementById('cache-status-pill');
             if (statusPill && data) {
                 const totalVenues = data.venues ? data.venues.length : 0;
-                const hitText = isHitHeader || data.isCacheHit ? '⚡ Cache Hit' : '🔄 Cache Rebuilt';
+                const hitText = isHitHeader || data.isCacheHit ? '\u26A1\uFE0F Cache Hit' : '\uD83D\uDD04 Cache Rebuilt';
                 statusPill.innerHTML = `${hitText} &bull; ${totalVenues} Venues Matrix Cached`;
                 statusPill.title = `Daily schedule availability matrix cached at ${new Date(data.cachedAt || Date.now()).toLocaleTimeString()}`;
             }
@@ -1258,14 +1187,14 @@ async function loadVenues() {
             <td><code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-primary);">${escapeHtml(v.code)}</code></td>
             <td>${escapeHtml(v.location)}</td>
             <td><span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px;">${escapeHtml(v.type)}</span></td>
-            <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Active</span>'}</td>
+            <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">\uD83D\uDEE0\uFE0F Maintenance</span>' : '<span class="badge badge-success">\u2705 Active</span>'}</td>
             <td>
                 <div style="display: flex; gap: 6px;">
                     <button class="btn-primary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="openBookingModal('${v.id}')" ${v.isUnderMaintenance ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
-                        📅 Book
+                        \uD83D\uDCC5 Book
                     </button>
                     ${isAdmin ? `
-                        <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditRoomModal('${v.id}')">✏️ Edit</button>
+                        <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditRoomModal('${v.id}')">\u270F\uFE0F Edit</button>
                     ` : ''}
                 </div>
             </td>
@@ -1367,7 +1296,7 @@ async function loadVenues() {
                     statusBox.style.padding = '12px';
                     statusBox.style.borderRadius = '8px';
                     statusBox.style.marginTop = '12px';
-                    statusBox.innerHTML = `<strong>✅ Slot Available!</strong><br><small>${data.reason}</small>`;
+            statusBox.innerHTML = `<strong>\u2705 Slot Available!</strong><br><small>${data.reason}</small>`;
                 }
             } else {
                 if (statusBox) {
@@ -1378,7 +1307,7 @@ async function loadVenues() {
                     statusBox.style.padding = '12px';
                     statusBox.style.borderRadius = '8px';
                     statusBox.style.marginTop = '12px';
-                    statusBox.innerHTML = `<strong>⚠️ Conflict Detected (${data.conflictType})</strong><br><small>${data.reason}</small>`;
+            statusBox.innerHTML = `<strong>\u26A0\uFE0F Conflict Detected (${data.conflictType})</strong><br><small>${data.reason}</small>`;
                 }
             }
         } catch (err) {
@@ -1513,7 +1442,7 @@ async function loadVenues() {
 
         const tbody = document.getElementById('my-bookings-tbody');
         if (tbody && (!tbody.innerHTML || tbody.innerHTML.includes('Please log in') || tbody.innerHTML.includes('Loading your bookings') || tbody.innerHTML.includes('Loading reservations'))) {
-            tbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 6}" style="text-align: center; color: var(--text-muted); padding: 2rem;">⏳ Loading reservations...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 6}" style="text-align: center; color: var(--text-muted); padding: 2rem;">\u23F3 Loading reservations...</td></tr>`;
         }
 
         try {
@@ -1680,11 +1609,11 @@ async function loadVenues() {
                     ${(b.status === 'Confirmed' || b.status === 'Pending') ? `
                         <div style="display: flex; flex-direction: column; gap: 4px;">
                             <div style="display: flex; gap: 4px;">
-                                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">✏️ Edit</button>
-                                <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="cancelBooking('${b.id}')">❌ Cancel</button>
+                                 <button class="btn-outline" style="padding: 4px 8px; font-size: 0.78rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">\u270F\uFE0F Edit</button>
+                                 <button class="btn-danger" style="padding: 4px 8px; font-size: 0.78rem;" onclick="cancelBooking('${b.id}')">\u274C Cancel</button>
                             </div>
                             ${b.status === 'Confirmed' ? `
-                                <button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; background: #4f46e5; display: flex; align-items: center; justify-content: center; gap: 4px;" onclick="triggerBookingReminder('${b.id}')">📩 Send 24h Reminder</button>
+                                <button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; background: #4f46e5; display: flex; align-items: center; justify-content: center; gap: 4px;" onclick="triggerBookingReminder('${b.id}')">\uD83D\uDCE9 Send 24h Reminder</button>
                             ` : ''}
                         </div>
                     ` : '-'}
@@ -1697,13 +1626,13 @@ async function loadVenues() {
                 <td>${formatLocationClean(b.location, b.venueCode, b.venueName)}</td>
                 <td>
                     ${formatDateTime(b.startTime)}
-                    ${isUpcoming24h ? `<br><span style="background: #e0e7ff; color: #3730a3; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">⏰ Starts in ${Math.round(hoursUntil)}h</span>` : ''}
+                        ${isUpcoming24h ? `<br><span style="background: #e0e7ff; color: #3730a3; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">\u23F0 Starts in ${Math.round(hoursUntil)}h</span>` : ''}
                 </td>
                 <td>${formatDateTime(b.endTime)}</td>
                 <td>${formatPurposeHtml(b)}</td>
                 <td>
                     ${getBadgeHtml(b.status)}
-                    ${b.isReminderSent ? `<br><span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">✅ Reminder Sent</span>` : ''}
+                    ${b.isReminderSent ? `<br><span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; font-weight: 600;">\u2705 Reminder Sent</span>` : ''}
                 </td>
                 ${actionCell}
             </tr>
@@ -1849,9 +1778,7 @@ function getBadgeHtml(status) {
     if (status === 'Cancelled') return '<span class="badge badge-danger">Cancelled</span>';
     if (status === 'Pending') return '<span class="badge badge-warning">Pending</span>';
     if (status === 'Rejected') return '<span class="badge badge-danger">Rejected</span>';
-    return `<span class="badge badge-warning">${status}</span>`;
-}
-
+    return `<span class="badge badge-warning">${status}</span>`;}
     // Admin Panel Dashboard
     async function loadAdminDashboard() {
         if (!state.user || !isCurrentUserAdmin()) return;
@@ -1930,7 +1857,7 @@ function getBadgeHtml(status) {
         if (!tbody) return;
 
         if (!state.token) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">🔒 Administrator login required to view user accounts.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">\uD83D\uDD12 Administrator login required to view user accounts.</td></tr>`;
             return;
         }
 
@@ -1973,7 +1900,7 @@ function getBadgeHtml(status) {
                         </button>
                     ` : ''}
                     <button class="btn-danger" style="padding: 4px 10px; font-size: 0.8rem; background: #dc2626;" onclick="deleteUserAccount('${u.id}', '${u.email}')">
-                        🗑️ Delete
+                                \uD83D\uDDD1\uFE0F Delete
                     </button>
                 </td>
             </tr>
@@ -2072,7 +1999,7 @@ function getBadgeHtml(status) {
 
     function formatPurposeHtml(b) {
         const docBadge = `<span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px; margin-bottom: 4px; display: inline-block;">${b.documentType || 'Academic Lecture'}</span>`;
-        const recurringBadge = b.isRecurring ? `<span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px; margin-bottom: 4px; margin-left: 4px; display: inline-block; background: rgba(99, 102, 241, 0.2); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.4);">🔄 Recurring (Series)</span>` : '';
+        const recurringBadge = b.isRecurring ? `<span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px; margin-bottom: 4px; margin-left: 4px; display: inline-block; background: rgba(99, 102, 241, 0.2); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.4);">\uD83D\uDD04 Recurring (Series)</span>` : '';
 
         let mainPurpose = b.purpose || '';
         let noteHtml = '';
@@ -2081,12 +2008,12 @@ function getBadgeHtml(status) {
             const parts = mainPurpose.split(']');
             const note = parts[0].replace('[', '');
             mainPurpose = parts.slice(1).join(']').trim();
-            noteHtml = `<div style="margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #60a5fa; font-size: 0.78rem; font-weight: 500;">🔁 ${note}</div>`;
+            noteHtml = `<div style="margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #60a5fa; font-size: 0.78rem; font-weight: 500;">\uD83D\uDD04 ${note}</div>`;
         } else if (mainPurpose.includes('[Admin Cancel Comment:')) {
             const parts = mainPurpose.split(']');
             const note = parts[0].replace('[', '');
             mainPurpose = parts.slice(1).join(']').trim();
-            noteHtml = `<div style="margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; font-size: 0.78rem; font-weight: 500;">💬 ${note}</div>`;
+            noteHtml = `<div style="margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; font-size: 0.78rem; font-weight: 500;">\uD83D\uDCAC ${note}</div>`;
         }
 
         return `
@@ -2117,7 +2044,7 @@ function getBadgeHtml(status) {
         if (!tbody) return;
 
         if (!tbody.innerHTML.trim() || tbody.innerHTML.includes('Loading')) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">⏳ Loading database reservations...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">\u23F3 Loading database reservations...</td></tr>`;
         }
 
         // Auto-authenticate as admin if token is not present in local state
@@ -2145,8 +2072,8 @@ function getBadgeHtml(status) {
             tbody.innerHTML = `
             <tr>
                 <td colspan="7" style="text-align: center; padding: 2rem;">
-                    <div style="color: var(--text-muted); margin-bottom: 0.8rem;">🔒 Administrator authentication required to view system reservations.</div>
-                    <button class="btn-primary" onclick="fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">🔑 Log In as Administrator</button>
+                <div style="color: var(--text-muted); margin-bottom: 0.8rem;">\uD83D\uDD12 Administrator authentication required to view system reservations.</div>
+                <button class="btn-primary" onclick="fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">\uD83D\uDD11 Log In as Administrator</button>
                 </td>
             </tr>`;
             return;
@@ -2159,15 +2086,15 @@ function getBadgeHtml(status) {
                 tbody.innerHTML = `
                 <tr>
                     <td colspan="7" style="text-align: center; padding: 2rem;">
-                        <div style="color: var(--text-muted); margin-bottom: 0.8rem;">🔒 Session expired or administrator authorization required.</div>
-                        <button class="btn-primary" onclick="fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">🔑 Log In as Administrator</button>
+                <div style="color: var(--text-muted); margin-bottom: 0.8rem;">\uD83D\uDD12 Session expired or administrator authorization required.</div>
+                <button class="btn-primary" onclick="fillCredentials('admin@university.edu', 'Admin@123'); openModal('login-modal');">\uD83D\uDD11 Log In as Administrator</button>
                     </td>
                 </tr>`;
                 return;
             }
 
             if (!res.ok) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-warning); padding: 2rem;">⚠️ Unable to load reservations (HTTP ${res.status}). <button class="btn-outline" onclick="loadAllBookingsAdmin()" style="margin-left: 10px;">Retry</button></td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-warning); padding: 2rem;">\u26A0\uFE0F Unable to load reservations (HTTP ${res.status}). <button class="btn-outline" onclick="loadAllBookingsAdmin()" style="margin-left: 10px;">Retry</button></td></tr>`;
                 return;
             }
 
@@ -2201,17 +2128,22 @@ function getBadgeHtml(status) {
                 <td>
                     ${b.status === 'Pending' ? `
                         <div style="display: flex; gap: 4px; flex-direction: column;">
-                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; color: #34d399; border-color: #10b981; justify-content: center;" onclick="approveBooking('${b.id}')">✅ Confirm</button>
-                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="rejectBooking('${b.id}')">❌ Reject</button>
+                            <div style="display: flex; gap: 4px;">
+                                 <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem;" onclick="openEditBookingModal('${b.id}', '${b.venueId}')">\u270F\uFE0F Edit</button>
+                                 <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="cancelBooking('${b.id}')">\u274C Cancel</button>
+                            </div>
+                            ${b.status === 'Confirmed' ? `
+                                <button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; background: #4f46e5; display: flex; align-items: center; justify-content: center; gap: 4px;" onclick="triggerBookingReminder('${b.id}')">\uD83D\uDCE9 Send 24h Reminder</button>
+                            ` : ''}
                         </div>
                     ` : b.status === 'Confirmed' ? `
                         <div style="display: flex; gap: 4px; flex-direction: column;">
-                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-color: var(--accent-primary); color: #60a5fa; justify-content: center;" onclick="openReallocateModal('${b.id}')">🔁 Reallocate</button>
-                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="cancelBookingAdminWithComment('${b.id}')">❌ Unconfirm (Cancel)</button>
+                             <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-color: var(--accent-primary); color: #60a5fa; display: flex; align-items: center; gap: 4px;" onclick="openReallocateModal('${b.id}')">\uD83D\uDD04 Reallocate</button>
+                             <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; justify-content: center;" onclick="cancelBookingAdminWithComment('${b.id}')">\u274C Unconfirm (Cancel)</button>
                         </div>
                     ` : `
                         <div style="display: flex; gap: 4px; flex-direction: column;">
-                            <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; color: #34d399; border-color: #10b981; justify-content: center;" onclick="approveBooking('${b.id}')">✅ Re-Confirm</button>
+                <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; color: #34d399; border-color: #10b981; justify-content: center;" onclick="approveBooking('${b.id}')">\u2705 Re-Confirm</button>
                         </div>
                     `}
                 </td>
@@ -2220,7 +2152,7 @@ function getBadgeHtml(status) {
             }).join('');
         } catch (err) {
             console.error('Error loading all bookings:', err);
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-warning); padding: 2rem;">⚠️ Error connecting to server: ${escapeHtml(err.message)}. <button class="btn-outline" onclick="loadAllBookingsAdmin()" style="margin-left: 10px;">Retry</button></td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-warning); padding: 2rem;">\u26A0\uFE0F Error connecting to server: ${escapeHtml(err.message)}. <button class="btn-outline" onclick="loadAllBookingsAdmin()" style="margin-left: 10px;">Retry</button></td></tr>`;
         }
     }
 
@@ -2333,17 +2265,17 @@ function getBadgeHtml(status) {
                 <td><code style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent-primary);">${escapeHtml(v.code)}</code></td>
                 <td>${escapeHtml(v.location)}</td>
                 <td><span class="brand-badge" style="font-size:0.72rem; padding: 2px 6px;">${escapeHtml(v.type)}</span></td>
-                <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">🛠️ Maintenance</span>' : '<span class="badge badge-success">✅ Active</span>'}</td>
+                <td>${v.isUnderMaintenance ? '<span class="badge badge-warning">\uD83D\uDEE0\uFE0F Maintenance</span>' : '<span class="badge badge-success">\u2705 Active</span>'}</td>
                 <td>
                     <div style="display: flex; gap: 4px; align-items: center;">
                         <button class="${v.isUnderMaintenance ? 'btn-outline' : 'btn-danger'}" style="padding: 4px 8px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px;" onclick="toggleRoomMaintenance('${v.id}')">
-                            ${v.isUnderMaintenance ? '✅ Activate' : '🛠️ Maintenance'}
+                            ${v.isUnderMaintenance ? '\u2705 Activate' : '\uD83D\uDEE0\uFE0F Maintenance'}
                         </button>
                         <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-color: var(--accent-primary); color: #60a5fa; display: inline-flex; align-items: center; gap: 4px;" onclick="openEditRoomModal('${v.id}')">
-                            ✏️ Edit
+                            \u270F\uFE0F Edit
                         </button>
                         <button class="btn-danger" style="padding: 4px 8px; font-size: 0.75rem; background: #dc2626; display: inline-flex; align-items: center; gap: 4px;" onclick="deleteRoom('${v.id}')">
-                            🗑️ Delete
+                            \uD83D\uDDD1\uFE0F Delete
                         </button>
                     </div>
                 </td>
@@ -2378,7 +2310,7 @@ function getBadgeHtml(status) {
         if (!tbody) return;
 
         if (!state.token) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">🔒 Administrator login required to view audit trail.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">\uD83D\uDD12 Administrator login required to view audit trail.</td></tr>`;
             return;
         }
 
@@ -2533,8 +2465,8 @@ function getBadgeHtml(status) {
             ? venue.imageUrls.map(resolveMediaUrl)
             : [getRoomDefaultImage(venue)];
 
-    document.getElementById('lightbox-title').innerText = `${venue.name} — Photo Gallery`;
-    document.getElementById('lightbox-subtitle').innerText = `${venue.code} • ${venue.location} • Capacity: ${venue.capacity}`;
+    document.getElementById('lightbox-title').innerText = `${venue.name} \u2014 Photo Gallery`;
+    document.getElementById('lightbox-subtitle').innerText = `${venue.code} \u2022 ${venue.location} \u2022 Capacity: ${venue.capacity}`;
     
     const mainImg = document.getElementById('lightbox-main-img');
     mainImg.src = images[0];
@@ -2727,7 +2659,7 @@ function getBadgeHtml(status) {
             }, 1000);
 
             if (typeof showToast === 'function') {
-                showToast(`✅ Timetable exported successfully (${format.toUpperCase()})`, 'success', 5000);
+                showToast(`\u2705 Timetable exported successfully (${format.toUpperCase()})`, 'success', 5000);
             }
         } catch (err) {
             console.error('Export error, attempting direct fallback download:', err);
@@ -3009,13 +2941,13 @@ function getBadgeHtml(status) {
                     badge.style.background = 'rgba(16, 185, 129, 0.15)';
                     badge.style.color = '#34d399';
                     badge.style.border = '1px solid rgba(16, 185, 129, 0.3)';
-                    badge.innerText = '🟢 In-Memory Cached (Fast)';
+                    badge.innerText = '\uD83D\uDFE2 In-Memory Cached (Fast)';
                 } else {
                     badge.className = 'badge badge-warning';
                     badge.style.background = 'rgba(99, 102, 241, 0.15)';
                     badge.style.color = '#818cf8';
                     badge.style.border = '1px solid rgba(99, 102, 241, 0.3)';
-                    badge.innerText = '⚡ Live Database Query (Cached)';
+                    badge.innerText = '\u26A1\uFE0F Live Database Query (Cached)';
                 }
             }
 
@@ -3061,13 +2993,11 @@ async function importTimetableDocument() {
         });
 
         const data = await parseJsonResponse(res);
-        if (!res.ok) {
-            throw new Error(data.message || 'Failed to submit timetable import request.');
-        }
+        if (!res.ok) throw new Error(data.message || 'Failed to submit timetable import request.');
 
         closeModal('import-timetable-modal');
         fileInput.value = '';
-        showToast(`✅ Timetable import request for '${escapeHtml(file.name)}' submitted! Status: Admin Access Pending.`, 'success', 6000);
+        showToast(`\u2705 Timetable import request for '${escapeHtml(file.name)}' submitted! Status: Admin Access Pending.`, 'success', 6000);
 
         await loadMyImportRequests();
     } catch (err) {
@@ -3095,11 +3025,9 @@ async function requestOriginalSemesterTimetable() {
         });
 
         const data = await parseJsonResponse(res);
-        if (!res.ok) {
-            throw new Error(data.message || 'Failed to submit timetable import request.');
-        }
+        if (!res.ok) throw new Error(data.message || 'Failed to submit timetable import request.');
 
-        showToast(`🎉 Submitted request for Semester 3 2026 Timetable! Status: Admin Access Pending.`, 'success', 6000);
+        showToast(`\uD83C\uDF89 Submitted request for Semester 3 2026 Timetable! Status: Admin Access Pending.`, 'success', 6000);
 
         await loadMyImportRequests();
     } catch (err) {
@@ -3135,11 +3063,11 @@ async function loadMyImportRequests() {
         tbody.innerHTML = requests.map(r => {
             let statusBadge = '';
             if (r.status === 'Pending') {
-                statusBadge = `<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">⏳ Admin Access Pending</span>`;
+                statusBadge = `<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">\u23F3 Admin Access Pending</span>`;
             } else if (r.status === 'Approved') {
-                statusBadge = `<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">✅ Approved (${r.importedRows} entries, ${r.generatedBookings} bookings)</span>`;
+                statusBadge = `<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">\u2705 Approved (${r.importedRows} entries, ${r.generatedBookings} bookings)</span>`;
             } else {
-                statusBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">❌ Rejected / Not Accepted</span>`;
+                statusBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">\u274C Rejected / Not Accepted</span>`;
             }
 
             return `
@@ -3184,19 +3112,19 @@ async function loadAdminImportRequests() {
         tbody.innerHTML = requests.map(r => {
             let statusBadge = '';
             if (r.status === 'Pending') {
-                statusBadge = `<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">⏳ Pending Review</span>`;
+                statusBadge = `<span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">\u23F3 Pending Review</span>`;
             } else if (r.status === 'Approved') {
-                statusBadge = `<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">✅ Approved & Executed</span>`;
+                statusBadge = `<span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">\u2705 Approved & Executed</span>`;
             } else {
-                statusBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">❌ Rejected</span>`;
+                statusBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 3px 8px; border-radius: 12px; font-weight: 600; font-size: 0.78rem;">\u274C Rejected</span>`;
             }
 
             let actionsHtml = '';
             if (r.status === 'Pending') {
                 actionsHtml = `
                     <div style="display: flex; gap: 6px;">
-                        <button class="btn-primary" style="padding: 4px 10px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;" onclick="approveImportRequest('${r.id}')">✅ Confirm & Approve</button>
-                        <button class="btn-danger" style="padding: 4px 10px; font-size: 0.78rem;" onclick="rejectImportRequest('${r.id}')">❌ Reject</button>
+                        <button class="btn-primary" style="padding: 4px 10px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;" onclick="approveImportRequest('${r.id}')">\u2705 Confirm & Approve</button>
+                        <button class="btn-danger" style="padding: 4px 10px; font-size: 0.78rem;" onclick="rejectImportRequest('${r.id}')">\u274C Reject</button>
                     </div>
                 `;
             } else {
@@ -3232,7 +3160,7 @@ async function approveImportRequest(id) {
         const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Failed to approve import request.');
 
-        showToast(`🎉 Timetable import request approved! Imported ${data.importedRows} classes & generated ${data.generatedBookings} room bookings.`, 'success', 6000);
+        showToast(`\uD83C\uDF89 Timetable import request approved! Imported ${data.importedRows} classes & generated ${data.generatedBookings} room bookings.`, 'success', 6000);
 
         await loadAdminImportRequests();
         if (typeof loadAllBookingsAdmin === 'function') await loadAllBookingsAdmin();
@@ -3256,10 +3184,10 @@ async function rejectImportRequest(id) {
         const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Failed to reject import request.');
 
-        showToast('Import request rejected.', 'info');
+        showToast('Import request rejected.', 'success');
         await loadAdminImportRequests();
     } catch (err) {
-        showToast(err.message || 'Error rejecting request.', 'error');
+        showToast(err.message, 'error');
     }
 }
 window.rejectImportRequest = rejectImportRequest;
@@ -3325,7 +3253,7 @@ async function adminImportTimetableDocument() {
         const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Failed to import timetable document.');
 
-        showToast(`🎉 Timetable document imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room reservations. All lectures now display in Booking Reservations.`, 'success', 6000);
+        showToast(`\uD83C\uDF89 Timetable document imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room reservations. All lectures now display in Booking Reservations.`, 'success', 6000);
         fileInput.value = '';
         if (typeof loadAllBookingsAdmin === 'function') await loadAllBookingsAdmin();
         if (typeof loadMyBookings === 'function') await loadMyBookings();
@@ -3354,7 +3282,7 @@ async function adminImportOriginalTimetable() {
         const data = await parseJsonResponse(res);
         if (!res.ok) throw new Error(data.message || 'Failed to import Semester 3 timetable.');
 
-        showToast(`🎉 Semester 3 Master Timetable imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room bookings. All lectures now display in Booking Reservations.`, 'success', 6000);
+        showToast(`\uD83C\uDF89 Semester 3 Master Timetable imported successfully! Created ${data.importedRows} classes & ${data.generatedBookings} room bookings. All lectures now display in Booking Reservations.`, 'success', 6000);
         if (typeof loadAllBookingsAdmin === 'function') await loadAllBookingsAdmin();
         if (typeof loadMyBookings === 'function') await loadMyBookings();
     } catch (err) {
@@ -3363,42 +3291,6 @@ async function adminImportOriginalTimetable() {
 }
 window.adminImportOriginalTimetable = adminImportOriginalTimetable;
 window.adminImportOriginalTimetableReal = adminImportOriginalTimetable;
-
-// Global Window Exports
-window.submitBooking = confirmBooking;
-window.checkBookingAvailabilityState = checkRoomAvailability;
-window.onBookingStartDateChange = onBookingStartDateChange;
-window.onBookingEndDateChange = onBookingEndDateChange;
-window.enforceMinDateLimits = enforceMinDateLimits;
-window.triggerSsoLogin = triggerSsoLogin;
-window.handleSsoLogin = handleSsoLogin;
-window.handleLogin = handleLogin;
-window.submitLogin = submitLogin;
-window.handleRegister = handleRegister;
-window.submitRegister = submitRegister;
-window.fillCredentials = fillCredentials;
-window.openModal = openModal;
-window.closeModal = closeModal;
-window.switchTab = switchTab;
-window.loadMyBookings = loadMyBookings;
-window.filterMyBookings = filterMyBookings;
-window.renderMyBookings = renderMyBookings;
-window.loadAdminDashboard = loadAdminDashboard;
-window.loadAllBookingsAdmin = loadAllBookingsAdmin;
-window.populateAdminLecturersDropdown = populateAdminLecturersDropdown;
-window.populateAdminLecturersDropdownReal = populateAdminLecturersDropdown;
-window.adminImportTimetableDocument = adminImportTimetableDocument;
-window.adminImportTimetableDocumentReal = adminImportTimetableDocument;
-window.adminUploadTimetableDocument = adminImportTimetableDocument;
-window.adminUploadTimetableDocumentReal = adminImportTimetableDocument;
-window.adminImportOriginalTimetable = adminImportOriginalTimetable;
-window.adminImportOriginalTimetableReal = adminImportOriginalTimetable;
-window.applyFilters = loadVenues;
-window.executeTimetableExportFromTab = downloadTimetableSelectedExport;
-window.loadExportTabPreview = loadExportTabPreview;
-window.setVenueViewMode = setVenueViewMode;
-window.triggerBatchReminders = triggerBatchReminders;
-window.filterMyBookings = filterMyBookings;
 
 
 
