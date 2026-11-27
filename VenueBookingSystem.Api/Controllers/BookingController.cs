@@ -82,7 +82,9 @@ namespace VenueBookingSystem.Api.Controllers
 
         [Authorize]
         [HttpGet("my-bookings")]
-        public async Task<IActionResult> GetMyBookings([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetMyBookings(
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
@@ -90,39 +92,58 @@ namespace VenueBookingSystem.Api.Controllers
                 return Unauthorized(new { message = "Invalid user claims." });
             }
 
-            var isAdmin = User.HasClaim(AppPermissions.ClaimType, AppPermissions.Bookings.Manage);
-            var bookings = isAdmin
-                ? await _bookingService.GetAllBookingsAsync()
-                : await _bookingService.GetUserBookingsAsync(userId);
-            var totalCount = bookings.Count;
-            var totalPages = pageSize > 0 ? (int)Math.Ceiling(totalCount / (double)pageSize) : 0;
+            var allUserBookings = await _bookingService.GetUserBookingsAsync(userId);
 
-            Response.Headers.Append("X-Pagination", System.Text.Json.JsonSerializer.Serialize(new {
-                pageNumber,
-                pageSize,
-                totalCount,
-                totalPages
-            }));
+            var validPageNumber = pageNumber > 0 ? pageNumber : 1;
+            var validPageSize = pageSize > 0 ? Math.Min(pageSize, 100) : 10;
+
+            var totalCount = allUserBookings.Count;
+            var totalPages = (int)Math.Ceiling(
+                totalCount / (double)validPageSize);
+
+            var bookings = allUserBookings
+                .Skip((validPageNumber - 1) * validPageSize)
+                .Take(validPageSize)
+                .ToList();
+
+            Response.Headers["X-Pagination"] =
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    pageNumber = validPageNumber,
+                    pageSize = validPageSize,
+                    totalCount,
+                    totalPages
+                });
 
             return Ok(bookings);
         }
 
-        [Authorize(Policy = AppPermissions.Bookings.Manage)]
+        //[Authorize(Policy = AppPermissions.Bookings.Manage)]
+        [Authorize(Policy = "AdministratorOnly")]
         [HttpGet("all")]
         public async Task<IActionResult> GetAllBookings([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 100)
         {
             var bookings = await _bookingService.GetAllBookingsAsync();
             var totalCount = bookings.Count;
-            var totalPages = pageSize > 0 ? (int)Math.Ceiling(totalCount / (double)pageSize) : 0;
+            var pageSizeValue = pageSize > 0 ? pageSize : 10;
+            var pageNumberValue = pageNumber > 0 ? pageNumber : 1;
+            var pagedBookings = bookings
+            .Skip((pageNumberValue - 1) * pageSizeValue)
+            .Take(pageSizeValue)
+            .ToList();
 
-            Response.Headers.Append("X-Pagination", System.Text.Json.JsonSerializer.Serialize(new {
-                pageNumber,
-                pageSize,
-                totalCount,
-                totalPages
-            }));
-
-            return Ok(bookings);
+            var totalPages = (int)Math.Ceiling(
+            totalCount / (double)pageSizeValue);
+            Response.Headers["X-Pagination"] =
+                System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    pageNumber = pageNumberValue,
+                    pageSize = pageSizeValue,
+                    totalCount,
+                    totalPages
+                });
+            
+            return Ok(pagedBookings);
         }
 
         [Authorize]
@@ -263,7 +284,7 @@ namespace VenueBookingSystem.Api.Controllers
             {
                 var result = await _bookingService.CreateRecurringBookingAsync(userId, request);
                 var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
-                await _auditLogService.LogAsync(userId, "Recurring Booking Created", ip, 
+                await _auditLogService.LogAsync(userId, "Recurring Booking Created", ip,
                     $"Created {result.TotalBookingsCreated} recurring bookings (Group: {result.RecurringGroupId})");
                 return Ok(result);
             }

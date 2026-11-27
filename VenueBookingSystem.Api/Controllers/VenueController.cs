@@ -34,11 +34,24 @@ namespace VenueBookingSystem.Api.Controllers
         }
 
         [HttpGet("daily-availability")]
-        public async Task<IActionResult> GetDailyAvailability([FromQuery] DateTime? date)
+        public async Task<IActionResult> GetDailyAvailability([FromQuery] DateTime? date, [FromQuery] VenueFilterRequest? filter = null, [FromQuery] bool forceRefresh = false)
         {
-            var targetDate = date ?? DateTime.UtcNow.Date;
-            var result = await _cacheService.GetDailyAvailabilityAsync(targetDate);
-            Response.Headers["X-Cache-Hit"] = result.IsCacheHit ? "true" : "false";
+            filter ??= new VenueFilterRequest();
+
+            if (!filter.Date.HasValue)
+            {
+                filter.Date = DateTime.UtcNow.Date;
+            }
+
+            if (forceRefresh)
+            {
+                _cacheService.InvalidateCache(date: filter.Date.Value.Date);
+            }
+
+            var result = await _cacheService.GetDailyAvailabilityAsync(filter);
+
+            Response.Headers["X-Cache-Hit"] =
+                result.IsCacheHit ? "true" : "false";
             return Ok(result);
         }
 

@@ -27,6 +27,15 @@ namespace VenueBookingSystem.Web.Services
                     if (!string.IsNullOrEmpty(filter.SearchQuery)) queryParams.Add($"SearchQuery={Uri.EscapeDataString(filter.SearchQuery)}");
                     if (filter.MinCapacity.HasValue) queryParams.Add($"MinCapacity={filter.MinCapacity.Value}");
                     if (!string.IsNullOrEmpty(filter.Type)) queryParams.Add($"Type={Uri.EscapeDataString(filter.Type)}");
+                    if (filter.RequiredFeatureIds != null &&
+                    filter.RequiredFeatureIds.Count > 0)
+                    {
+                        foreach (var featureId in filter.RequiredFeatureIds)
+                        {
+                            queryParams.Add(
+                                $"RequiredFeatureIds={featureId}");
+                        }
+                    }
                 }
                 var url = "api/Venue" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
                 var result = await _httpClient.GetFromJsonAsync<List<VenueDto>>(url);
@@ -81,7 +90,7 @@ namespace VenueBookingSystem.Web.Services
         {
             try
             {
-                var result = await _httpClient.GetFromJsonAsync<List<FeatureDto>>("api/Venue/features");
+                var result = await _httpClient.GetFromJsonAsync<List<FeatureDto>>("api/Feature");
                 return result ?? new List<FeatureDto>();
             }
             catch
@@ -92,7 +101,7 @@ namespace VenueBookingSystem.Web.Services
 
         public async Task<FeatureDto> CreateFeatureAsync(string name, string description)
         {
-            var response = await _httpClient.PostAsJsonAsync("api/Venue/features", new { name, description });
+            var response = await _httpClient.PostAsJsonAsync("api/Feature", new { name, description });
             response.EnsureSuccessStatusCode();
             return (await response.Content.ReadFromJsonAsync<FeatureDto>())!;
         }

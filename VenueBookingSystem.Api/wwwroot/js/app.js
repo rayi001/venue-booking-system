@@ -2908,7 +2908,7 @@ function getBadgeHtml(status) {
         showToast('Utilization report downloaded successfully!', 'success');
     }
 
-    async function loadDailyVenueAvailability(forceRefresh = false) {
+    /*async function loadDailyVenueAvailability(forceRefresh = false) {
         const dateInput = document.getElementById('avail-cache-date');
         if (dateInput && !dateInput.value) {
             dateInput.value = new Date().toISOString().slice(0, 10);
@@ -2916,7 +2916,14 @@ function getBadgeHtml(status) {
         const selectedDate = dateInput?.value || new Date().toISOString().slice(0, 10);
 
         try {
-            const res = await fetch(`${API_BASE}/Venue/availability?date=${selectedDate}&forceRefresh=${forceRefresh}`);
+            //const res = await fetch(`${API_BASE}/Venue/availability?date=${selectedDate}&forceRefresh=${forceRefresh}`);
+            const query = new URLSearchParams({
+                date: selectedDate,
+                forceRefresh: forceRefresh.toString()
+            });
+
+            const res = await fetch(
+                `${API_BASE}/Venue/daily-availability?${query}`);
             if (!res.ok) return;
             const data = await parseJsonResponse(res);
 
@@ -2958,7 +2965,115 @@ function getBadgeHtml(status) {
         } catch (err) {
             console.error('Error loading daily venue availability:', err);
         }
+    }*/
+
+async function loadDailyVenueAvailability(forceRefresh = false) {
+    const dateInput = document.getElementById('avail-cache-date');
+
+    if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
     }
+
+    const selectedDate =
+        dateInput?.value || new Date().toISOString().slice(0, 10);
+
+    try {
+        const query = new URLSearchParams({
+            date: selectedDate,
+            forceRefresh: forceRefresh.toString()
+        });
+
+        const res = await fetch(
+            `${API_BASE}/Venue/daily-availability?${query.toString()}`);
+
+        const data = await parseJsonResponse(res);
+
+        if (!res.ok) {
+            throw new Error(
+                data?.message ||
+                `Unable to load venue availability. HTTP ${res.status}.`);
+        }
+
+        const venues = Array.isArray(data?.venues)
+            ? data.venues
+            : [];
+
+        const badge = document.getElementById('cache-badge');
+        const avgPctEl = document.getElementById('avail-avg-pct');
+        const totalVenuesEl =
+            document.getElementById('avail-total-venues');
+        const cacheTimeEl =
+            document.getElementById('avail-cache-time');
+
+        if (venues.length > 0) {
+            const totalPercentage = venues.reduce(
+                (total, venue) =>
+                    total + Number(venue.availabilityPercentage || 0),
+                0);
+
+            const averagePercentage = Math.round(
+                (totalPercentage / venues.length) * 10) / 10;
+
+            if (avgPctEl) {
+                avgPctEl.innerText = `${averagePercentage}%`;
+            }
+        } else if (avgPctEl) {
+            avgPctEl.innerText = '0%';
+        }
+
+        if (totalVenuesEl) {
+            totalVenuesEl.innerText = venues.length.toString();
+        }
+
+        if (badge) {
+            if (data?.isCacheHit) {
+                badge.className = 'badge badge-success';
+                badge.style.background =
+                    'rgba(16, 185, 129, 0.15)';
+                badge.style.color = '#34d399';
+                badge.style.border =
+                    '1px solid rgba(16, 185, 129, 0.3)';
+                badge.innerText = '🟢 In-Memory Cached (Fast)';
+            } else {
+                badge.className = 'badge badge-warning';
+                badge.style.background =
+                    'rgba(99, 102, 241, 0.15)';
+                badge.style.color = '#818cf8';
+                badge.style.border =
+                    '1px solid rgba(99, 102, 241, 0.3)';
+                badge.innerText = '⚡ Live Database Query (Cached)';
+            }
+        }
+
+        if (cacheTimeEl && data?.cachedAt) {
+            const cachedTime = new Date(data.cachedAt)
+                .toLocaleTimeString();
+
+            cacheTimeEl.innerText =
+                `${data.isCacheHit ? 'Cached' : 'Refreshed'} at ${cachedTime}`;
+        }
+    } catch (err) {
+        console.error(
+            'Error loading daily venue availability:',
+            err);
+
+        const avgPctEl = document.getElementById('avail-avg-pct');
+        const totalVenuesEl =
+            document.getElementById('avail-total-venues');
+
+        if (avgPctEl) {
+            avgPctEl.innerText = 'Unavailable';
+        }
+
+        if (totalVenuesEl) {
+            totalVenuesEl.innerText = '0';
+        }
+
+        showToast(
+            err.message || 'Unable to load venue availability.',
+            'error');
+    }
+}
 
 function refreshDailyVenueAvailabilityCache() {
     loadDailyVenueAvailability(true);

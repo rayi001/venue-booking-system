@@ -1,11 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
 using VenueBookingSystem.Application.Interfaces;
 using VenueBookingSystem.Web.Models;
 
 namespace VenueBookingSystem.Web.Controllers
 {
+    [Authorize(Policy = "AdministratorOnly")]
     public class AdminController : Controller
     {
         private readonly IBookingService _bookingService;

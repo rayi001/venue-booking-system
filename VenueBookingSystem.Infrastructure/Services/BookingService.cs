@@ -207,39 +207,17 @@ namespace VenueBookingSystem.Infrastructure.Services
 
         public async Task<List<BookingDto>> GetUserBookingsAsync(Guid userId)
         {
-            var user = await _context.Users.AsNoTracking().Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == userId);
-            if (user == null) return new List<BookingDto>();
-
-            var isAdmin = user.Role?.Name == "Administrator" || user.RoleId == 1;
-
-            IQueryable<Booking> query = _context.Bookings
+            var bookings = await _context.Bookings
                 .AsNoTracking()
-                .Include(b => b.User)
-                .Include(b => b.Venue);
-
-            if (isAdmin)
-            {
-                var allBookings = await query
-                    .OrderByDescending(b => b.StartTime)
-                    .ToListAsync();
-                return allBookings.Select(MapToBookingDto).ToList();
-            }
-
-            // Lecturer isolation: strictly match bookings for the logged-in lecturer using First Name, Last Name, or Email
-            var userEmail = (user.Email ?? "").Trim().ToLowerInvariant();
-            var firstName = (user.FirstName ?? "").Trim().ToLowerInvariant();
-            var lastName = (user.LastName ?? "").Trim().ToLowerInvariant();
-
-            var candidateBookings = await query
-                .OrderByDescending(b => b.StartTime)
+                .Include(booking => booking.User)
+                .Include(booking => booking.Venue)
+                .Where(booking => booking.UserId == userId)
+                .OrderByDescending(booking => booking.StartTime)
                 .ToListAsync();
 
-            var userSpecificBookings = candidateBookings
-                .Where(b => IsBookingForLecturer(b, userId, userEmail, firstName, lastName))
+            return bookings
+                .Select(MapToBookingDto)
                 .ToList();
-
-            // Strictly return this lecturer's bookings only (if 0 bookings, return empty list - NEVER return all bookings!)
-            return userSpecificBookings.Select(MapToBookingDto).ToList();
         }
 
         private static bool IsBookingForLecturer(Booking b, Guid userId, string email, string firstName, string lastName)

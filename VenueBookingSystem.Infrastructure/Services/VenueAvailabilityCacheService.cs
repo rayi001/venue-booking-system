@@ -23,9 +23,11 @@ namespace VenueBookingSystem.Infrastructure.Services
             _context = context;
         }
 
-        public async Task<DailyAvailabilityResult> GetDailyAvailabilityAsync(DateTime date)
+        public async Task<DailyAvailabilityResult> GetDailyAvailabilityAsync(VenueFilterRequest? filter = null)
         {
-            var targetDate = date.Date;
+            filter ??= new VenueFilterRequest();
+
+            var targetDate = filter.Date?.Date ?? DateTime.UtcNow.Date;
             var cacheKey = $"daily_venue_avail_{targetDate:yyyyMMdd}";
 
             if (_memoryCache.TryGetValue(cacheKey, out DailyAvailabilityResult? cachedResult) && cachedResult != null)
